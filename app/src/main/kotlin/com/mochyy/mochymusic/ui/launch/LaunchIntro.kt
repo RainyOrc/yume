@@ -3,6 +3,7 @@
 package com.mochyy.mochymusic.ui.launch
 
 import android.content.Context
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -144,7 +145,7 @@ private val SplashIconSize = 288.dp
 private const val SplashViewport = 235f
 private const val SplashMaskRadius = 96f / 288f * SplashViewport
 
-// ic_splash_mark and ic_mochy_mark are the same shapes; the splash one sits 58,48 further in
+// ic_splash_mark is the master Yume mark at (58,48) in its 235 viewport; ic_mochy_mark is its white silhouette 58,48 further in
 private val MarkOffset = Offset(58f, 48f)
 private const val MarkViewportWidth = 128f
 private const val MarkViewportHeight = 139f
@@ -426,67 +427,59 @@ private fun Density.placementAt(state: LaunchIntroState, size: IntSize): MarkPla
 
 /** the two marks, in the splash drawable's units, ready to draw at any scale */
 private class LaunchMarkArt {
-    private val triangle = path(
-        "M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 " +
-            "70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-    )
-    // the face: the little chevron and the smile under it
-    private val face = path("M97 112L108.5 98L120 112M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92")
+    // Yume master geometry (40x40): true crescent, pixel plus-star, mint sparkle, moved into splash units
+    private val markPlacement = Matrix().apply {
+        setScale(3.4f, 3.4f)
+        postTranslate(47.8f, 49.5f)
+    }
+    private val crescent = masterPath(MasterCrescent)
+    private val star = masterPath(MasterStar)
+    private val sparkle = masterPath(MasterSparkle)
     private val mask = Path().apply { addCircle(Pivot.x, Pivot.y, SplashMaskRadius, Path.Direction.CW) }
 
-    // ic_splash_mark: a white shape with a dark outline and a dark face
-    private val fill = paint(android.graphics.Color.WHITE) { style = Paint.Style.FILL }
-    private val darkOutline = paint(0xFF212121.toInt()) {
-        style = Paint.Style.STROKE
-        strokeWidth = 19f
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val darkFace = paint(0xFF212121.toInt()) {
-        style = Paint.Style.STROKE
-        strokeWidth = 11f
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
+    // ic_splash_mark: the colour mark (cream crescent, peach star, mint sparkle)
+    private val creamFill = paint(0xFFFFF3E4.toInt()) { style = Paint.Style.FILL }
+    private val peachFill = paint(0xFFFFB4A2.toInt()) { style = Paint.Style.FILL }
+    private val mintFill = paint(0xFF8FE3C0.toInt()) { style = Paint.Style.FILL }
 
-    // ic_mochy_mark: the same outline and face, white, nothing filled
-    private val lightOutline = paint(android.graphics.Color.WHITE) {
-        style = Paint.Style.STROKE
-        strokeWidth = 19f
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val lightFace = paint(android.graphics.Color.WHITE) {
-        style = Paint.Style.STROKE
-        strokeWidth = 11f
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
+    // ic_mochy_mark: the same silhouette in white, like the notification icon
+    private val whiteFill = paint(android.graphics.Color.WHITE) { style = Paint.Style.FILL }
 
     fun draw(canvas: android.graphics.Canvas, filledAlpha: Float, outlineAlpha: Float, filledScale: Float = 1f) {
-        // each mark is faded as a whole, so its overlapping strokes never show through each other
+        // each mark is faded as a whole, so its overlapping artwork never shows through itself
         if (filledAlpha > 0.002f) {
             canvas.saveLayerAlpha(LayerBounds, (filledAlpha * 255f).toInt())
             canvas.scale(filledScale, filledScale, Pivot.x, Pivot.y)
             canvas.clipPath(mask)
-            canvas.drawPath(triangle, fill)
-            canvas.drawPath(triangle, darkOutline)
-            canvas.drawPath(face, darkFace)
+            canvas.drawPath(crescent, creamFill)
+            canvas.drawPath(star, peachFill)
+            canvas.drawPath(sparkle, mintFill)
             canvas.restore()
         }
         if (outlineAlpha > 0.002f) {
             canvas.saveLayerAlpha(ArtBounds, (outlineAlpha * 255f).toInt())
-            canvas.drawPath(triangle, lightOutline)
-            canvas.drawPath(face, lightFace)
+            canvas.drawPath(crescent, whiteFill)
+            canvas.drawPath(star, whiteFill)
+            canvas.drawPath(sparkle, whiteFill)
             canvas.restore()
         }
     }
 
-    private fun path(data: String): Path = PathParser.createPathFromPathData(data)
+    private fun masterPath(data: String): Path =
+        PathParser.createPathFromPathData(data).apply { transform(markPlacement) }
 
     private inline fun paint(color: Int, setup: Paint.() -> Unit) =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             setup()
         }
+
+    private companion object {
+        const val MasterCrescent =
+            "M31.9182 27.6236C28.1215 34.0571 20.1695 36.7164 13.2665 33.861C6.3634 31.0056 2.6136 23.5059 4.4711 16.2702C6.3286 9.0346 13.2272 4.2685 20.6521 5.0913C16.5073 7.0342 13.7422 11.0721 13.4295 15.639C13.1167 20.2059 15.3053 24.5831 19.1465 27.073C22.9876 29.5629 27.877 29.7737 31.9182 27.6236Z"
+        const val MasterStar = "M31 22h3v3h3v3h-3v3h-3v-3h-3v-3h3z"
+        const val MasterSparkle = "M9 8h2v2h-2z"
+    }
 }
 
 /** the launcher icon as the splash drew it: its background and art through a circle, in splash units */

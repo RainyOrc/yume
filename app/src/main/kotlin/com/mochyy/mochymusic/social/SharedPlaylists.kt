@@ -518,6 +518,7 @@ class SharedPlaylists @Inject constructor(
         private val YouTubeId = Regex("^[A-Za-z0-9_-]{11}$")
         private val MembersSerializer = ListSerializer(SharedMember.serializer())
 
-        fun webUrl(remoteId: String) = "${SocialServer.Official}/playlist/$remoteId"
+        fun webUrl(remoteId: String): String? =
+            SocialServer.Official.takeIf { SocialServer.hasServer }?.let { "$it/playlist/$remoteId" }
     }
 }

@@ -172,19 +172,22 @@ class AppSecurityHardeningTest {
 
     @Test
     fun apkVerifierUrlAllowlistAndSafeFilename() {
-        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://github.com/realidkroo/Mochy-Music/releases/download/v8.4.0/mochy.apk"))
-        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://objects.githubusercontent.com/github-production-release-asset/mochy.apk"))
-        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://release-assets.githubusercontent.com/abc/mochy.apk"))
+        val allowed = "https://github.com/acme/yume/releases/download/yume-1.0.0/yume-1.0.0-arm64.apk"
+        assertTrue(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", allowed))
+        assertTrue(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://objects.githubusercontent.com/github-production-release-asset/yume.apk"))
+        assertTrue(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://release-assets.githubusercontent.com/abc/yume.apk"))
 
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("http://github.com/realidkroo/Mochy-Music/releases/download/v8.4.0/mochy.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://github.com/attacker/Mochy-Music/releases/download/v9.0/evil.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://evil.example/mochy.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://user:pass@github.com/realidkroo/Mochy-Music/releases/download/v1/a.apk"))
-        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/realidkroo/Mochy-Music/workflows/nightly.yml/main/app.zip"))
-        assertTrue(ApkVerifier.isAllowedUpdateUrl("https://nightly.link/realidkroo/Mochy-Music/workflows/nightly.yml/main/app.zip", allowNightlyLink = true))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", allowed.replace("https://", "http://")))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://github.com/attacker/yume/releases/download/v9.0/evil.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://github.com/acme/other/releases/download/v9.0/evil.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://evil.example/yume.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://user:pass@github.com/acme/yume/releases/download/v1/a.apk"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("acme", "yume", "https://nightly.link/acme/yume/workflows/nightly.yml/main/app.zip"))
+        assertFalse(ApkVerifier.isAllowedUpdateUrlFor("", "", allowed))
+        assertFalse(ApkVerifier.isAllowedUpdateUrl("https://github.com/realidkroo/Mochy-Music/releases/download/v8.4.0/mochy.apk"))
 
-        assertTrue(ApkVerifier.isSafeExternalWebUrl("https://github.com/realidkroo/Mochy-Music/releases"))
-        assertFalse(ApkVerifier.isSafeExternalWebUrl("http://github.com/realidkroo/Mochy-Music/releases"))
+        assertTrue(ApkVerifier.isSafeExternalWebUrl("https://github.com/acme/yume/releases"))
+        assertFalse(ApkVerifier.isSafeExternalWebUrl("http://github.com/acme/yume/releases"))
         assertFalse(ApkVerifier.isSafeExternalWebUrl("javascript:alert(1)"))
         assertFalse(ApkVerifier.isSafeExternalWebUrl("intent://evil/#Intent;end"))
         assertFalse(ApkVerifier.isSafeExternalWebUrl("file:///etc/hosts"))
@@ -193,6 +196,7 @@ class AppSecurityHardeningTest {
         val safe = ApkVerifier.safeApkFileIn(updatesDir, "../../etc/evil.apk")
         assertTrue(safe.canonicalPath.startsWith(updatesDir.canonicalPath))
         assertEquals("evil.apk", safe.name)
+        assertEquals("yume-update.apk", ApkVerifier.safeApkFileIn(updatesDir, null).name)
     }
 
     @Test

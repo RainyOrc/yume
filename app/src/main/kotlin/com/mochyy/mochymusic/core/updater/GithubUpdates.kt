@@ -13,19 +13,8 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val GithubOwner = "realidkroo"
-const val GithubRepo = "Mochy-Music"
-
-const val GithubProfileUrl = "https://github.com/$GithubOwner"
-const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
-const val InstagramUrl = "https://www.instagram.com/furfurrfoxx/"
-// Threads names follow the Instagram one
-const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
-// dev spaces hides the discord row while this is blank
-const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
-
-private const val ReleasesApi =
-    "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
+val GithubRepoUrl: String? get() = YumeRepo.repoUrl
+val GithubProfileUrl: String? get() = YumeRepo.profileUrl
 
 data class GithubRelease(
     val title: String,
@@ -85,8 +74,8 @@ fun parseFullVersion(text: String): FullVersion {
 
 private const val CacheTtlMillis = 15L * 60L * 1000L
 
-// older releases in this repo are the app under its old ids (musicfy, then com.mochyy.mochymusic), so updating or "downgrading" to one would add a second app instead
-private val FirstReleaseWithThisId = FullVersion(major = 10, minor = 0, patch = 0)
+// Yume releases start at 1.0.0; anything older or unversioned is ignored
+private val FirstReleaseWithThisId = FullVersion(major = 1, minor = 0, patch = 0)
 
 /** A release with the version it was parsed to, so it can be compared without parsing again. */
 private class ParsedRelease(val version: FullVersion, val release: GithubRelease)
@@ -145,13 +134,15 @@ suspend fun getPreviousRelease(channel: UpdateChannel, force: Boolean = false): 
     }
 }
 
-private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(Dispatchers.IO) {
+private suspend fun fetchReleases(): Result<List<ParsedRelease>> {
+    if (!YumeRepo.isConfigured) return Result.failure(UpdateNotConfiguredException())
+    return withContext(Dispatchers.IO) {
     runCatching {
-        val connection = (URL(ReleasesApi).openConnection() as HttpURLConnection).apply {
+        val connection = (URL(YumeRepo.releasesApiUrl!!).openConnection() as HttpURLConnection).apply {
             connectTimeout = 12_000
             readTimeout = 12_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "mochy-android")
+            setRequestProperty("User-Agent", YumeRepo.userAgent)
         }
         val json = connection.inputStream.bufferedReader().use { it.readText() }
         val releases = JSONArray(json)
@@ -172,49 +163,24 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
                 val displayVersion = if (fullVer.buildNumber > 0) "${fullVer.name} (${fullVer.buildNumber})" else fullVer.name
 
                 val assets = release.optJSONArray("assets")
-                var selectedUrl: String? = null
-                var selectedName: String? = null
-                var selectedSize = 0L
-
-                var universalUrl: String? = null
-                var universalName: String? = null
-                var universalSize = 0L
-
-                var fallbackUrl: String? = null
-                var fallbackName: String? = null
-                var fallbackSize = 0L
-
-                if (assets != null) {
-                    for (a in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(a)
-                        val name = asset.optString("name").orEmpty()
-                        if (!name.endsWith(".apk", ignoreCase = true)) continue
-                        val url = asset.optString("browser_download_url").orEmpty()
-                        val size = asset.optLong("size", 0L)
-
-                        if (appArch.isNotBlank() && appArch != "universal" && name.contains(appArch, ignoreCase = true)) {
-                            selectedUrl = url
-                            selectedName = name
-                            selectedSize = size
-                        } else if (name.contains("universal", ignoreCase = true)) {
-                            universalUrl = url
-                            universalName = name
-                            universalSize = size
-                        } else if (fallbackUrl == null) {
-                            fallbackUrl = url
-                            fallbackName = name
-                            fallbackSize = size
+                val assetList = buildList {
+                    if (assets != null) {
+                        for (a in 0 until assets.length()) {
+                            val asset = assets.getJSONObject(a)
+                            add(
+                                ReleaseAsset(
+                                    name = asset.optString("name").orEmpty(),
+                                    url = asset.optString("browser_download_url").orEmpty(),
+                                    sizeBytes = asset.optLong("size", 0L),
+                                ),
+                            )
                         }
                     }
                 }
-
-                val apkUrl = selectedUrl ?: universalUrl ?: fallbackUrl
-                val apkName = selectedName ?: universalName ?: fallbackName
-                val apkSize = when {
-                    selectedUrl != null -> selectedSize
-                    universalUrl != null -> universalSize
-                    else -> fallbackSize
-                }
+                val selected = pickReleaseApk(appArch, assetList)
+                val apkUrl = selected?.url
+                val apkName = selected?.name
+                val apkSize = selected?.sizeBytes ?: 0L
 
                 add(
                     ParsedRelease(
@@ -224,7 +190,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
                             tag = tag,
                             version = displayVersion,
                             body = release.optString("body").orEmpty(),
-                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "$GithubRepoUrl/releases" },
+                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { YumeRepo.releasesUrl.orEmpty() },
                             apkUrl = apkUrl,
                             apkName = apkName,
                             apkSizeBytes = apkSize,
@@ -235,6 +201,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
                 )
             }
         }
+    }
     }
 }
 
@@ -262,7 +229,7 @@ suspend fun downloadApk(
         val temp = File(target.parentFile, "${target.name}.part")
         if (temp.exists()) temp.delete()
 
-        val connection = ApkVerifier.openVerifiedConnection(url, allowNightlyLink = false)
+        val connection = ApkVerifier.openVerifiedConnection(url)
         try {
             val declaredTotal = release.apkSizeBytes.takeIf { it > 0 }
                 ?: connection.contentLengthLong.takeIf { it > 0 }

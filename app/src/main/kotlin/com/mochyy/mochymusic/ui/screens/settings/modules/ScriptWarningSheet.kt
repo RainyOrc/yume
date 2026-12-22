@@ -44,7 +44,7 @@ private val BlockAccent = Color(0xFFFF6B63)
 private val BlockDiamond = Color(0xFFC56C6C)
 private val BlockFill = Color(0x26FF453A)
 private val WarningCardShape by squarable { RoundedCornerShape(20.dp) }
-private const val MochyDevUrl = "https://mochy.dev"
+internal const val MochyDevUrl = ""
 
 // pops up before running or adding a script / code module so nobody installs sketchy stuff blind
 internal fun PopupSheetState.showScriptWarningSheet(
@@ -219,7 +219,7 @@ internal fun BlockedModuleContent(
             Spacer(Modifier.height(24.dp))
             SheetPillButton(stringResource(R.string.security_settings), onClick = onOpenSecurity)
         }
-        if (showHelp) BlockedHelp(creator, onOpenDevUrl = { context.openDevUrl(MochyDevUrl) })
+        if (showHelp && MochyDevUrl.isNotBlank()) BlockedHelp(creator, onOpenDevUrl = { context.openDevUrl(MochyDevUrl) })
     }
 }
 

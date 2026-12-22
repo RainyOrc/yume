@@ -109,10 +109,11 @@ class Socials @Inject constructor(
     }
 
     /** Discord's sign-in page, for when there's no discord login yet or it's from before mochy asked about server membership. */
-    suspend fun discordLoginUri(): Uri {
+    suspend fun discordLoginUri(): Uri? {
+        val uri = discord.loginUri() ?: return null
         connectAfterDiscord = true
         _account.value = SocialAccount.Connecting
-        return discord.loginUri()
+        return uri
     }
 
     /** discord's code pasted from the page its sign-in ends on; null once connected, otherwise what went wrong */

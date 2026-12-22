@@ -496,7 +496,7 @@ class MonochromeModule : SourceModule, ServerListModule {
         // the check gets what's left of mochy's wait for the song once the search and the stream's first bytes have had theirs
         val wait = if (testing) TestCheckWaitMs else (host.waitMs - CheckMarginMs).coerceAtLeast(CheckWaitMs)
         val fresh = runCatching { running.get(wait, TimeUnit.MILLISECONDS) }.getOrNull()
-        report(DiagnosticStep("Quick check", fresh != null, if (fresh != null) "Passed" else "Not passed yet, Mochy shows it at the top when it needs a tap"))
+        report(DiagnosticStep("Quick check", fresh != null, if (fresh != null) "Passed" else "Not passed yet, Yume shows it at the top when it needs a tap"))
         return fresh?.value
     }
 
@@ -767,8 +767,8 @@ class MonochromeModule : SourceModule, ServerListModule {
         // a site has a handful of scripts of its own, and only a handful of its links look like servers
         private const val MaxScripts = 8
         private const val MaxCandidates = 8
-        // monochrome's donation page, the message telling them the gift came through mochy, and its own site
-        const val DonateUrl = "https://conductor.monochrome.st/donate/?message=From%20Mochy"
+        // monochrome's donation page, the message telling them the gift came through yume, and its own site
+        const val DonateUrl = "https://conductor.monochrome.st/donate/?message=From%20Yume"
         const val SiteUrl = "https://monochrome.st"
         private val HeadRange = "Range" to "bytes=0-41"
         // a bare & between artists, so a name like Simon & Garfunkel keeps its spaced one

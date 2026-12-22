@@ -1,23 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yume mark (sleepy pixel crescent + star + sparkle); generated from design/yume-mark.svg geometry. White silhouette.-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24.0"
-    android:viewportHeight="24.0"
-    android:tint="@android:color/white">
-
-    <!-- Thick Outer Ring (Radius 11 and 9) -->
-    <path
-        android:fillColor="@android:color/white"
-        android:fillType="evenOdd"
-        android:pathData="M12,1c-6.08,0 -11,4.92 -11,11s4.92,11,11,11s11,-4.92,11,-11S18.08,1,12,1z
-        M12,3c4.97,0 9,4.03 9,9s-4.03,9 -9,9s-9,-4.03 -9,-9S7.03,3,12,3z" />
-
-    <!-- Library Music Icon (Centered) -->
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M14.4,8.4v1.2h-1.2v3c0,0.66 -0.54,1.2 -1.2,1.2s-1.2,-0.54 -1.2,-1.2s0.54,-1.2 1.2,-1.2c0.22,0 0.42,0.06 0.6,0.17V8.4h0.6z" />
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M15.6,16.8H7.2V8.4H6.6v9h9v-0.6z M17.4,6.6H8.4v9h9V6.6z M9,7.2h7.8v7.8H9V7.2z" />
-
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.58"
+        android:scaleY="0.58"
+        android:translateX="0.11"
+        android:translateY="0.719">
+        <path
+            android:pathData="M31.9182 27.6236C28.1215 34.0571 20.1695 36.7164 13.2665 33.861C6.3634 31.0056 2.6136 23.5059 4.4711 16.2702C6.3286 9.0346 13.2272 4.2685 20.6521 5.0913C16.5073 7.0342 13.7422 11.0721 13.4295 15.639C13.1167 20.2059 15.3053 24.5831 19.1465 27.073C22.9876 29.5629 27.877 29.7737 31.9182 27.6236Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M31 22h3v3h3v3h-3v3h-3v-3h-3v-3h3z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M9 8h2v2h-2z"
+            android:fillColor="#FFFFFF" />
+    </group>
 </vector>

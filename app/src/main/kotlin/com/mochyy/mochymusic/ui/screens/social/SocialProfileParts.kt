@@ -191,7 +191,7 @@ internal fun Counts(profile: SocialProfile, openPeople: (PeopleKind) -> Unit, mo
     }
 }
 
-// "+ Edit profile" on your own, "+ follow handle on mochy" on anyone else's
+// "+ Edit profile" on your own, "+ follow handle on yume" on anyone else's
 @Composable
 internal fun MainPill(profile: SocialProfile, actions: ProfileActions, modifier: Modifier = Modifier) {
     val text = when {

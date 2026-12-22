@@ -324,7 +324,7 @@ class DiscordPresence @Inject constructor(
         val large = candidatesFor(activity.largeImage)
         val small = candidatesFor(activity.smallImage)
         val missing = (large + small).distinct()
-            .filter { it !in refusedUrls && synchronized(assetPaths) { it !in assetPaths } }
+            .filter { it.isNotBlank() && it !in refusedUrls && synchronized(assetPaths) { it !in assetPaths } }
         if (missing.isNotEmpty()) register(missing, token)
         return synchronized(assetPaths) {
             large.firstNotNullOfOrNull { assetPaths[it] } to small.firstNotNullOfOrNull { assetPaths[it] }
@@ -335,8 +335,8 @@ class DiscordPresence @Inject constructor(
     private fun candidatesFor(picture: PresencePicture?): List<String> = when (picture) {
         null -> emptyList()
         is PresencePicture.Web -> listOf(picture.url)
-        is PresencePicture.Status -> listOf(PresenceImages.statusUrl(picture))
-        PresencePicture.Logo -> listOf(PresenceImages.LogoUrl)
+        is PresencePicture.Status -> listOfNotNull(PresenceImages.statusUrl(picture))
+        PresencePicture.Logo -> listOfNotNull(PresenceImages.LogoUrl)
         is PresencePicture.Spinning -> listOfNotNull(spinning.urlFor(picture.sourceUrl, picture.style), stillUrl(picture.sourceUrl))
         is PresencePicture.Local -> listOfNotNull(uploads.urlFor(picture.sourceUrl))
         is PresencePicture.Canvas -> listOfNotNull(
@@ -344,7 +344,7 @@ class DiscordPresence @Inject constructor(
             picture.fallback?.let(::stillUrl),
             PresenceImages.LogoUrl,
         )
-    }
+    }.filter { it.isNotBlank() }
 
     // the still picture behind a spinning one: as it is from the web, uploaded first from the phone
     private fun stillUrl(source: String): String? =

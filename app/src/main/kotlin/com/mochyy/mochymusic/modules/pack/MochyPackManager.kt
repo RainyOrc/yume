@@ -361,7 +361,7 @@ internal object MochyPackManager {
         val inspected = MochyPackReader.inspect(packFile) as? PackInspectResult.Valid ?: return null
         val index = inspected.index
         if (inspected.header.moduleApiVersion != MODULE_API_VERSION) {
-            Timber.tag(Tag).w("Skipping pack %s: built for API %d, Mochy expects %d", info.packId, inspected.header.moduleApiVersion, MODULE_API_VERSION)
+            Timber.tag(Tag).w("Skipping pack %s: built for API %d, Yume expects %d", info.packId, inspected.header.moduleApiVersion, MODULE_API_VERSION)
             return null
         }
 

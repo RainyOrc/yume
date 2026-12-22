@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.updater.YumeRepo
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetHandleHeight
 import com.mochyy.mochymusic.ui.component.SheetPillButton
@@ -55,7 +56,7 @@ import kotlinx.coroutines.flow.first
 /** bump it when the terms change, and everyone is asked again before their next visit */
 internal const val StoreTermsVersion = 1
 
-private const val ReleasesUrl = "https://github.com/realidkroo/Mochy-Music/releases"
+private val ReleasesUrl: String? = YumeRepo.releasesUrl
 private val WelcomeSurface = Color(0xFF1E1E1E)
 private val TermsShape by squarable { RoundedCornerShape(28.dp) }
 private val ArtHeight = 210.dp
@@ -187,8 +188,10 @@ internal fun ForkNote(modifier: Modifier = Modifier) {
         Text(stringResource(R.string.module_store_fork_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
         ForkPart(stringResource(R.string.module_store_fork_users_title), stringResource(R.string.module_store_fork_users))
         ForkPart(stringResource(R.string.module_store_fork_devs_title), stringResource(R.string.module_store_fork_devs))
-        Spacer(Modifier.height(18.dp))
-        PillButton(text = stringResource(R.string.module_store_fork_get), filled = true, onClick = { context.openDevUrl(ReleasesUrl) })
+        ReleasesUrl?.let { url ->
+            Spacer(Modifier.height(18.dp))
+            PillButton(text = stringResource(R.string.module_store_fork_get), filled = true, onClick = { context.openDevUrl(url) })
+        }
     }
 }
 

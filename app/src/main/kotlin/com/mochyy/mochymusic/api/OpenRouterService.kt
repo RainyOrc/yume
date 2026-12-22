@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.api
 
 import com.mochyy.mochymusic.App
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.updater.YumeRepo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -155,8 +156,10 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
                         }
                     }
                     .addHeader("Content-Type", "application/json")
-                    .addHeader("HTTP-Referer", "https://github.com/realidkroo/Mochy-Music")
-                    .addHeader("X-Title", "mochy")
+                    .apply {
+                        YumeRepo.repoUrl?.let { addHeader("HTTP-Referer", it) }
+                        addHeader("X-Title", "yume")
+                    }
                     .post(jsonBody.toString().toRequestBody(JSON))
                     .build()
 

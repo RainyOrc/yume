@@ -2,10 +2,9 @@
 <resources>
     <!-- About Sheet -->
     <string name="about_app">О приложении</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
-    <string name="about_app_description">Mochy Music - музыкальное приложение,\nи довольно классное.</string>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
+    <string name="about_app_description">Yume - музыкальное приложение,\nи довольно классное.</string>
     <string name="about_actions">Действия</string>
-    <string name="about_support_me">Поддержите меня, пожалуйста :3 \u2192</string>
     <string name="about_github">Mochy Music на GitHub \u2192</string>
     <string name="about_meet_lead_dev">Главный разработчик</string>
     <string name="about_we_wont_exist">Без этих ребят нас бы не было</string>
@@ -27,7 +26,6 @@
     <string name="update_downgrade_to">Откатиться до %1$s</string>
     <string name="update_switch_nightly">Перейти на ночную сборку</string>
     <string name="update_not_out_yet">Ещё не вышла</string>
-    <string name="update_help_us">Помогите нам!</string>
     <string name="update_status_new_update">Доступно обновление!</string>
     <string name="update_action_update_now">ОБНОВИТЬ СЕЙЧАС</string>
     <string name="update_status_looking">Поиск обновлений</string>
@@ -36,7 +34,7 @@
     <string name="update_status_failed">Не удалось проверить обновления</string>
     <string name="update_status_offline">Нет сети?</string>
     <string name="update_action_try_again">ПОВТОРИТЬ</string>
-    <string name="update_install_permission_error">Разрешите «Установку неизвестных приложений» для mochy, затем снова нажмите «Установить здесь».</string>
+    <string name="update_install_permission_error">Разрешите «Установку неизвестных приложений» для yume, затем снова нажмите «Установить здесь».</string>
     <string name="update_back_desc">Назад</string>
     <string name="update_changelog">Список изменений</string>
     <string name="update_to_be_installed">Будет установлено -</string>
@@ -104,14 +102,6 @@
     <string name="suggestion_selected_desc">Выбрано</string>
 
     <!-- Donate Sheet -->
-    <string name="donate_dismiss_button">ой нет, я не хочу</string>
-    <string name="donate_thank_you_title">Аригато! :3</string>
-    <string name="donate_subtitle">Вот как можно поддержать нас и отправить донат!</string>
-    <string name="donate_kofi">Поддержать на Ko-fi</string>
-    <string name="donate_sociabuzz">Поддержать на SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Рекомендуется для некоторых стран ЮВА и Латинской Америки</string>
-    <string name="donate_buymeacoffee">Поддержать на Buy Me a Coffee</string>
-    <string name="donate_note">ваш донат, каким бы небольшим он ни был, всегда очень-очень нам поможет :3</string>
 
     <!-- Album Screen -->
     <string name="album_more_by_artist">Другие релизы %1$s</string>

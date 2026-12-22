@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
+    <string name="about_app_description">Pemutar musik pribadi yang di-fork dari Mochy Music.</string>
+    <string name="about_yume_credit">Dimulai sebagai fork dari Mochy Music oleh realidkroo — github.com/realidkroo/mochy-music</string>
+    <string name="about_yume_source">Sumber Yume \u2192</string>
+    <string name="together_footer">Listen 2gather membutuhkan server. Kamu bisa meng-host server sendiri. Ketuk pill di atas untuk memakai server lain: hijau berarti Yume bisa menjangkaunya, merah berarti tidak. Server milik Mochy memerlukan login Discord.</string>
+</resources>

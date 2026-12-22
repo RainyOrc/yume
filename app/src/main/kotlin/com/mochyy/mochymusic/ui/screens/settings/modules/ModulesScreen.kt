@@ -73,7 +73,7 @@ const val ModuleRoutePattern = "module/{id}"
 fun moduleRoute(id: String) = "module/${android.net.Uri.encode(id)}"
 
 /** how to make a module, the guide on mochy's wiki */
-const val ModuleDocsUrl = "https://realidkroo.github.io/Mochy-Music/wiki/#modules-types"
+internal const val ModuleDocsUrl = ""
 
 private val HubTileColor = Color(0xFF1A1A1D)
 
@@ -168,11 +168,13 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                     Text(stringResource(R.string.module_manager_add), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
                 }
             }
-            Text(
-                stringResource(R.string.module_manager_make_one),
-                fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF8A8A8E),
-                modifier = Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable { context.openDevUrl(ModuleDocsUrl) }.padding(10.dp),
-            )
+            if (ModuleDocsUrl.isNotBlank()) {
+                Text(
+                    stringResource(R.string.module_manager_make_one),
+                    fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF8A8A8E),
+                    modifier = Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable { context.openDevUrl(ModuleDocsUrl) }.padding(10.dp),
+                )
+            }
         }
     }
 }

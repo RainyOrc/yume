@@ -1,28 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the splash icon, icon new - transparent 9.svg as it is; LaunchIntro.kt draws the same shapes to morph it into home's logo -->
+<!-- Yume mark (sleepy pixel crescent + star + sparkle); generated from design/yume-mark.svg geometry. Splash-screen mark (235dp).-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="235dp"
     android:height="235dp"
     android:viewportWidth="235"
     android:viewportHeight="235">
-    <path
-        android:pathData="M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#212121"
-        android:strokeWidth="19"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M97 112L108.5 98L120 112"
-        android:fillColor="#00000000"
-        android:strokeColor="#212121"
-        android:strokeWidth="11"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92"
-        android:fillColor="#00000000"
-        android:strokeColor="#212121"
-        android:strokeWidth="11"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group
+        android:scaleX="3.4"
+        android:scaleY="3.4"
+        android:translateX="47.8"
+        android:translateY="49.5">
+        <path
+            android:pathData="M31.9182 27.6236C28.1215 34.0571 20.1695 36.7164 13.2665 33.861C6.3634 31.0056 2.6136 23.5059 4.4711 16.2702C6.3286 9.0346 13.2272 4.2685 20.6521 5.0913C16.5073 7.0342 13.7422 11.0721 13.4295 15.639C13.1167 20.2059 15.3053 24.5831 19.1465 27.073C22.9876 29.5629 27.877 29.7737 31.9182 27.6236Z"
+            android:fillColor="#FFF3E4" />
+        <path
+            android:pathData="M31 22h3v3h3v3h-3v3h-3v-3h-3v-3h3z"
+            android:fillColor="#FFB4A2" />
+        <path
+            android:pathData="M9 8h2v2h-2z"
+            android:fillColor="#8FE3C0" />
+    </group>
 </vector>

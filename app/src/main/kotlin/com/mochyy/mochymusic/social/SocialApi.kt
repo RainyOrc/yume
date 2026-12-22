@@ -123,6 +123,7 @@ class SocialApi @Inject constructor(@ApplicationContext private val context: Con
 
     // checks playlist changes using etag so unchanged polls return an empty 304 from cloudflare
     suspend fun changesConditional(session: String?, id: String, since: Int, etag: String?): SocialReply<ChangesCheck> = withContext(Dispatchers.IO) {
+        if (!SocialServer.hasServer) return@withContext SocialReply.Offline
         val url = "${SocialServer.Official}${SocialServer.Base}/playlists/${id.encoded()}/changes".toHttpUrl().newBuilder()
             .addQueryParameter("since", since.toString())
             .build()
@@ -193,6 +194,7 @@ class SocialApi @Inject constructor(@ApplicationContext private val context: Con
         body: JsonObject? = null,
         query: Map<String, String> = emptyMap(),
     ): SocialReply<String> = withContext(Dispatchers.IO) {
+        if (!SocialServer.hasServer) return@withContext SocialReply.Offline
         val url = "${SocialServer.Official}${SocialServer.Base}$path".toHttpUrl().newBuilder()
             .apply { query.forEach { (key, value) -> addQueryParameter(key, value) } }
             .build()

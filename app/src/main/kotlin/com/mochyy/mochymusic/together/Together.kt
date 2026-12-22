@@ -112,7 +112,7 @@ class Together @Inject constructor(
 
     /** Makes a room on [server] and joins it as the host; null when it worked. */
     suspend fun create(server: String, size: Int, roomBased: Boolean, roomPassword: String?): RoomProblem? {
-        val official = server == TogetherServers.Official
+        val official = TogetherServers.Official.isNotBlank() && server == TogetherServers.Official
         val body = buildJsonObject {
             put("size", size)
             put("roomBased", roomBased)
@@ -137,7 +137,7 @@ class Together @Inject constructor(
 
     /** Joins the room with [code] on [server]; null when it worked. */
     suspend fun join(server: String, code: String, roomPassword: String?): RoomProblem? {
-        val official = server == TogetherServers.Official
+        val official = TogetherServers.Official.isNotBlank() && server == TogetherServers.Official
         var reply = request("GET", "$server/l2g/rooms/$code", null, official, roomPassword)
         if (reply is HttpReply.Refused && (reply.code == "member_stale" || reply.code == "not_member")) {
             socials.connect()
@@ -640,6 +640,7 @@ class Together @Inject constructor(
     }
 
     private suspend fun request(method: String, url: String, body: JsonObject?, official: Boolean, roomPassword: String?): HttpReply = withContext(Dispatchers.IO) {
+        if (url.isBlank()) return@withContext HttpReply.Offline
         val builder = Request.Builder().url(url).method(method, body?.toString()?.toRequestBody("application/json".toMediaType()))
         if (roomPassword != null) builder.header("X-Room-Password", roomPassword)
         val built = if (official) {

@@ -2,10 +2,9 @@
 <resources>
     <!-- About Sheet -->
     <string name="about_app">À propos de l\'application</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
-    <string name="about_app_description">Mochy Music est une application de musique\nmais plutôt cool.</string>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
+    <string name="about_app_description">Yume est une application de musique\nmais plutôt cool.</string>
     <string name="about_actions">Actions</string>
-    <string name="about_support_me">Soutenez-moi s\'il vous plaît :3 \u2192</string>
     <string name="about_github">GitHub de Mochy Music \u2192</string>
     <string name="about_meet_lead_dev">Rencontrer le développeur principal</string>
     <string name="about_we_wont_exist">Nous n\'existerions pas sans eux</string>
@@ -27,7 +26,6 @@
     <string name="update_downgrade_to">Revenir à %1$s</string>
     <string name="update_switch_nightly">Passer à la version nightly</string>
     <string name="update_not_out_yet">Pas encore sortie</string>
-    <string name="update_help_us">Aidez-nous !</string>
     <string name="update_status_new_update">Nouvelle mise à jour !</string>
     <string name="update_action_update_now">METTRE À JOUR</string>
     <string name="update_status_looking">Recherche de mises à jour</string>
@@ -36,7 +34,7 @@
     <string name="update_status_failed">Impossible de vérifier les mises à jour</string>
     <string name="update_status_offline">Hors ligne ?</string>
     <string name="update_action_try_again">RÉESSAYER</string>
-    <string name="update_install_permission_error">Autorisez « Installer des applis inconnues » pour mochy, puis appuyez de nouveau sur Installer ici.</string>
+    <string name="update_install_permission_error">Autorisez « Installer des applis inconnues » pour yume, puis appuyez de nouveau sur Installer ici.</string>
     <string name="update_back_desc">Retour</string>
     <string name="update_changelog">Journal des modifications</string>
     <string name="update_to_be_installed">À installer -</string>
@@ -104,14 +102,6 @@
     <string name="suggestion_selected_desc">Sélectionné</string>
 
     <!-- Donate Sheet -->
-    <string name="donate_dismiss_button">euh non j\'ai pas envie</string>
-    <string name="donate_thank_you_title">Arigatou ! :3</string>
-    <string name="donate_subtitle">Voici comment nous soutenir et faire un don !</string>
-    <string name="donate_kofi">Nous soutenir sur Ko-fi</string>
-    <string name="donate_sociabuzz">Nous soutenir sur SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Recommandé pour certains pays d\'Asie du Sud-Est et d\'Amérique latine</string>
-    <string name="donate_buymeacoffee">Nous soutenir sur Buy Me a Coffee</string>
-    <string name="donate_note">votre don, aussi petit soit-il, nous sera toujours très très utile :3</string>
 
     <!-- Album Screen -->
     <string name="album_more_by_artist">Plus de %1$s</string>

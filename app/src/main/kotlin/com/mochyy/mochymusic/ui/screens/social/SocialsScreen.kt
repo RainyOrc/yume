@@ -73,8 +73,8 @@ object SocialRoutes {
     const val Profile = "social_profile/{handle}"
     const val Edit = "social_profile_edit"
     const val People = "social_people/{handle}/{list}"
-    const val PrivacyUrl = "https://mochy.fun/privacy.html"
-    const val OfficialReleasesUrl = "https://github.com/realidkroo/Mochy-Music/releases"
+    const val PrivacyUrl = ""
+    const val OfficialReleasesUrl = ""
 
     fun profile(handle: String) = "social_profile/${Uri.encode(handle)}"
 
@@ -182,11 +182,13 @@ private fun SocialsLanding(
                     modifier = morphState?.let { Modifier.reveal(it, row = 1) } ?: Modifier,
                 ) {
                     SocialText(stringResource(R.string.socials_title), 34.sp, weight = FontWeight.Bold, tracking = -0.04f, modifier = Modifier.weight(1f))
-                    SocialPill(
-                        text = stringResource(R.string.socials_privacy),
-                        icon = null,
-                        onClick = { openLink(context, SocialRoutes.PrivacyUrl) },
-                    )
+                    if (SocialRoutes.PrivacyUrl.isNotBlank()) {
+                        SocialPill(
+                            text = stringResource(R.string.socials_privacy),
+                            icon = null,
+                            onClick = { openLink(context, SocialRoutes.PrivacyUrl) },
+                        )
+                    }
                 }
                 Spacer(Modifier.height(22.dp))
                 if (blocked) {
@@ -276,13 +278,15 @@ private fun SocialForkCard(onGetOfficial: () -> Unit, modifier: Modifier = Modif
             SocialText(stringResource(R.string.socials_fork_title), 18.sp, weight = FontWeight.Bold)
         }
         SocialText(stringResource(R.string.socials_unofficial), 13.sp, color = Color(0xFFB4B4BA), weight = FontWeight.Medium, maxLines = 3)
-        SocialPill(
-            text = stringResource(R.string.module_store_fork_get),
-            onClick = onGetOfficial,
-            icon = null,
-            color = Color.White,
-            ink = Color.Black,
-        )
+        if (SocialRoutes.OfficialReleasesUrl.isNotBlank()) {
+            SocialPill(
+                text = stringResource(R.string.module_store_fork_get),
+                onClick = onGetOfficial,
+                icon = null,
+                color = Color.White,
+                ink = Color.Black,
+            )
+        }
     }
 }
 
@@ -294,5 +298,6 @@ internal fun problemText(problem: SocialProblem): Int = when (problem) {
 }
 
 internal fun openLink(context: android.content.Context, url: String) {
+    if (url.isBlank()) return
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

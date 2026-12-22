@@ -79,6 +79,7 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.updater.YumeRepo
 import com.mochyy.mochymusic.core.updater.extractUrls
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -139,10 +140,18 @@ fun ChangelogScreen(
                         showingCached = true
                     }
                 } else {
-                    val changelogUrl = URL("https://github.com/realidkroo/Mochy-Music/releases/download/$tag/changelog.json")
-                    val connection = changelogUrl.openConnection() as HttpURLConnection
-                    connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
-                    connection.setRequestProperty("Accept", "application/json")
+                    val changelogUrl = YumeRepo.releaseAssetUrl(tag, "changelog.json")
+                    if (changelogUrl == null) {
+                        withContext(Dispatchers.Main) {
+                            hasError = true
+                            isLoading = false
+                        }
+                        return@launch
+                    }
+                    val connection = (URL(changelogUrl).openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "Yume-Changelog-App")
+                        setRequestProperty("Accept", "application/json")
+                    }
 
                     if (connection.responseCode == 200) {
                         val changelogJson = connection.inputStream.bufferedReader().use { it.readText() }
@@ -209,13 +218,14 @@ fun ChangelogScreen(
 
     fun fetchOldReleases() {
         if (isFetchingOldReleases) return
+        val releasesApi = YumeRepo.releasesApiUrl ?: return
         isFetchingOldReleases = true
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                val releasesUrl = URL("https://api.github.com/repos/realidkroo/Mochy-Music/releases")
-                val connection = releasesUrl.openConnection() as HttpURLConnection
-                connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
-                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                val connection = (URL(releasesApi).openConnection() as HttpURLConnection).apply {
+                    setRequestProperty("User-Agent", "Yume-Changelog-App")
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
 
                 if (connection.responseCode == 200) {
                     val json = connection.inputStream.bufferedReader().use { it.readText() }
@@ -226,7 +236,7 @@ fun ChangelogScreen(
                 for (i in 0 until array.length()) {
                     val obj = array.getJSONObject(i)
                     val tagName = obj.getString("tag_name")
-                    if (!tagName.startsWith("v", ignoreCase = true)) continue
+                    if (!tagName.startsWith("v", ignoreCase = true) && !tagName.startsWith("yume-", ignoreCase = true)) continue
 
                     val name = obj.optString("name", tagName)
                     val publishedAt = obj.getString("published_at")

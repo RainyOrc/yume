@@ -73,7 +73,7 @@ data class SocialProfile(
     val shares: SocialShares = SocialShares(),
     val settings: ProfileSettings? = null,
 ) {
-    val url: String get() = "${SocialServer.Official}/user/$handle"
+    val url: String? get() = if (!SocialServer.hasServer) null else "${SocialServer.Official}/user/$handle"
 }
 
 @Serializable
@@ -103,7 +103,8 @@ internal data class PeopleList(val people: List<SocialPerson> = emptyList())
 internal data class ServerError(val error: String = "server")
 
 object SocialServer {
-    /** mochy's own server; its pages live on the same address */
-    const val Official = "https://mochy.fun"
+    /** Yume has no social server; stays blank so nothing reaches Mochy's server */
+    const val Official = ""
+    val hasServer: Boolean get() = Official.isNotBlank()
     const val Base = "/l2g"
 }

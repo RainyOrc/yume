@@ -158,8 +158,10 @@ internal fun SocialProfileContent(
                 }
             } else null,
             copyLink = {
-                ServiceLinkResolver.copyToClipboard(context, profile.name, profile.url)
-                TopToaster.show(context.getString(R.string.link_copied), iconRes = R.drawable.link)
+                profile.url?.let { url ->
+                    ServiceLinkResolver.copyToClipboard(context, profile.name, url)
+                    TopToaster.show(context.getString(R.string.link_copied), iconRes = R.drawable.link)
+                }
             },
             follow = viewModel::toggleFollow,
             edit = { menuState.showEditSocialProfileSheet() },

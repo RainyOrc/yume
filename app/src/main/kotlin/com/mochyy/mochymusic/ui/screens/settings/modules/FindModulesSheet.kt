@@ -81,7 +81,7 @@ import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal val ProblemColor = Color(0xFFFF8A80)
-private const val ModulesTroubleUrl = "https://mochy.fun/wiki/#modules-trouble"
+internal const val ModulesTroubleUrl = ""
 
 // android file pickers have no mime type for custom .mochypck files, so accept all files and check magic bytes on open
 internal val ZipTypes = arrayOf("*/*")
@@ -721,18 +721,20 @@ private fun AddModuleByLinkStep(
                     lineHeight = 18.sp,
                 )
             }
-            Text(
-                text = stringResource(R.string.modules_rule_5),
-                color = Color.White.copy(alpha = 0.88f),
-                fontFamily = InterFontFamily,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable { context.openDevUrl(ModulesTroubleUrl) }
-                    .padding(vertical = 2.dp),
-            )
+            if (ModulesTroubleUrl.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.modules_rule_5),
+                    color = Color.White.copy(alpha = 0.88f),
+                    fontFamily = InterFontFamily,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { context.openDevUrl(ModulesTroubleUrl) }
+                        .padding(vertical = 2.dp),
+                )
+            }
         }
 
         Spacer(Modifier.height(16.dp))

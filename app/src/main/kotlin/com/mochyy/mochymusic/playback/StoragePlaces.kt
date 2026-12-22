@@ -41,12 +41,12 @@ data class StoragePlace(
 object StoragePlaces {
     private const val Tag = "StoragePlaces"
     private const val LeftoversName = "storage_leftovers.json"
-    private const val PickedFolderName = "Mochy"
+    private const val PickedFolderName = "Yume"
     private const val ExternalStorageAuthority = "com.android.externalstorage.documents"
 
     private fun markerOf(context: Context, kind: StoredKind) = File(context.noBackupFilesDir, "storage_place_${kind.folder}.txt")
 
-    // the folder [kind] lives in right now; a memory card that's been taken out, or a folder mochy may no longer reach, falls back to the phone so the app still opens
+    // the folder [kind] lives in right now; a memory card that's been taken out, or a folder Yume may no longer reach, falls back to the phone so the app still opens
     fun dir(context: Context, kind: StoredKind): File {
         val phone = File(context.filesDir, kind.folder)
         val root = chosenRoot(context, kind) ?: return phone
@@ -55,7 +55,7 @@ object StoragePlaces {
             return phone
         }
         if (needsFolderAccess(context, root)) {
-            Log.w(Tag, "${kind.folder} lives in a folder mochy lost access to, using the phone for now")
+            Log.w(Tag, "${kind.folder} lives in a folder Yume lost access to, using the phone for now")
             return phone
         }
         return File(root, kind.folder)
@@ -68,7 +68,7 @@ object StoragePlaces {
         return all.firstOrNull { it.root == root } ?: root?.let { folderPlace(context, it) } ?: all.first()
     }
 
-    // the folder mochy saves into for one the user picked: its own "Mochy" folder inside, since the player's cache deletes any file it doesn't know in its folder
+    // the folder Yume saves into for one the user picked: its own "Yume" folder inside, since the player's cache deletes any file it doesn't know in its folder
     fun rootForPicked(picked: File): File = forProfile(if (picked.name.equals(PickedFolderName, ignoreCase = true)) picked else File(picked, PickedFolderName))
 
     // every profile but the first keeps its songs in a folder of its own on a card or a picked folder, two profiles sharing one would have the cache delete each other's songs

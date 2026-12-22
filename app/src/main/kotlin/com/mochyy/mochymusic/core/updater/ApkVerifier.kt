@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import com.mochyy.mochymusic.BuildConfig
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import timber.log.Timber
 import java.io.File
@@ -14,7 +15,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-// security checks for mochy's self updater, it restricts apk downloads and every http redirect hop to https on official github release hosts, stores downloaded apks strictly inside private app cache to prevent world writable external storage swaps, sanitizes release asset names to prevent path traversal, and verifies the package name and signing certificate digest against the installed mochy apk before prompting android's package installer
+// security checks for Yume's self updater: it restricts apk downloads and every http redirect hop to https on the configured Yume repo's GitHub release hosts, stores downloaded apks strictly inside private app cache to prevent world writable external storage swaps, sanitizes release asset names to prevent path traversal, and verifies the package name and signing certificate digest against the installed app before prompting android's package installer
 object ApkVerifier {
     const val MaxApkBytes = 250L * 1024 * 1024
     private const val MaxRedirects = 5
@@ -45,7 +46,7 @@ object ApkVerifier {
             .trimStart('.')
             .take(120)
         val withExt = when {
-            base.isEmpty() -> "mochy-update.apk"
+            base.isEmpty() -> "yume-update.apk"
             base.endsWith(".apk", ignoreCase = true) -> base
             else -> "$base.apk"
         }
@@ -55,27 +56,23 @@ object ApkVerifier {
         return file
     }
 
-    /** True only for HTTPS URLs pointing at Mochy's official GitHub release hosts. */
-    fun isAllowedUpdateUrl(url: String, allowNightlyLink: Boolean = false): Boolean {
+    /** True only for HTTPS URLs pointing at the given repo's GitHub release hosts. */
+    fun isAllowedUpdateUrlFor(owner: String, name: String, url: String): Boolean {
+        val slug = YumeRepo.parse(owner, name) ?: return false
         val parsed = url.trim().toHttpUrlOrNull() ?: return false
         if (!parsed.isHttps) return false
         if (parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) return false
         val host = parsed.host.lowercase().trimEnd('.')
-        val repoPrefix = "/$GithubOwner/$GithubRepo/".lowercase()
         if (host == "github.com") {
+            val repoPrefix = "/$slug/".lowercase()
             return parsed.encodedPath.lowercase().startsWith("${repoPrefix}releases/")
         }
-        if (host in GithubReleaseHosts) return true
-        if (allowNightlyLink) {
-            if (host == "nightly.link") {
-                return parsed.encodedPath.lowercase().startsWith(repoPrefix)
-            }
-            if (host.endsWith(".actions.githubusercontent.com") || host.endsWith(".blob.core.windows.net")) {
-                return true
-            }
-        }
-        return false
+        return host in GithubReleaseHosts
     }
+
+    /** True only for HTTPS URLs pointing at this build's configured Yume repo release hosts. */
+    fun isAllowedUpdateUrl(url: String): Boolean =
+        isAllowedUpdateUrlFor(BuildConfig.YUME_REPO_OWNER, BuildConfig.YUME_REPO_NAME, url)
 
     fun isSafeExternalWebUrl(url: String): Boolean {
         val parsed = url.trim().toHttpUrlOrNull() ?: return false
@@ -85,13 +82,12 @@ object ApkVerifier {
     /** Opens an HTTPS connection following redirects manually while validating every hop. */
     fun openVerifiedConnection(
         startUrl: String,
-        allowNightlyLink: Boolean = false,
         connectTimeoutMs: Int = 15_000,
         readTimeoutMs: Int = 30_000,
     ): HttpURLConnection {
         var current = startUrl.trim()
         for (hop in 0..MaxRedirects) {
-            if (!isAllowedUpdateUrl(current, allowNightlyLink)) {
+            if (!isAllowedUpdateUrl(current)) {
                 throw SecurityException("Blocked untrusted update URL: $current")
             }
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
@@ -99,7 +95,7 @@ object ApkVerifier {
                 connectTimeout = connectTimeoutMs
                 readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "mochy-android")
+                setRequestProperty("User-Agent", YumeRepo.userAgent)
             }
             val code = conn.responseCode
             if (code in listOf(301, 302, 303, 307, 308)) {

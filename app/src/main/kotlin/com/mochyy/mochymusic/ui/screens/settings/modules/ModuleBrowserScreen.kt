@@ -73,7 +73,6 @@ import coil3.request.transformations
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.ModuleStoreTermsKey
 import com.mochyy.mochymusic.constants.UsernameKey
-import com.mochyy.mochymusic.core.updater.DiscordUrl
 import com.mochyy.mochymusic.modules.ModuleEntry
 import com.mochyy.mochymusic.modules.ModuleRegistry.LinkCheck
 import com.mochyy.mochymusic.modules.browser.FeedInstall
@@ -234,7 +233,7 @@ fun ModuleBrowserScreen(
                         slideWidth = pageWidth,
                     )
                     else -> item(key = "note", contentType = "note") {
-                        StoreMessage(current, onSignIn = { if (termsAccepted < StoreTermsVersion) welcome() else signIn() }, onPasteToken = ::pasteToken, onRetry = viewModel::reload, onJoin = { link -> context.openDevUrl(link ?: DiscordUrl) })
+                        StoreMessage(current, onSignIn = { if (termsAccepted < StoreTermsVersion) welcome() else signIn() }, onPasteToken = ::pasteToken, onRetry = viewModel::reload, onJoin = { link -> link?.let(context::openDevUrl) })
                     }
                 }
                 if (person != null) {

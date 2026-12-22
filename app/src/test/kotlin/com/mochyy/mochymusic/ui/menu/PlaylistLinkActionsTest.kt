@@ -3,6 +3,7 @@ package com.mochyy.mochymusic.ui.menu
 import com.mochyy.mochymusic.db.entities.ImportedPlaylist
 import com.mochyy.mochymusic.social.SharedPlaylists
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDateTime
@@ -57,7 +58,10 @@ class PlaylistLinkActionsTest {
     }
 
     @Test
-    fun `mochy playlist web url points to mochy_fun`() {
-        assertEquals("https://mochy.fun/playlist/abc123", SharedPlaylists.webUrl("abc123"))
+    fun `shared playlist link is skipped when this build has no playlist server`() {
+        assertNull(SharedPlaylists.webUrl("abc123"))
+        var copied: String? = null
+        assertFalse(withSharedPlaylistLink("abc123") { copied = it })
+        assertNull(copied)
     }
 }

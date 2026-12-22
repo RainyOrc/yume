@@ -3,8 +3,7 @@
 package com.mochyy.mochymusic.ui.screens.settings.devspace
 
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.core.updater.GithubOwner
-import com.mochyy.mochymusic.core.updater.GithubRepo
+import com.mochyy.mochymusic.core.updater.YumeRepo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -61,11 +60,12 @@ object DevSpaceRepository {
     val loading: StateFlow<Boolean> = loadingFlag.asStateFlow()
     val error: StateFlow<Int?> = errorFlag.asStateFlow()
 
-    private const val Api = "https://api.github.com"
-    private const val Repo = "$GithubOwner/$GithubRepo"
-
     /** fetches everything again, unless force is false and the copy is newer than maxAgeMs */
     suspend fun refresh(sinceMillis: Long, force: Boolean, maxAgeMs: Long = 60_000L) {
+        if (YumeRepo.slug == null) {
+            errorFlag.value = R.string.dev_couldnt_reach_github
+            return
+        }
         val known = stats.value
         if (!force && known != null && System.currentTimeMillis() - known.fetchedAt < maxAgeMs) return
         // two openers at once (the page and its card): a forced one waits its turn, a lazy one leaves it
@@ -117,11 +117,11 @@ object DevSpaceRepository {
     private class RateLimited : Exception()
 
     private fun get(path: String): Pair<String, String?> {
-        val c = URL(Api + path).openConnection() as HttpURLConnection
+        val c = URL("https://api.github.com$path").openConnection() as HttpURLConnection
         c.connectTimeout = 8000
         c.readTimeout = 10000
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        c.setRequestProperty("User-Agent", "Mochy")
+        c.setRequestProperty("User-Agent", "Yume")
         try {
             val code = c.responseCode
             if (code == 403 || code == 429) throw RateLimited()
@@ -134,19 +134,19 @@ object DevSpaceRepository {
 
     /** issues (never pull requests) matching the qualifiers, counted by github */
     private fun searchCount(qualifiers: String): Int {
-        val q = URLEncoder.encode("repo:$Repo is:issue $qualifiers", "UTF-8")
+        val q = URLEncoder.encode("repo:${YumeRepo.slug} is:issue $qualifiers", "UTF-8")
         return JSONObject(get("/search/issues?q=$q&per_page=1").first).getInt("total_count")
     }
 
     /** one commit per page, so the last page's number is the count */
     private fun commitsSince(since: String): Int {
-        val (body, link) = get("/repos/$Repo/commits?since=$since&per_page=1")
+        val (body, link) = get("/repos/${YumeRepo.slug}/commits?since=$since&per_page=1")
         val last = link?.let { Regex("[?&]page=(\\d+)>; rel=\"last\"").find(it)?.groupValues?.get(1)?.toIntOrNull() }
         return last ?: JSONArray(body).length()
     }
 
     private fun releasesSince(sinceMillis: Long): Int {
-        val arr = JSONArray(get("/repos/$Repo/releases?per_page=100").first)
+        val arr = JSONArray(get("/repos/${YumeRepo.slug}/releases?per_page=100").first)
         var n = 0
         for (i in 0 until arr.length()) {
             val at = arr.getJSONObject(i).optString("published_at").takeIf { it.isNotBlank() } ?: continue
@@ -156,7 +156,7 @@ object DevSpaceRepository {
     }
 
     private fun latestIssues(): List<DevIssue> {
-        val arr = JSONArray(get("/repos/$Repo/issues?state=all&per_page=60&sort=created&direction=desc").first)
+        val arr = JSONArray(get("/repos/${YumeRepo.slug}/issues?state=all&per_page=60&sort=created&direction=desc").first)
         return buildList {
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)

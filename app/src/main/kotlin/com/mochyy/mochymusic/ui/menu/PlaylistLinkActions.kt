@@ -95,6 +95,13 @@ internal fun rememberPlaylistLinkDeps(): Pair<SharedPlaylists, Boolean> {
     return sharedPlaylists to canCreate
 }
 
+/** Runs [block] with the shared playlist link, or does nothing when this build has no playlist server. */
+internal inline fun withSharedPlaylistLink(remoteId: String?, block: (String) -> Unit): Boolean {
+    val url = remoteId?.let(SharedPlaylists::webUrl) ?: return false
+    block(url)
+    return true
+}
+
 internal fun copyMochyPlaylistLinkItem(
     context: Context,
     title: String,
@@ -107,7 +114,9 @@ internal fun copyMochyPlaylistLinkItem(
     onClick = {
         onDismiss()
         if (existingRemoteId != null) {
-            copyPlaylistLink(context, title, SharedPlaylists.webUrl(existingRemoteId), R.string.mochy_playlist_link_copied)
+            withSharedPlaylistLink(existingRemoteId) { url ->
+                copyPlaylistLink(context, title, url, R.string.mochy_playlist_link_copied)
+            }
         } else {
             TopToaster.show(text = context.getString(R.string.playlist_sharing_link), iconRes = R.drawable.link)
             onCreateLink { url, err ->

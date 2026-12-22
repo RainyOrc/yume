@@ -67,7 +67,7 @@ class DiscordViewModel @Inject constructor(
         return true
     }
 
-    suspend fun loginUri(): Uri = auth.loginUri()
+    suspend fun loginUri(): Uri? = auth.loginUri()
 
     fun cancelWaiting() = auth.cancelWaiting()
 

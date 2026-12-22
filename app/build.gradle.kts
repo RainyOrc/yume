@@ -1,3 +1,4 @@
+// Yume app module — built on Mochy Music; upstream credit: github.com/realidkroo/mochy-music.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
@@ -10,6 +11,13 @@ val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
+
+// Yume's own GitHub repo (owner/repo): local.properties `yume.repository` or CI `GITHUB_REPOSITORY`.
+// Blank or malformed disables the updater and Yume links; it never falls back to the upstream Mochy repo.
+val yumeRepoParts = (localProperties.getProperty("yume.repository") ?: System.getenv("GITHUB_REPOSITORY"))
+    ?.trim()
+    ?.takeIf { it.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*")) }
+    ?.split("/")
 plugins {
     id("com.android.application")
     alias(libs.plugins.hilt)
@@ -31,11 +39,14 @@ extensions.configure<ApplicationExtension> {
 
     defaultConfig {
         // a new id since 10.0.0's own key, so it installs next to the old debug-key mochy and people can still back that one up
-        applicationId = "com.mochy.mochymusic"
+        applicationId = "fun.yume.player"
         minSdk = 24
         targetSdk = 37
-        versionCode = 87
-        versionName = "10.5.0 build#1327"
+        versionCode = 1
+        versionName = "1.0.0"
+
+        buildConfigField("String", "YUME_REPO_OWNER", "\"${yumeRepoParts?.get(0).orEmpty()}\"")
+        buildConfigField("String", "YUME_REPO_NAME", "\"${yumeRepoParts?.get(1).orEmpty()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -124,12 +135,12 @@ extensions.configure<ApplicationExtension> {
         buildConfigField("String", "LIBREFM_API_KEY", "\"$libreFmKey\"")
         buildConfigField("String", "LIBREFM_SECRET", "\"$libreFmSecret\"")
 
-        // the discord app mochy signs in throught, discord sends the login back to the discord callback so the manifest needs the id too, and without one the discord page says so instead of opening a login that can't come back
+        // the discord app yume signs in through, discord sends the login back to the discord callback so the manifest needs the id too, and without one the discord page says so instead of opening a login that can't come back
         val discordClientId = localProperties.getProperty("DISCORD_CLIENT_ID")
             ?: System.getenv("DISCORD_CLIENT_ID") ?: ""
         buildConfigField("String", "DISCORD_CLIENT_ID", "\"$discordClientId\"")
         manifestPlaceholders["discordRedirectScheme"] =
-            if (discordClientId.isNotBlank()) "discord-$discordClientId" else "mochy-discord-unset"
+            if (discordClientId.isNotBlank()) "discord-$discordClientId" else "yume-discord-unset"
 
         // the dropbox and microsoft apps cloud backups sign in through (setup in docs/notes/backup.md), a blank one shows "not set up"
         val dropboxAppKey = localProperties.getProperty("DROPBOX_APP_KEY") ?: System.getenv("DROPBOX_APP_KEY") ?: ""

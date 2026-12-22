@@ -104,3 +104,6 @@ output-metadata.json
 vcs.xml
 lint/
 /graphify-out/
+
+# Yume release signing keystore (decoded from GitHub Secrets in CI; never commit)
+app/keystore/

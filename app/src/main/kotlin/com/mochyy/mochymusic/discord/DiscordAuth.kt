@@ -65,7 +65,7 @@ class DiscordAuth @Inject constructor(
     private val _login = MutableStateFlow<DiscordLogin>(DiscordLogin.Idle)
     val login: StateFlow<DiscordLogin> = _login.asStateFlow()
 
-    val isConfigured: Boolean get() = ClientId.isNotBlank()
+    val isConfigured: Boolean get() = ClientId.isNotBlank() && RedirectUri.isNotBlank()
 
     val signedIn: Flow<Boolean> = context.dataStore.data
         .map { it[DiscordAccessTokenKey] != null }
@@ -77,7 +77,8 @@ class DiscordAuth @Inject constructor(
         .map { DiscordProfile.fromJson(it) }
 
     // the page to send the user to, the check value and the pkce verifier are saved first since android may close mochy while the browser is in front
-    suspend fun loginUri(): Uri {
+    suspend fun loginUri(): Uri? {
+        if (!isConfigured) return null
         val state = Pkce.randomCode(24)
         val verifier = Pkce.randomCode(64)
         context.dataStore.edit {
@@ -103,6 +104,10 @@ class DiscordAuth @Inject constructor(
 
     /** The user came back from the browser, ready or not. */
     suspend fun finish(redirect: Uri) {
+        if (!isConfigured) {
+            _login.value = DiscordLogin.Idle
+            return
+        }
         val prefs = context.dataStore.data.first()
         val storedState = prefs[DiscordLoginStateKey]
         val verifier = prefs[DiscordLoginVerifierKey]
@@ -171,6 +176,7 @@ class DiscordAuth @Inject constructor(
 
     /** discord's code pasted from the page its sign-in ends on, for a phone that didn't come back to mochy; false when no sign-in was started here */
     suspend fun finishWithCode(code: String): Boolean {
+        if (!isConfigured) return false
         val prefs = context.dataStore.data.first()
         val (_, state) = parsePendingState(prefs[DiscordLoginStateKey])
         if (state == null || prefs[DiscordLoginVerifierKey] == null) return false
@@ -286,10 +292,10 @@ class DiscordAuth @Inject constructor(
         private const val LogTag = "DiscordAuth"
 
         val ClientId: String get() = BuildConfig.DISCORD_CLIENT_ID
-        // discord sends the browser to mochy's page first, which opens the app and shows the code to paste for a phone that won't; the address has to be in the discord app's redirects
-        const val RedirectUri = "https://feed.mochy.fun/socials/signed-in"
+        // Yume has no sign-in page of its own; blank keeps Discord sign-in off instead of reaching Mochy's
+        const val RedirectUri = ""
         // the link that page opens the app with
-        private const val AppLanding = "mochy-socials://signed-in"
+        private const val AppLanding = "yume-socials://signed-in"
 
         // the social layer presence scope is discord's own bundle for apps that show what the user is doing, any app can turn it on in the developer portal unlike the activities write scope on its own which needs discord's approval; guilds.members.read lets mochy's server see whether you're in mochy's bar, which listen 2gather rooms need
         private const val Scopes = "openid identify sdk.social_layer_presence guilds.members.read"

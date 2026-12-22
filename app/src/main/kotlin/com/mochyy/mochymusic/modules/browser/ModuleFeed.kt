@@ -215,7 +215,7 @@ class ModuleFeed @Inject constructor(
 
     /** the page to sign in on; the check value is kept so only the sign-in started here is taken back; null on unofficial builds */
     fun signInUri(): Uri? {
-        if (!isSetUp || !isAllowed()) return null
+        if (!isSetUp || LoginUrl.isBlank() || !isAllowed()) return null
         val state = ByteArray(24).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
         // the sign-in page opens in a browser, so the build's signature rides along in the link instead of a header
         val (time, signature) = StoreSignature.sign(context, "GET", "/login", state) ?: return null
@@ -227,13 +227,13 @@ class ModuleFeed @Inject constructor(
             .build()
     }
 
-    /** back from the browser with mochy-modules://signed-in; true when it carried a session from the sign-in started here */
+    /** back from the browser with yume-modules://signed-in; true when it carried a session from the sign-in started here */
     fun finishSignIn(redirect: Uri): Boolean {
-        if (!isSetUp || !isAllowed()) {
+        if (!isSetUp || LoginUrl.isBlank() || !isAllowed()) {
             prefs.edit { remove(StateKey) }
             return false
         }
-        if (redirect.scheme != "mochy-modules" || redirect.host != "signed-in") return false
+        if (redirect.scheme != "yume-modules" || redirect.host != "signed-in") return false
         val stored = prefs.getString(StateKey, null) ?: return false
         val sep = stored.indexOf('|')
         val createdAt = if (sep > 0) stored.substring(0, sep).toLongOrNull() ?: 0L else 0L
@@ -285,6 +285,7 @@ class ModuleFeed @Inject constructor(
 
     /** saves or drops the heart on [postId] for whoever is signed in; the new count, or null when it didn't go through */
     suspend fun setFavourite(postId: String, on: Boolean): Int? = withContext(Dispatchers.IO) {
+        if (!isSetUp) return@withContext null
         val session = _session.value ?: return@withContext null
         val builder = Request.Builder().url("$FeedUrl/favourites/$postId")
         val request = if (on) builder.put(ByteArray(0).toRequestBody()) else builder.delete()
@@ -301,7 +302,7 @@ class ModuleFeed @Inject constructor(
     suspend fun signOut() = withContext(Dispatchers.IO) {
         val session = _session.value
         forgetSession()
-        if (session != null) runCatching { call(Request.Builder().url("$FeedUrl/signout").post(ByteArray(0).toRequestBody()), session)?.close() }
+        if (session != null && isSetUp) runCatching { call(Request.Builder().url("$FeedUrl/signout").post(ByteArray(0).toRequestBody()), session)?.close() }
     }
 
     // the last list the feed gave and when, so opening the store again or one of its charts doesn't ask the worker again straight away
@@ -433,7 +434,7 @@ class ModuleFeed @Inject constructor(
 
     // every call carries the build's native signature over what it asks for, and never goes out unsigned
     private fun call(request: Request.Builder, session: String): Response? {
-        if (!isAllowed()) return null
+        if (!isSetUp || !isAllowed()) return null
         val built = request.header("Authorization", "Bearer $session").build()
         val (time, signature) = StoreSignature.sign(context, built.method, built.url.encodedPath, session) ?: return null
         val signed = built.newBuilder().header("X-Mochy-Time", time).header("X-Mochy-Sign", signature).build()
@@ -552,12 +553,10 @@ class ModuleFeed @Inject constructor(
     }
 
     companion object {
-        // the worker's address (see the mochy-module-feed project); blank makes the browser say it isn't set up
-        const val FeedUrl = "https://feed.mochy.fun"
-        // Discord OAuth2 callback is registered on the workers.dev host; /login shares the same worker and session store
-        const val LoginUrl = "https://mochy-module-feed.mochyy.workers.dev"
-        // public r2 host for store icons and pictures so image loads skip the worker
-        const val AssetsUrl = "https://cdn.mochy.fun"
+        // Yume has no module feed of its own; blank disables the browser instead of reaching Mochy's
+        const val FeedUrl = ""
+        const val LoginUrl = ""
+        const val AssetsUrl = ""
 
         private const val SessionKey = "session"
         // how many the store's best in rows and its new this week page hold
@@ -585,6 +584,7 @@ class ModuleFeed @Inject constructor(
         private val OwnZipPattern = Regex("^" + Regex.escape(AssetsUrl) + "/zips/\\d+/[0-9a-f]{32}/[\\w.-]+$")
 
         /** true for a store icon, banner or preview the feed serves itself; modules stay locked out of the feed, but the store still shows these */
-        fun isOwnPicture(url: String?): Boolean = url != null && FeedUrl.isNotBlank() && OwnPicturePattern.matches(url)
+        fun isOwnPicture(url: String?): Boolean =
+            url != null && FeedUrl.isNotBlank() && AssetsUrl.isNotBlank() && OwnPicturePattern.matches(url)
     }
 }

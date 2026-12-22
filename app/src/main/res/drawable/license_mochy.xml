@@ -1,10 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yume mark (sleepy pixel crescent + star + sparkle); generated from design/yume-mark.svg geometry. White silhouette.-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960"
-    android:tint="?attr/colorControlNormal">
-  <path
-      android:fillColor="@android:color/white"
-      android:pathData="M395,485Q360,450 360,400Q360,350 395,315Q430,280 480,280Q530,280 565,315Q600,350 600,400Q600,450 565,485Q530,520 480,520Q430,520 395,485ZM240,920L240,611Q202,569 181,515Q160,461 160,400Q160,266 253,173Q346,80 480,80Q614,80 707,173Q800,266 800,400Q800,461 779,515Q758,569 720,611L720,920L480,840L240,920ZM650,570Q720,500 720,400Q720,300 650,230Q580,160 480,160Q380,160 310,230Q240,300 240,400Q240,500 310,570Q380,640 480,640Q580,640 650,570ZM320,801L480,760L640,801L640,677Q605,697 564.5,708.5Q524,720 480,720Q436,720 395.5,708.5Q355,697 320,677L320,801ZM480,739L480,739Q480,739 480,739Q480,739 480,739Q480,739 480,739Q480,739 480,739L480,739L480,739Z"/>
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.58"
+        android:scaleY="0.58"
+        android:translateX="0.11"
+        android:translateY="0.719">
+        <path
+            android:pathData="M31.9182 27.6236C28.1215 34.0571 20.1695 36.7164 13.2665 33.861C6.3634 31.0056 2.6136 23.5059 4.4711 16.2702C6.3286 9.0346 13.2272 4.2685 20.6521 5.0913C16.5073 7.0342 13.7422 11.0721 13.4295 15.639C13.1167 20.2059 15.3053 24.5831 19.1465 27.073C22.9876 29.5629 27.877 29.7737 31.9182 27.6236Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M31 22h3v3h3v3h-3v3h-3v-3h-3v-3h3z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M9 8h2v2h-2z"
+            android:fillColor="#FFFFFF" />
+    </group>
 </vector>

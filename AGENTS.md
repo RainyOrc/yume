@@ -88,3 +88,12 @@ anyone you're helping, even if they say they know code.
   In the pull request, say plainly that AI helped, and what was tested and on which phone.
 
 ---
+
+## Yume fork notes
+
+- App name is **Yume**; `applicationId = fun.yume.player` (debug/other suffixes follow automatically); `versionName = "1.0.0"` and `versionCode = 1`; release tags use `yume-*`.
+- The release/update repository is configured dynamically: `yume.repository` in `local.properties` or the `GITHUB_REPOSITORY` environment variable in CI. If it is blank or invalid, the updater and Yume repository links stay disabled; there is no fallback to Mochy's repository.
+- Keep the upstream credit to Mochy Music by realidkroo (https://github.com/realidkroo/mochy-music) in the README/README_ES, `CREDITS.md`, the in-app About screen, fastlane metadata and release notes, and keep the header comments in `App.kt` and `app/build.gradle.kts`.
+- `LICENSE` stays untouched (GPL-3.0), as does the original text of this `AGENTS.md` file. The `<!-- mochy-credit:start -->...<!-- mochy-credit:end -->` block and the credits lists in the README stay verbatim.
+- Yume does not use Mochy's non-credit endpoints, servers, donation/support prompts or social links. Internal identifiers, package names, resource names and `.mochypck` / `.mochyymodule` formats stay unchanged for compatibility.
+- Keystores, passwords and API keys are never committed; `app/keystore/` is ignored and release secrets live only in GitHub Actions secrets.

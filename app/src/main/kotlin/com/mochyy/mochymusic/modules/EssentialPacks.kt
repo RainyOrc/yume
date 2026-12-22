@@ -72,13 +72,14 @@ class EssentialPacks @Inject constructor(
 
     /** the signed list from github, or the last one that passed when github is out of reach or hands over something unsigned */
     suspend fun load(): EssentialList = withContext(Dispatchers.IO) {
+        if (ListUrl.isBlank()) return@withContext EssentialList.Unavailable
         val saved = readSaved()
         val fresh = runCatching { download() }
             .onFailure { if (it is CancellationException) throw it else Timber.w(it, "Couldn't fetch the essentials list") }
             .getOrNull()
         val trusted = fresh?.takeIf { (bytes, signature) ->
             val signed = verify(bytes, signature)
-            if (!signed) Timber.w("The essentials list on github isn't signed with mochy's key, ignoring it")
+            if (!signed) Timber.w("The essentials list on github isn't signed with Yume's key, ignoring it")
             // an older signed list could be replayed to bring back a pack that was taken off, so the number only goes up
             signed && sequenceOf(bytes) >= (saved?.let { sequenceOf(it.first) } ?: 0)
         }
@@ -144,8 +145,10 @@ class EssentialPacks @Inject constructor(
         pack.sha256 == null || (actual != null && pack.sha256.equals(actual, ignoreCase = true))
 
     private fun download(): Pair<ByteArray, String> {
-        val bytes = fetch(ListUrl)
-        val signature = fetch(SignatureUrl).toString(Charsets.UTF_8)
+        val listUrl = ListUrl.takeIf { it.isNotBlank() } ?: throw IOException("Essential packs list is not set up")
+        val signatureUrl = SignatureUrl ?: throw IOException("Essential packs list is not set up")
+        val bytes = fetch(listUrl)
+        val signature = fetch(signatureUrl).toString(Charsets.UTF_8)
         return bytes to signature
     }
 
@@ -172,8 +175,8 @@ class EssentialPacks @Inject constructor(
     }
 
     companion object {
-        const val ListUrl = "https://raw.githubusercontent.com/realidkroo/Mochy-Music/main/modules/essentials.json"
-        const val SignatureUrl = "$ListUrl.sig"
+        const val ListUrl = ""
+        val SignatureUrl: String? get() = ListUrl.takeIf { it.isNotBlank() }?.let { "$it.sig" }
 
         // the public half of the key tools/essentials/sign.sh signs with; the private half never goes in the repo
         private const val PublicKey =

@@ -2,11 +2,12 @@
 <resources>
     <!-- About Sheet -->
     <string name="about_app">About app</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
-    <string name="about_app_description">Mochy Music is a music app but\nkinda cool.</string>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
+    <string name="about_app_description">A personal music player forked from Mochy Music.</string>
     <string name="about_actions">Actions</string>
-    <string name="about_support_me">Support me please :3 \u2192</string>
     <string name="about_github">Mochy Music github \u2192</string>
+    <string name="about_yume_credit">Started life as a fork of Mochy Music by realidkroo — github.com/realidkroo/mochy-music</string>
+    <string name="about_yume_source">Yume source \u2192</string>
     <string name="about_meet_lead_dev">Meet the lead dev</string>
     <string name="about_we_wont_exist">We wont exist without these guys</string>
     <string name="about_and_more">And more \u2192</string>
@@ -27,7 +28,6 @@
     <string name="update_downgrade_to">Downgrade to %1$s</string>
     <string name="update_switch_nightly">Switch to nightly</string>
     <string name="update_not_out_yet">Not out yet</string>
-    <string name="update_help_us">Help us!</string>
     <string name="update_status_new_update">New update!</string>
     <string name="update_action_update_now">UPDATE NOW</string>
     <string name="update_status_looking">Looking for updates</string>
@@ -36,7 +36,7 @@
     <string name="update_status_failed">Couldn\'t check for updates</string>
     <string name="update_status_offline">Offline?</string>
     <string name="update_action_try_again">TRY AGAIN</string>
-    <string name="update_install_permission_error">Allow \"Install unknown apps\" for mochy, then tap Install here again.</string>
+    <string name="update_install_permission_error">Allow \"Install unknown apps\" for yume, then tap Install here again.</string>
     <string name="update_back_desc">Back</string>
     <string name="update_changelog">Changelog</string>
     <string name="update_to_be_installed">To Be Installed -</string>
@@ -84,15 +84,15 @@
     <string name="search_category_all">All</string>
     <string name="search_category_music">Music</string>
     <string name="search_category_artist">Artist</string>
-    <string name="search_category_users">Mochy Users</string>
+    <string name="search_category_users">Yume Users</string>
     <string name="search_category_video">Video</string>
     <string name="search_category_album">Album</string>
     <string name="search_category_playlist">Playlist</string>
     <string name="search_category_featured">Featured</string>
-    <string name="search_users_sign_in">Sign in to Mochy Socials to search for users</string>
+    <string name="search_users_sign_in">Sign in to Yume Socials to search for users</string>
     <string name="search_users_sign_in_action">Open Socials</string>
-    <string name="search_users_min_chars">Type at least 2 characters to search Mochy users</string>
-    <string name="search_users_empty">No Mochy users found</string>
+    <string name="search_users_min_chars">Type at least 2 characters to search Yume users</string>
+    <string name="search_users_empty">No Yume users found</string>
     <string name="search_users_see_all">See all</string>
     <string name="search_top_results">Top Results</string>
     <string name="search_exact_matches">Exact matches</string>
@@ -110,14 +110,6 @@
     <string name="suggestion_selected_desc">Selected</string>
 
     <!-- Donate Sheet -->
-    <string name="donate_dismiss_button">what no i dont want to</string>
-    <string name="donate_thank_you_title">Arigatou! :3</string>
-    <string name="donate_subtitle">Here’s a way to support and donate to us!</string>
-    <string name="donate_kofi">Support us on Ko-fi</string>
-    <string name="donate_sociabuzz">Support us on SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Recommended for some SEA and LATAM countries</string>
-    <string name="donate_buymeacoffee">Support us on Buy Me a Coffee</string>
-    <string name="donate_note">your donation, no matter how small it is, will always be very very useful for us :3</string>
 
     <!-- Album Screen -->
     <string name="album_more_by_artist">More by %1$s</string>

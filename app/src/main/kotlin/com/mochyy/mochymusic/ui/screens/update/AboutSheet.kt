@@ -56,14 +56,12 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.core.updater.GithubOwner
-import com.mochyy.mochymusic.core.updater.GithubRepo
-import com.mochyy.mochymusic.core.updater.GithubRepoUrl
+import com.mochyy.mochymusic.core.updater.UpstreamRepoUrl
+import com.mochyy.mochymusic.core.updater.YumeRepo
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
-import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -220,14 +218,14 @@ private val Licenses =
             tag = "GPL-3.0 · Offline",
             title = "Mochy Music · GNU General Public License v3.0",
             subtitle = "Free and open source software, full license bundled offline",
-            url = "$GithubRepoUrl/blob/main/LICENSE",
+            url = "$UpstreamRepoUrl/blob/main/LICENSE",
             assetPath = Gpl3Asset,
         ),
         LicenseEntry(
             tag = "Offline",
             title = "Third-party notices & source links",
             subtitle = "Bundled copyrights, MIT/ISC/BSD notices and upstream repos",
-            url = "$GithubRepoUrl/blob/main/app/src/main/assets/licenses/third_party_notices.txt",
+            url = "$UpstreamRepoUrl/blob/main/app/src/main/assets/licenses/third_party_notices.txt",
             assetPath = ThirdPartyNoticesAsset,
         ),
         LicenseEntry(
@@ -403,15 +401,16 @@ private fun githubAvatarUrl(githubUser: String): String = "https://github.com/$g
 
 private suspend fun fetchContributors(): List<ContributorEntry> {
     cachedContributors?.let { return it }
+    val contributorsUrl = YumeRepo.contributorsApiUrl ?: return FallbackContributors
     return withContext(Dispatchers.IO) {
         runCatching {
-            val url = URL("https://api.github.com/repos/$GithubOwner/$GithubRepo/contributors?per_page=30")
+            val url = URL(contributorsUrl)
             val conn =
                 (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8_000
                     readTimeout = 8_000
                     setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "mochy-android")
+                    setRequestProperty("User-Agent", YumeRepo.userAgent)
                 }
             try {
                 val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
@@ -490,7 +489,7 @@ private fun ColumnScope.AboutSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // zero-size layout places the spinning ring behind the top icon without pushing the column down
         VersionRing(
-            text = "MOCHY $installed",
+            text = "YUME $installed",
             scrollProgress = { scrollState.value / ringScrollRangePx },
             modifier =
                 Modifier
@@ -579,13 +578,19 @@ private fun ColumnScope.AboutSheetContent(
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
+                    text = stringResource(R.string.about_yume_credit),
+                    onClick = { context.openUrl(UpstreamRepoUrl) },
                 )
                 AboutPillRow(
                     text = stringResource(R.string.about_github),
-                    onClick = { context.openUrl(GithubRepoUrl) },
+                    onClick = { context.openUrl(UpstreamRepoUrl) },
                 )
+                YumeRepo.repoUrl?.let { url ->
+                    AboutPillRow(
+                        text = stringResource(R.string.about_yume_source),
+                        onClick = { context.openUrl(url) },
+                    )
+                }
             }
 
             Spacer(Modifier.height(18.dp))
@@ -648,7 +653,7 @@ private fun ColumnScope.AboutSheetContent(
                     tag = "GPL-3.0",
                     title = offlineGplTitle,
                     subtitle = stringResource(R.string.about_license_offline_subtitle),
-                    url = "$GithubRepoUrl/blob/main/LICENSE",
+                    url = "$UpstreamRepoUrl/blob/main/LICENSE",
                     assetPath = Gpl3Asset,
                 )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

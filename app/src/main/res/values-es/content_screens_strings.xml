@@ -2,10 +2,9 @@
 <resources>
     <!-- Hoja de información / Acerca de -->
     <string name="about_app">Acerca de la app</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
-    <string name="about_app_description">Mochy Music es una app de música,\npero genial.</string>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
+    <string name="about_app_description">Yume es una app de música,\npero genial.</string>
     <string name="about_actions">Acciones</string>
-    <string name="about_support_me">¡Apóyame por favor! :3 \u2192</string>
     <string name="about_github">GitHub de Mochy Music \u2192</string>
     <string name="about_meet_lead_dev">Conoce al desarrollador principal</string>
     <string name="about_we_wont_exist">No existiríamos sin estas increíbles personas</string>
@@ -22,7 +21,6 @@
     <string name="update_downgrade_to">Volver a la versión %1$s</string>
     <string name="update_switch_nightly">Cambiar a la versión Nightly</string>
     <string name="update_not_out_yet">Aún no disponible</string>
-    <string name="update_help_us">¡Ayúdanos!</string>
     <string name="update_status_new_update">¡Nueva actualización!</string>
     <string name="update_action_update_now">ACTUALIZAR AHORA</string>
     <string name="update_status_looking">Buscando actualizaciones</string>
@@ -31,7 +29,7 @@
     <string name="update_status_failed">No se pudieron buscar actualizaciones</string>
     <string name="update_status_offline">¿Sin conexión?</string>
     <string name="update_action_try_again">REINTENTAR</string>
-    <string name="update_install_permission_error">Permite \"Instalar aplicaciones desconocidas\" para Mochy y luego toca Instalar aquí de nuevo.</string>
+    <string name="update_install_permission_error">Permite \"Instalar aplicaciones desconocidas\" para Yume y luego toca Instalar aquí de nuevo.</string>
     <string name="update_back_desc">Atrás</string>
     <string name="update_changelog">Registro de cambios</string>
     <string name="update_to_be_installed">Por instalar -</string>
@@ -99,14 +97,6 @@
     <string name="suggestion_selected_desc">Seleccionado</string>
 
     <!-- Hoja de donaciones -->
-    <string name="donate_dismiss_button">No, gracias</string>
-    <string name="donate_thank_you_title">¡Arigatou! :3</string>
-    <string name="donate_subtitle">¡Aquí tienes una forma de apoyarnos y donar!</string>
-    <string name="donate_kofi">Apóyanos en Ko-fi</string>
-    <string name="donate_sociabuzz">Apóyanos en SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Recomendado para países de Sudamérica y Latinoamérica</string>
-    <string name="donate_buymeacoffee">Apóyanos en Buy Me a Coffee</string>
-    <string name="donate_note">Tu donación, sin importar cuán pequeña sea, ¡siempre nos será de gran ayuda! :3</string>
 
     <!-- Pantalla de Álbum -->
     <string name="album_more_by_artist">Más de %1$s</string>
@@ -143,10 +133,10 @@
     </plurals>
     <string name="about_license_offline_title">GNU General Public License v3.0</string>
     <string name="duplicates_group">%1$s · %2$s</string>
-    <string name="search_category_users">Usuarios de Mochy</string>
-    <string name="search_users_sign_in">Inicia sesión en Social de Mochy para buscar usuarios</string>
+    <string name="search_category_users">Usuarios de Yume</string>
+    <string name="search_users_sign_in">Inicia sesión en Social de Yume para buscar usuarios</string>
     <string name="search_users_sign_in_action">Abrir Social</string>
-    <string name="search_users_min_chars">Escribe al menos 2 caracteres para buscar usuarios de Mochy</string>
-    <string name="search_users_empty">No se encontraron usuarios de Mochy</string>
+    <string name="search_users_min_chars">Escribe al menos 2 caracteres para buscar usuarios de Yume</string>
+    <string name="search_users_empty">No se encontraron usuarios de Yume</string>
     <string name="search_users_see_all">Ver todo</string>
 </resources>

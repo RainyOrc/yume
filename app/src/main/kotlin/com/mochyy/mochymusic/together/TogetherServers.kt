@@ -55,13 +55,14 @@ class TogetherServers @Inject constructor(@ApplicationContext private val contex
             .build()
     }
 
-    private val _servers = MutableStateFlow(listOf(Official) + saved())
+    private val _servers = MutableStateFlow(usableServers(Official, saved()))
     val servers: StateFlow<List<String>> = _servers.asStateFlow()
 
-    private val _selected = MutableStateFlow(prefs.getString(SelectedKey, null)?.takeIf { it in _servers.value } ?: Official)
+    private val _selected = MutableStateFlow(defaultSelection(_servers.value, prefs.getString(SelectedKey, null)))
     val selected: StateFlow<String> = _selected.asStateFlow()
 
     fun select(url: String) {
+        if (url.isBlank() || url !in _servers.value) return
         _selected.value = url
         prefs.edit { putString(SelectedKey, url) }
     }
@@ -71,22 +72,27 @@ class TogetherServers @Inject constructor(@ApplicationContext private val contex
         val url = normalize(typed) ?: return null
         if (url !in _servers.value) {
             _servers.value = _servers.value + url
-            prefs.edit { putString(ServersKey, JSONArray(_servers.value.drop(1)).toString()) }
+            persistServers()
         }
         select(url)
         return url
     }
 
     fun remove(url: String) {
-        if (url == Official) return
+        if (url.isBlank() || url == Official) return
         _servers.value = _servers.value - url
-        prefs.edit { putString(ServersKey, JSONArray(_servers.value.drop(1)).toString()) }
-        if (_selected.value == url) select(Official)
+        persistServers()
+        if (_selected.value == url) {
+            val next = defaultSelection(_servers.value, null)
+            _selected.value = next
+            prefs.edit { if (next.isBlank()) remove(SelectedKey) else putString(SelectedKey, next) }
+        }
     }
 
     // checks reachability and official-app verification so forks show a warning sign on mochy's official server
     suspend fun check(url: String): ServerCheck = withContext(Dispatchers.IO) {
-        val official = url == Official
+        if (url.isBlank()) return@withContext ServerCheck.Unreachable
+        val official = Official.isNotBlank() && url == Official
         val builder = Request.Builder().url("$url/l2g/health")
         val request = if (official) {
             OfficialApp.signRequest(context, builder, "GET", "/l2g/health", "") ?: return@withContext ServerCheck.Blocked
@@ -108,6 +114,10 @@ class TogetherServers @Inject constructor(@ApplicationContext private val contex
     /** Null when the server can't be reached, blocks forks, or speaks a different protocol. */
     suspend fun health(url: String): ServerHealth? = (check(url) as? ServerCheck.Ready)?.health
 
+    private fun persistServers() {
+        prefs.edit { putString(ServersKey, JSONArray(_servers.value.filter { it != Official }).toString()) }
+    }
+
     private fun saved(): List<String> = runCatching {
         val array = JSONArray(prefs.getString(ServersKey, "[]"))
         (0 until array.length()).map { array.getString(it) }
@@ -118,6 +128,16 @@ class TogetherServers @Inject constructor(@ApplicationContext private val contex
         const val ProtocolVersion = 1
         private const val ServersKey = "servers"
         private const val SelectedKey = "selected"
+
+        /** The official server when this build has one, then every saved one, without blanks or repeats. */
+        fun usableServers(official: String, saved: List<String>): List<String> =
+            (listOf(official) + saved).map { it.trim() }.filter { it.isNotBlank() }.distinct()
+
+        /** The saved pick when it still exists, otherwise the first server, otherwise blank. */
+        fun defaultSelection(servers: List<String>, savedSelected: String?): String {
+            val selected = savedSelected?.trim()
+            return if (!selected.isNullOrBlank() && selected in servers) selected else servers.firstOrNull().orEmpty()
+        }
 
         /** How the pill shows a server: its address with /l2g, like the mockup. */
         fun label(url: String) = "$url/l2g"

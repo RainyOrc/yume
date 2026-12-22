@@ -36,6 +36,7 @@ class ModuleCatalog @Inject constructor() {
     }
 
     suspend fun load(): Result<List<CatalogModule>> = withContext(Dispatchers.IO) {
+        if (CatalogUrl.isBlank()) return@withContext Result.failure(IOException("Module catalog is not set up"))
         runCatching {
             val text = client.newCall(Request.Builder().url(CatalogUrl).build()).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
@@ -70,7 +71,7 @@ class ModuleCatalog @Inject constructor() {
         else -> null
     }
 
-    private companion object {
-        const val CatalogUrl = "https://raw.githubusercontent.com/realidkroo/Mochy-Music/main/modules/catalog.json"
+    internal companion object {
+        const val CatalogUrl = ""
     }
 }

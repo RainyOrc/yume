@@ -2,10 +2,9 @@
 <resources>
     <!-- About Sheet -->
     <string name="about_app">关于应用</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
-    <string name="about_app_description">Mochy Music 是一款音乐应用，\n但有点酷。</string>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
+    <string name="about_app_description">Yume 是一款音乐应用，\n但有点酷。</string>
     <string name="about_actions">操作</string>
-    <string name="about_support_me">请支持我 :3 \u2192</string>
     <string name="about_github">Mochy Music GitHub \u2192</string>
     <string name="about_meet_lead_dev">认识主开发者</string>
     <string name="about_we_wont_exist">没有他们就没有我们</string>
@@ -27,7 +26,6 @@
     <string name="update_downgrade_to">降级到 %1$s</string>
     <string name="update_switch_nightly">切换到 Nightly 版</string>
     <string name="update_not_out_yet">尚未发布</string>
-    <string name="update_help_us">帮帮我们！</string>
     <string name="update_status_new_update">有新更新！</string>
     <string name="update_action_update_now">立即更新</string>
     <string name="update_status_looking">正在查找更新</string>
@@ -36,7 +34,7 @@
     <string name="update_status_failed">无法检查更新</string>
     <string name="update_status_offline">离线？</string>
     <string name="update_action_try_again">重试</string>
-    <string name="update_install_permission_error">请允许 Mochy“安装未知应用”，然后再次点按“在此安装”。</string>
+    <string name="update_install_permission_error">请允许 Yume“安装未知应用”，然后再次点按“在此安装”。</string>
     <string name="update_back_desc">返回</string>
     <string name="update_changelog">更新日志</string>
     <string name="update_to_be_installed">待安装 -</string>
@@ -104,14 +102,6 @@
     <string name="suggestion_selected_desc">已选择</string>
 
     <!-- Donate Sheet -->
-    <string name="donate_dismiss_button">不，我不要</string>
-    <string name="donate_thank_you_title">阿里嘎多！:3</string>
-    <string name="donate_subtitle">这是支持和捐赠我们的方式！</string>
-    <string name="donate_kofi">在 Ko-fi 上支持我们</string>
-    <string name="donate_sociabuzz">在 SociaBuzz 上支持我们</string>
-    <string name="donate_sociabuzz_desc">推荐部分东南亚和拉美国家/地区使用</string>
-    <string name="donate_buymeacoffee">在 Buy Me a Coffee 上支持我们</string>
-    <string name="donate_note">你的捐赠无论多少，对我们都非常非常有帮助 :3</string>
 
     <!-- Album Screen -->
     <string name="album_more_by_artist">%1$s 的更多作品</string>

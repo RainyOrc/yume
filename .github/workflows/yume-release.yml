@@ -1,0 +1,198 @@
+# Yume release pipeline: unit tests, signed arm64 + universal APKs, and a GitHub Release for yume-* tags.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# The values are prepared outside the repo in secrets/yume-release-secrets.txt. The decoded keystore
+# lives at app/keystore/release.keystore (gitignored) only for this run and is removed afterwards.
+#
+# Tag push yume-1.0.0 -> tests, build, verify, release "Yume 1.0.0" with both APKs.
+# workflow_dispatch without a tag -> tests, build, verify, upload APK artifacts only.
+name: Yume Release
+
+on:
+  push:
+    tags: ["yume-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yume-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Unit tests (universalFossDebug)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testUniversalFossDebugUnitTest --no-configuration-cache --console=plain
+
+  build:
+    name: Build signed release APKs
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check signing secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in RELEASE_KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name. Add it under Settings -> Secrets and variables -> Actions (values are in secrets/yume-release-secrets.txt outside the repo)."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Yume releases are signed with the maintainer's release key; nothing was built."
+            exit 1
+          fi
+          echo "All four signing secrets are present."
+
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p app/keystore
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > app/keystore/release.keystore
+          chmod 600 app/keystore/release.keystore
+          if [ ! -s app/keystore/release.keystore ]; then
+            echo "::error::Decoded keystore is empty; check RELEASE_KEYSTORE_BASE64"
+            exit 1
+          fi
+
+      - name: Resolve version and tag
+        id: version
+        run: |
+          VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read versionName from app/build.gradle.kts"
+            exit 1
+          fi
+          TAG=""
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME:-}"
+          fi
+          if [ -n "$TAG" ] && [ "$TAG" != "yume-$VERSION" ]; then
+            echo "::error::Tag $TAG does not match versionName $VERSION (expected yume-$VERSION)"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Resolved versionName=$VERSION tag=${TAG:-<none: workflow_dispatch>}"
+
+      - name: Build release APKs
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleArm64FossRelease :app:assembleUniversalFossRelease --no-configuration-cache --console=plain
+
+      - name: Verify APK identity, label and signing key
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          apksigner="$build_tools/apksigner"
+          aapt2="$build_tools/aapt2"
+          mkdir -p dist
+
+          verify_apk() {
+            abi="$1"
+            src="$2"
+            out="dist/yume-${VERSION}-${abi}.apk"
+            if [ -z "$src" ] || [ ! -f "$src" ]; then
+              echo "::error::missing built $abi APK under app/build/outputs/apk"
+              return 1
+            fi
+            cp "$src" "$out"
+            echo "== $out"
+            certs="$("$apksigner" verify --print-certs "$out")"
+            echo "$certs"
+            if echo "$certs" | grep -q 'CN=Android Debug'; then
+              echo "::error::$out is signed with the debug key, not the Yume release key"
+              return 1
+            fi
+            if ! echo "$certs" | grep -q 'certificate DN: CN=Yume'; then
+              echo "::error::$out is not signed with the Yume release key (expected certificate DN CN=Yume)"
+              return 1
+            fi
+            badging="$("$aapt2" dump badging "$out")"
+            echo "$badging" | head -n 5
+            if ! echo "$badging" | grep -q "^package: name='fun.yume.player'"; then
+              echo "::error::$out does not carry the Yume package id fun.yume.player"
+              return 1
+            fi
+            if ! echo "$badging" | grep -q "^application-label:'Yume'"; then
+              echo "::error::$out does not carry the Yume app label"
+              return 1
+            fi
+            if ! echo "$badging" | grep -q "versionName='${VERSION}'"; then
+              echo "::error::$out does not carry versionName $VERSION"
+              return 1
+            fi
+          }
+
+          verify_apk arm64 "$(find app/build/outputs/apk -path '*arm64Foss/release/*.apk' | head -n 1)"
+          verify_apk universal "$(find app/build/outputs/apk -path '*universalFoss/release/*.apk' | head -n 1)"
+          ls -lh dist/
+
+      - name: Upload signed APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: yume-${{ steps.version.outputs.version }}-apks
+          path: dist/yume-*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create or update GitHub Release
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          cat > release-body.md <<EOF
+          ## Yume $VERSION
+
+          Yume is a personal, non-commercial fork built on top of Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
+
+          ### Install on your phone
+          1. Download **yume-$VERSION-arm64.apk** (the right pick for almost every phone from the last 8 years) or **yume-$VERSION-universal.apk** if you are not sure or use an emulator.
+          2. Open the downloaded file. Android will ask you to allow installs from your browser or file manager; allow it, then open Yume.
+          3. Installing a newer Yume APK over the old one keeps your library.
+
+          Requires Android 8.0 or newer (Android 7 works unofficially). No Play Store, no paywall, no account needed to start listening. Licensed GPL-3.0 - see the repository's README and CREDITS.md.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/yume-*.apk --clobber
+            gh release edit "$TAG" --title "Yume $VERSION" --notes-file release-body.md --latest
+          else
+            gh release create "$TAG" dist/yume-*.apk --title "Yume $VERSION" --notes-file release-body.md --verify-tag --latest
+          fi
+
+      - name: Remove the decoded keystore
+        if: always()
+        run: rm -f app/keystore/release.keystore

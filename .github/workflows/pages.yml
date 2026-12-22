@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   deploy:
+    # only the upstream project deploys its docs/wiki to GitHub Pages; Yume forks never publish this site
+    if: github.repository == 'realidkroo/Mochy-Music'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

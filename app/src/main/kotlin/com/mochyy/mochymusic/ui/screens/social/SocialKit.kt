@@ -104,7 +104,7 @@ internal fun SocialText(
     )
 }
 
-/** The small grey pill with an optional icon in front: "+ Edit profile", "+ follow roo on mochy". */
+/** The small grey pill with an optional icon in front: "+ Edit profile", "+ follow roo on yume". */
 @Composable
 internal fun SocialPill(
     text: String,

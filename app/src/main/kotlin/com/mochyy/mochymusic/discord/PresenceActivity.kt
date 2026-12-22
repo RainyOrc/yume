@@ -90,8 +90,9 @@ data class PresenceActivity(
                 startMs = start,
                 endMs = end,
                 buttons = listOf(settings.button1, settings.button2).mapNotNull { button ->
-                    PresenceText.line(button.text, track, maxLength = 32)
-                        ?.let { Link(label = it, url = button.target.linkFor(track)) }
+                    val label = PresenceText.line(button.text, track, maxLength = 32) ?: return@mapNotNull null
+                    val url = button.target.linkFor(track) ?: return@mapNotNull null
+                    Link(label = label, url = url)
                 },
             )
         }
@@ -108,7 +109,7 @@ data class PresenceActivity(
 }
 
 /** The page a button opens for [track]: the song itself where Mochy knows it, a search otherwise. */
-fun PresenceButtonTarget.linkFor(track: NowPlaying): String {
+fun PresenceButtonTarget.linkFor(track: NowPlaying): String? {
     val query = Uri.encode("${track.title} ${track.artist}".trim())
     return when (this) {
         PresenceButtonTarget.YOUTUBE_MUSIC ->

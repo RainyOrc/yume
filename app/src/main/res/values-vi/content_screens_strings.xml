@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_app">Giới thiệu ứng dụng</string>
-    <string name="about_app_description">Mochy Music là một ứng dụng nghe nhạc,\nnhưng khá là thú vị đấy.</string>
+    <string name="about_app_description">Yume là một ứng dụng nghe nhạc,\nnhưng khá là thú vị đấy.</string>
     <string name="about_actions">Hành động</string>
-    <string name="about_support_me">Ủng hộ mình với nhé :3 \u2192</string>
     <string name="about_github">GitHub của Mochy Music \u2192</string>
     <string name="about_meet_lead_dev">Đội ngũ phát triển chính</string>
     <string name="about_we_wont_exist">Ứng dụng sẽ không tồn tại nếu thiếu họ</string>
@@ -18,7 +17,6 @@
     <string name="update_downgrade_to">Hạ cấp xuống %1$s</string>
     <string name="update_switch_nightly">Chuyển sang bản Nightly</string>
     <string name="update_not_out_yet">Chưa phát hành</string>
-    <string name="update_help_us">Ủng hộ chúng tôi!</string>
     <string name="update_status_new_update">Có bản cập nhật mới!</string>
     <string name="update_action_update_now">CẬP NHẬT NGAY</string>
     <string name="update_status_looking">Đang tìm bản cập nhật</string>
@@ -27,7 +25,7 @@
     <string name="update_status_failed">Không thể kiểm tra cập nhật</string>
     <string name="update_status_offline">Ngoại tuyến?</string>
     <string name="update_action_try_again">THỬ LẠI</string>
-    <string name="update_install_permission_error">Vui lòng cấp quyền \"Cài đặt ứng dụng không rõ nguồn gốc\" cho Mochy, sau đó nhấn Cài đặt lại.</string>
+    <string name="update_install_permission_error">Vui lòng cấp quyền \"Cài đặt ứng dụng không rõ nguồn gốc\" cho Yume, sau đó nhấn Cài đặt lại.</string>
     <string name="update_back_desc">Quay lại</string>
     <string name="update_changelog">Nhật ký thay đổi</string>
     <string name="update_to_be_installed">Chuẩn bị cài đặt -</string>
@@ -81,19 +79,12 @@
     <string name="suggestion_system_default">Mặc định hệ thống</string>
     <string name="suggestion_countries_regions">Quốc gia &amp; Vùng lãnh thổ</string>
     <string name="suggestion_selected_desc">Đã chọn</string>
-    <string name="donate_dismiss_button">thôi mình không muốn đâu</string>
-    <string name="donate_subtitle">Dưới đây là các kênh để ủng hộ và đóng góp cho chúng mình!</string>
-    <string name="donate_kofi">Ủng hộ qua Ko-fi</string>
-    <string name="donate_sociabuzz">Ủng hộ qua SociaBuzz</string>
-    <string name="donate_sociabuzz_desc">Khuyên dùng cho một số quốc gia ĐNÁ và Mỹ Latinh</string>
-    <string name="donate_buymeacoffee">Ủng hộ qua Buy Me a Coffee</string>
-    <string name="donate_note">mỗi khoản ủng hộ, dù nhỏ đến đâu, cũng luôn vô cùng ý nghĩa đối với chúng mình :3</string>
     <string name="album_more_by_artist">Thêm từ %1$s</string>
     <string name="album_more_by_this_artist">Thêm từ nghệ sĩ này</string>
     <string name="album_other_versions">Các phiên bản khác</string>
     <string name="album_releases_for_you">Phát hành dành cho bạn</string>
     <string name="album_load_failed">Không thể tải album này. Nhấn để thử lại</string>
-    <string name="about_mochy_music_version">Mochy Music | %1$s</string>
+    <string name="about_mochy_music_version">Yume | %1$s</string>
     <string name="about_license_offline_title">GNU General Public License v3.0</string>
     <string name="about_license_offline_subtitle">Đọc toàn bộ giấy phép GPL-3.0 ngoại tuyến</string>
     <string name="about_license_loading">Đang tải nội dung giấy phép…</string>
@@ -101,15 +92,14 @@
     <string name="about_license_failed">Không thể đọc tệp giấy phép đi kèm.</string>
     <string name="item_kind_album">Album</string>
     <string name="item_kind_video">Video</string>
-    <string name="search_category_users">Người dùng Mochy</string>
+    <string name="search_category_users">Người dùng Yume</string>
     <string name="search_category_video">Video</string>
     <string name="search_category_album">Album</string>
-    <string name="search_users_sign_in">Đăng nhập vào Mochy Socials để tìm người dùng</string>
+    <string name="search_users_sign_in">Đăng nhập vào Yume Socials để tìm người dùng</string>
     <string name="search_users_sign_in_action">Mở Socials</string>
-    <string name="search_users_min_chars">Nhập ít nhất 2 ký tự để tìm người dùng Mochy</string>
-    <string name="search_users_empty">Không tìm thấy người dùng Mochy nào</string>
+    <string name="search_users_min_chars">Nhập ít nhất 2 ký tự để tìm người dùng Yume</string>
+    <string name="search_users_empty">Không tìm thấy người dùng Yume nào</string>
     <string name="search_users_see_all">Xem tất cả</string>
-    <string name="donate_thank_you_title">Arigatou! :3</string>
     <string name="album_explicit_tag">Nội dung nhạy cảm</string>
     <string name="playlist_menu_duplicates">Xóa bản trùng</string>
     <string name="playlist_menu_duplicates_desc">Xem lại các bài hát xuất hiện nhiều lần trong danh sách này</string>

@@ -1,6 +1,8 @@
-A Material 3 YouTube Music client for Android
+Yume is a personal, non-commercial fork built on top of Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
 
-<br><b>Features:</b>
+Yume is a personal music player for Android, made for personal use and close friends. It keeps the familiar layout and features of the app it was forked from, under its own name and icon. It is installed manually from the APK on GitHub Releases, not from the Play Store.
+
+Features:
 
 - Play songs from YT/YT Music without ads
 - Background playback
@@ -15,3 +17,5 @@ A Material 3 YouTube Music client for Android
 - Android Auto support
 - Personalized quick picks
 - Material 3
+
+Licensed under GPL-3.0 (see LICENSE).
