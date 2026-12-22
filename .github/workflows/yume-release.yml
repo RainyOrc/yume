@@ -108,7 +108,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleArm64FossRelease :app:assembleUniversalFossRelease --no-configuration-cache --console=plain
+          # one ABI per Gradle invocation: compiling both release variants in parallel exhausts the Kotlin daemon heap on GitHub's runner
+          ./gradlew :app:assembleArm64FossRelease --no-configuration-cache --console=plain
+          ./gradlew :app:assembleUniversalFossRelease --no-configuration-cache --console=plain
 
       - name: Verify APK identity, label and signing key
         env:
