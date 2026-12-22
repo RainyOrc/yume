@@ -5,9 +5,9 @@ import com.mochyy.mochymusic.modules.EssentialPacks
 import com.mochyy.mochymusic.modules.ModuleCatalog
 import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.together.TogetherServers
-import com.mochyy.mochymusic.ui.screens.settings.modules.FindModulesSheet
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesScreen
-import com.mochyy.mochymusic.ui.screens.settings.modules.ScriptWarningSheet
+import com.mochyy.mochymusic.ui.screens.settings.modules.MochyDevUrl
+import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleDocsUrl
+import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesTroubleUrl
 import com.mochyy.mochymusic.ui.screens.social.SocialRoutes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,12 +25,12 @@ class MochyEndpointsNeutralizedTest {
         assertEquals("", DiscordAuth.RedirectUri)
         assertEquals("", SocialRoutes.PrivacyUrl)
         assertEquals("", SocialRoutes.OfficialReleasesUrl)
-        assertEquals("", ModulesScreen.ModuleDocsUrl)
-        assertEquals("", FindModulesSheet.ModulesTroubleUrl)
+        assertEquals("", ModuleDocsUrl)
+        assertEquals("", ModulesTroubleUrl)
         assertEquals("", EssentialPacks.ListUrl)
         assertNull(EssentialPacks.SignatureUrl)
         assertEquals("", ModuleCatalog.CatalogUrl)
-        assertEquals("", ScriptWarningSheet.MochyDevUrl)
+        assertEquals("", MochyDevUrl)
         assertEquals("", TogetherServers.Official)
     }
 
