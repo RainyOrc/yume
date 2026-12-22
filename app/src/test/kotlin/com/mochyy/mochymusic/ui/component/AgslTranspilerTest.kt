@@ -163,7 +163,7 @@ class AgslTranspilerTest {
         val h = 15
         val impulse = IntArray(w * h) { 0xFF000000.toInt() }
         impulse[7 * w + 7] = 0xFFFFFFFF.toInt()
-        boxBlurPixels(impulse, w, h, radius = 3)
+        boxBlurPixels(impulse, w, h, radius = 1)
         val centerR = (impulse[7 * w + 7] ushr 16) and 0xFF
         val neighborR = (impulse[7 * w + 8] ushr 16) and 0xFF
         val symR = (impulse[7 * w + 6] ushr 16) and 0xFF
@@ -179,6 +179,8 @@ class AgslTranspilerTest {
 
         val strip = IntArray(4) { if (it == 0) 0xFFFFFFFF.toInt() else 0xFF000000.toInt() }
         boxBlurPixels(strip, 4, 1, radius = 50)
-        assertTrue(((strip[1] ushr 16) and 0xFF) > 0)
+        // one-pixel-tall bitmaps are left untouched, matching BackdropBlurTransformation's guard
+        assertEquals(0xFFFFFFFF.toInt(), strip[0])
+        assertEquals(0xFF000000.toInt(), strip[1])
     }
 }

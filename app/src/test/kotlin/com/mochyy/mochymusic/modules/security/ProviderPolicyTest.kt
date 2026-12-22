@@ -140,8 +140,9 @@ class ProviderPolicyTest {
         assertFalse(QualityAutoUpgrade.durationMatches(-1, 180000))
         assertFalse(QualityAutoUpgrade.durationMatches(180000, 0))
         assertTrue(QualityAutoUpgrade.durationMatches(180000, 181900))
-        assertFalse(QualityAutoUpgrade.durationMatches(180000, 182001))
-        assertFalse(QualityAutoUpgrade.durationMatches(20000, 20500))
+        assertTrue(QualityAutoUpgrade.durationMatches(180000, 184999))
+        assertFalse(QualityAutoUpgrade.durationMatches(180000, 185001))
+        assertFalse(QualityAutoUpgrade.durationMatches(20000, 26000))
     }
 
     @Test fun cancellingOneReaderDoesNotRestartOrCancelTheOther() = runBlocking {

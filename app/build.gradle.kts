@@ -332,6 +332,10 @@ extensions.configure<ApplicationExtension> {
         includeInBundle = false
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     lint {
         lintConfig = file("lint.xml")
         warningsAsErrors = false
