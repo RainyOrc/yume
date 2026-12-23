@@ -28,6 +28,13 @@
     <string name="appearance_blur_high_desc">Efek kaca buram yang lebih halus pada bilah dan pemutar</string>
     <string name="appearance_low">Rendah</string>
     <string name="appearance_high">Tinggi</string>
+    <string name="appearance_liquid_glass">Liquid Glass</string>
+    <string name="appearance_liquid_glass_desc">Kaca bening yang membiaskan layar di balik bilah dan mini player</string>
+    <string name="appearance_liquid_glass_unsupported">Butuh Android 12 atau lebih baru</string>
+    <string name="appearance_liquid_glass_blur_off">Memakai kaca biasa selama efek buram mati</string>
+    <string name="appearance_liquid_glass_performance">Performa kaca</string>
+    <string name="appearance_liquid_glass_full">Kualitas penuh</string>
+    <string name="appearance_liquid_glass_saving">Hemat performa</string>
     <string name="appearance_progressive_blur">Buram progresif</string>
     <string name="appearance_progressive_blur_desc">Gradasi efek buram yang halus dan progresif</string>
     <string name="appearance_blur_strength">Kekuatan efek buram</string>

@@ -42,3 +42,14 @@ These are the open source apis and server we get gets its lyrics, streams and da
 - **LRCLIB** by [tranxuanthang](https://github.com/tranxuanthang) ([repos](https://github.com/tranxuanthang/lrclib) / [Website](https://lrclib.net/)) 
 - **SimpMusic Lyrics** by [maxrave-dev](https://github.com/maxrave-dev) ([repos](https://github.com/maxrave-dev/SimpMusic))
 - **Unison Lyrics** ([repos](https://github.com/better-lyrics/unison))
+
+---
+
+## Yume Liquid Glass inspiration
+
+Yume's Liquid Glass nav bar and mini player were inspired by ideas and visual behaviour from these open source projects. No source files or code from them were copied into Yume; Yume's implementation is its own, built on Yume's existing glass pipeline.
+
+- **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. Inspiration for the collapsing nav bar and mini player interaction.
+- **Echo Music** by EchoMusicApp ([Repository](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. Inspiration for Liquid Glass style and motion.
+- **backdrop** by Kyant0 ([Repository](https://github.com/Kyant0/backdrop)) — Apache-2.0. Inspiration for glass blur and refraction effects.
+- **Haze** by chrisbanes ([Repository](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiration for the glass effect concept.

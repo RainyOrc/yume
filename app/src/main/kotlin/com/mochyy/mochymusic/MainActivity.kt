@@ -195,6 +195,8 @@ import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.BottomSheetState
 import com.mochyy.mochymusic.ui.component.rememberBottomSheetState
+import com.mochyy.mochymusic.ui.component.rememberLiquidGlassMode
+import com.mochyy.mochymusic.ui.component.chromeCollapseSetup
 import com.mochyy.mochymusic.ui.component.shimmer.ShimmerTheme
 import com.mochyy.mochymusic.ui.menu.YouTubeSongMenu
 import com.mochyy.mochymusic.ui.player.BottomSheetPlayer
@@ -920,12 +922,20 @@ class MainActivity : ComponentActivity() {
                 val chromeScrollCollapse = remember { com.mochyy.mochymusic.ui.component.ChromeScrollCollapseState() }
                 val activeModuleBar = com.mochyy.mochymusic.modules.skin.ActiveSkin.bar
                 val collapseDensity = LocalDensity.current
-                LaunchedEffect(activeModuleBar, collapseDensity) {
+                val liquidGlass = rememberLiquidGlassMode(wideBarActive = wideBar != null)
+                LaunchedEffect(activeModuleBar, liquidGlass, collapseDensity) {
                     val cfg = activeModuleBar?.bar?.collapse?.takeIf { it.onScroll && it.condition?.holdsFor(activeModuleBar.values) != false }
-                    chromeScrollCollapse.enabled = cfg != null
-                    chromeScrollCollapse.mergesMini = cfg?.mergeMini == true
-                    chromeScrollCollapse.thresholdPx = with(collapseDensity) { (cfg?.thresholdDp ?: 50.dp).toPx() }
-                    if (cfg == null) chromeScrollCollapse.expand()
+                    val setup = chromeCollapseSetup(
+                        moduleBarActive = activeModuleBar != null,
+                        moduleCollapseOnScroll = cfg != null,
+                        moduleMergeMini = cfg?.mergeMini == true,
+                        moduleThresholdDp = cfg?.thresholdDp?.value,
+                        liquidGlassActive = liquidGlass != null,
+                    )
+                    chromeScrollCollapse.enabled = setup.enabled
+                    chromeScrollCollapse.mergesMini = setup.mergesMini
+                    chromeScrollCollapse.thresholdPx = with(collapseDensity) { setup.thresholdDp.dp.toPx() }
+                    if (!setup.enabled) chromeScrollCollapse.expand()
                 }
                 // watch route changes off composition so navigating never recomposes the root shell
                 LaunchedEffect(navController, navigationItems, tabOwnership, topAppBarScrollBehavior, chromeScrollCollapse) {

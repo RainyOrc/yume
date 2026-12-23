@@ -1488,6 +1488,10 @@ enum class ChromeGlassStyle {
     // the agsl glass the look that's on brings in its zip
     MODULE,
 }
+// Liquid Glass on the nav bar and mini player: on by default for Android 12+, performance picks blur/lens cost
+val LiquidGlassKey = booleanPreferencesKey("liquidGlass")
+const val LiquidGlassDefault = true
+val LiquidGlassPerformanceKey = stringPreferencesKey("liquidGlassPerformance")
 val EnableProgressiveBlurKey = booleanPreferencesKey("enableProgressiveBlur")
 // the animation switch in customize: off, nothing in the app moves (the old key name stayed so nobody's choice is lost)
 val EnableElementBlurAnimatorKey = booleanPreferencesKey("enableElementBlurAnimator")

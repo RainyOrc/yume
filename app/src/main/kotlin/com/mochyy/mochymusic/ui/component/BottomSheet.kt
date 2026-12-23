@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -387,13 +388,15 @@ fun BottomSheet(
             val pillFrame = LocalMiniPillFrame.current
             // a look's glass that draws its own edge leaves mochy's hairline and shadow off the mini player
             val moduleGlass = rememberChromeModuleGlass()
+            val liquidGlassActive = rememberLiquidGlassMode(wideBarActive = pillFrame.merged) != null
             val currentPillFrame by androidx.compose.runtime.rememberUpdatedState(pillFrame)
             // in the wide bar the pill is a stadium like the bar round it, so it lifts out of it cleanly
             val pillCorner = when {
                 LookShapes.square -> 0.dp
-                pillFrame.merged -> pillFrame.height / 2
+                pillFrame.merged || liquidGlassActive -> pillFrame.height / 2
                 else -> PillCornerRadius
             }
+            val pillShape = if (liquidGlassActive) RoundedCornerShape(pillCorner) else PillShape
 
             val sheetClipCache = remember { SheetClipShapeCache() }
 
@@ -407,7 +410,9 @@ fun BottomSheet(
             ) {
 
                 // the mini player's faint shadow, a layer of its own placed and tilted like the sheet because the sheet's clip would cut it off, it stays the pill's size
-                if (!pillFrame.merged && moduleGlass?.shadow != false) PillShadow(state, pillPress, pillFrame)
+                if (!pillFrame.merged && (liquidGlassActive || moduleGlass?.shadow != false)) {
+                    PillShadow(state, pillPress, pillFrame, shape = pillShape)
+                }
 
                 Box(
                     modifier = Modifier
@@ -739,12 +744,16 @@ fun BottomSheet(
                         }
                     }
 
-                    if (!pillFrame.merged && moduleGlass?.outline != false) {
-                        PillHairlineOverlay(
-                            state = state,
-                            pillFrame = pillFrame,
-                            pillCorner = pillCorner,
-                        )
+                    if (!pillFrame.merged && (liquidGlassActive || moduleGlass?.outline != false)) {
+                        if (liquidGlassActive) {
+                            LiquidPillOverlay(state = state, pillFrame = pillFrame, pillCorner = pillCorner)
+                        } else {
+                            PillHairlineOverlay(
+                                state = state,
+                                pillFrame = pillFrame,
+                                pillCorner = pillCorner,
+                            )
+                        }
                     }
                 }
 
@@ -824,9 +833,43 @@ private fun BoxScope.PillHairlineOverlay(
     )
 }
 
+// draws the liquid mini pill's rim and top highlight only during the first eight percent of the open
+@Composable
+private fun BoxScope.LiquidPillOverlay(
+    state: BottomSheetState,
+    pillFrame: MiniPillFrame,
+    pillCorner: Dp,
+) {
+    val showOverlay by remember(state) { derivedStateOf { state.progress < PillEdgeFadeEnd } }
+    if (!showOverlay) return
+    val currentPillFrame by androidx.compose.runtime.rememberUpdatedState(pillFrame)
+    val currentPillCorner by androidx.compose.runtime.rememberUpdatedState(pillCorner)
+    androidx.compose.foundation.layout.Spacer(
+        modifier = Modifier
+            .matchParentSize()
+            .drawBehind {
+                val p = state.progress.coerceIn(0f, 1f)
+                val edge = 1f - p / PillEdgeFadeEnd
+                if (edge > 0f) {
+                    val left = androidx.compose.ui.unit.lerp(currentPillFrame.start, 0.dp, p).toPx()
+                    val right = androidx.compose.ui.unit.lerp(currentPillFrame.end, 0.dp, p).toPx()
+                    drawLiquidGlassOverlay(
+                        topLeft = androidx.compose.ui.geometry.Offset(left, 0f),
+                        size = androidx.compose.ui.geometry.Size(
+                            size.width - left - right,
+                            androidx.compose.ui.unit.lerp(currentPillFrame.height, state.expandedBound, p).toPx(),
+                        ),
+                        cornerRadius = androidx.compose.ui.unit.lerp(currentPillCorner, 0.dp, p).toPx(),
+                        alpha = edge,
+                    )
+                }
+            },
+    )
+}
+
 // its own function, so showing or hiding when dismissed recomposes only this while keeping the shadow node mounted across drags
 @Composable
-private fun BoxScope.PillShadow(state: BottomSheetState, pillPress: PillPress, pillFrame: MiniPillFrame) {
+private fun BoxScope.PillShadow(state: BottomSheetState, pillPress: PillPress, pillFrame: MiniPillFrame, shape: Shape = PillShape) {
     val showPillShadow by remember(state) {
         derivedStateOf { !state.isDismissed }
     }
@@ -850,7 +893,7 @@ private fun BoxScope.PillShadow(state: BottomSheetState, pillPress: PillPress, p
                     .padding(start = pillFrame.start, end = pillFrame.end)
                     .fillMaxWidth()
                     .height(pillFrame.height)
-                    .dropShadow(PillShape, ChromeShadow)
+                    .dropShadow(shape, ChromeShadow)
             )
         }
     }

@@ -207,6 +207,19 @@ fun AppNavigationBar(
         )
         return
     }
+    val liquidGlass = rememberLiquidGlassMode()
+    if (liquidGlass != null) {
+        LiquidGlassNavBar(
+            navigationItems = navigationItems,
+            selectedTabRoute = selectedTabRoute,
+            onItemClick = onItemClick,
+            mode = liquidGlass,
+            modifier = modifier,
+            onSearchDoubleTap = onSearchDoubleTap,
+            obscured = obscured,
+        )
+        return
+    }
     val glassState = LocalGlassState.current ?: remember { GlassState() }
     val accentWash = rememberChromeAccentWash()
     val selectedIndex = navigationItems.indexOfFirst { it.route == selectedTabRoute }

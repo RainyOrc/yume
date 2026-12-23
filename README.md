@@ -71,6 +71,15 @@ Yume is an independent, unofficial project made for personal use. It is provided
 
 ---
 
+## Credits
+
+Yume's Liquid Glass nav bar and mini player were inspired by the ideas and visual behaviour of these open source projects. No code was copied from them; Yume's implementation is its own, built on Yume's existing glass pipeline.
+
+- **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. Inspiration for collapsing bar and mini player behaviour.
+- **Echo Music** by EchoMusicApp ([Repository](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. Inspiration for Liquid Glass styling and motion.
+- **backdrop** by Kyant0 ([Repository](https://github.com/Kyant0/backdrop)) — Apache-2.0. Inspiration for glass blur and refraction.
+- **Haze** by chrisbanes ([Repository](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiration for the glass effect concept.
+
 <!-- mochy-credit:start · f208ad37 -->
 ## Forking Mochy
 

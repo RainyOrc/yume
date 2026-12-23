@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -66,7 +67,10 @@ import com.mochyy.mochymusic.ui.component.GlassPillBackground
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.damageBoundary
+import com.mochyy.mochymusic.ui.component.drawLiquidGlassOverlay
 import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.liquidGlassIndicatorColor
+import com.mochyy.mochymusic.ui.component.liquidGlassTint
 import com.mochyy.mochymusic.ui.player.LyricsAlignment
 import com.mochyy.mochymusic.ui.player.LyricsGlowLine
 import com.mochyy.mochymusic.ui.player.LyricsLineState
@@ -176,6 +180,72 @@ private fun BlurPreviewPage() {
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5f.dp.toPx()),
             )
             y += 20.dp.toPx()
+        }
+    }
+}
+
+// a small screen with a liquid glass nav pill over its content, drawn without capturing anything
+@Composable
+internal fun LiquidGlassPreview(active: Boolean) {
+    val tint = liquidGlassTint()
+    val indicator = liquidGlassIndicatorColor()
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(FrameFill)
+        val side = 7.dp.toPx()
+        drawRoundRect(
+            brush = PreviewArt,
+            topLeft = Offset(side, 7.dp.toPx()),
+            size = Size(size.width - side * 2, 34.dp.toPx()),
+            cornerRadius = CornerRadius(7.dp.toPx()),
+        )
+        var y = 50.dp.toPx()
+        repeat(3) {
+            drawRoundRect(
+                color = Bone,
+                topLeft = Offset(side, y),
+                size = Size(10.dp.toPx(), 10.dp.toPx()),
+                cornerRadius = CornerRadius(2.5f.dp.toPx()),
+            )
+            drawRoundRect(
+                color = Ink.copy(alpha = 0.55f),
+                topLeft = Offset(side + 14.dp.toPx(), y + 1.5f.dp.toPx()),
+                size = Size(24.dp.toPx(), 3.dp.toPx()),
+                cornerRadius = CornerRadius(1.5f.dp.toPx()),
+            )
+            drawRoundRect(
+                color = BoneDim,
+                topLeft = Offset(side + 14.dp.toPx(), y + 6.dp.toPx()),
+                size = Size(16.dp.toPx(), 2.5f.dp.toPx()),
+                cornerRadius = CornerRadius(1.25f.dp.toPx()),
+            )
+            y += 16.dp.toPx()
+        }
+        val pillLeft = 6.dp.toPx()
+        val pillHeight = 24.dp.toPx()
+        val pillTop = size.height - pillHeight - 26.dp.toPx()
+        val pillWidth = (size.width - pillLeft * 2).coerceAtLeast(1f)
+        val corner = CornerRadius(pillHeight / 2f)
+        if (active) {
+            drawRoundRect(color = tint, topLeft = Offset(pillLeft, pillTop), size = Size(pillWidth, pillHeight), cornerRadius = corner)
+            val inset = 4.dp.toPx()
+            drawRoundRect(
+                color = indicator,
+                topLeft = Offset(pillLeft + inset, pillTop + inset),
+                size = Size(20.dp.toPx(), pillHeight - inset * 2),
+                cornerRadius = CornerRadius((pillHeight - inset * 2) / 2f),
+            )
+            drawLiquidGlassOverlay(
+                topLeft = Offset(pillLeft, pillTop),
+                size = Size(pillWidth, pillHeight),
+                cornerRadius = pillHeight / 2f,
+            )
+        } else {
+            drawRoundRect(
+                color = Color.Black.copy(alpha = 0.35f),
+                topLeft = Offset(pillLeft, pillTop),
+                size = Size(pillWidth, pillHeight),
+                cornerRadius = corner,
+            )
         }
     }
 }

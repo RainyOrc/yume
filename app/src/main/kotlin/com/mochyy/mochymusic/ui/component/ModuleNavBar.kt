@@ -545,12 +545,12 @@ private fun CollapsedInlineBar(
 }
 
 /** where mochy's own mini player pill sits, in the bar row's pixels: its gap to each end of the row, its top (above the row, so negative) and its height */
-private class MiniFrom(val left: Float, val right: Float, val top: Float, val height: Float)
+internal class MiniFrom(val left: Float, val right: Float, val top: Float, val height: Float)
 
-private fun lerpPx(start: Float, stop: Float, fraction: Float): Float = start + (stop - start) * fraction
+internal fun lerpPx(start: Float, stop: Float, fraction: Float): Float = start + (stop - start) * fraction
 
 // folding, the bar's own box narrows toward its left end into the orb, so the glass reshapes instead of fading
-private fun Modifier.foldInto(progress: () -> Float, foldedPx: Float, fullWidth: IntArray): Modifier = layout { measurable, constraints ->
+internal fun Modifier.foldInto(progress: () -> Float, foldedPx: Float, fullWidth: IntArray): Modifier = layout { measurable, constraints ->
     val c = progress()
     if (constraints.hasBoundedWidth) fullWidth[0] = constraints.maxWidth
     if (c <= 0f || !constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
@@ -565,7 +565,7 @@ private fun Modifier.foldInto(progress: () -> Float, foldedPx: Float, fullWidth:
 }
 
 // while the bar folds, its tabs keep their full width and slide so the lit one stays in the middle of the narrowing glass
-private fun Modifier.keepTabsWhileFolding(progress: () -> Float, fullWidth: IntArray, litIndex: Int, tabCount: Int, rowPaddingPx: Float): Modifier =
+internal fun Modifier.keepTabsWhileFolding(progress: () -> Float, fullWidth: IntArray, litIndex: Int, tabCount: Int, rowPaddingPx: Float): Modifier =
     layout { measurable, constraints ->
         val full = fullWidth[0]
         if (progress() <= 0f || full <= constraints.maxWidth || tabCount == 0 || litIndex < 0) {
@@ -581,7 +581,7 @@ private fun Modifier.keepTabsWhileFolding(progress: () -> Float, fullWidth: IntA
     }
 
 // the capsule's row is laid out at least this wide and pinned left, so its words keep their size while the capsule grows
-private fun Modifier.atLeastWidth(width: IntArray): Modifier = layout { measurable, constraints ->
+internal fun Modifier.atLeastWidth(width: IntArray): Modifier = layout { measurable, constraints ->
     val wanted = width[0]
     if (wanted <= constraints.maxWidth || !constraints.hasBoundedHeight) {
         val placeable = measurable.measure(constraints)
@@ -897,5 +897,5 @@ private fun routeFallbackIcon(target: BarTarget): Int = when (target) {
 // the tallest a bar can be and still fit the room mochy keeps for it
 private val MaxBarHeight: Dp = 64.dp
 private const val UnlitAlpha = 0.7f
-private val EmptyNavMetaFlow = kotlinx.coroutines.flow.MutableStateFlow<com.mochyy.mochymusic.models.MediaMetadata?>(null)
-private val EmptyNavBoolFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
+internal val EmptyNavMetaFlow = kotlinx.coroutines.flow.MutableStateFlow<com.mochyy.mochymusic.models.MediaMetadata?>(null)
+internal val EmptyNavBoolFlow = kotlinx.coroutines.flow.MutableStateFlow(false)

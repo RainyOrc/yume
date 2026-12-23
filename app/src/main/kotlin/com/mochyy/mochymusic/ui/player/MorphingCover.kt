@@ -142,6 +142,8 @@ import com.mochyy.mochymusic.ui.player.customize.usesBoxedStage
 import com.mochyy.mochymusic.ui.player.customize.isDisc
 import com.mochyy.mochymusic.ui.component.ChromeHighlightColor
 import com.mochyy.mochymusic.ui.component.FrostedChromeGlass
+import com.mochyy.mochymusic.ui.component.LiquidGlassSurface
+import com.mochyy.mochymusic.ui.component.rememberLiquidGlassMode
 import com.mochyy.mochymusic.ui.component.agslRenderEffect
 import com.mochyy.mochymusic.ui.player.customize.rememberWarpShader
 import com.mochyy.mochymusic.ui.component.setAgslUniform
@@ -2100,11 +2102,14 @@ private fun SheetPillGlass(
     val accentWash = com.mochyy.mochymusic.ui.component.rememberChromeAccentWash()
     val pillFrame = com.mochyy.mochymusic.ui.component.LocalMiniPillFrame.current
     val merged = pillFrame.merged
+    val liquidGlass = rememberLiquidGlassMode(wideBarActive = merged)
+    val moduleGlass = com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass()
     val currentProgress by androidx.compose.runtime.rememberUpdatedState(progressProvider)
     val currentIsDismissed by androidx.compose.runtime.rememberUpdatedState(isDismissedProvider)
     val fixedFrost = glassBlur && !merged && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-        com.mochyy.mochymusic.ui.component.rememberChromeModuleGlass() == null
+        (liquidGlass != null || moduleGlass == null)
     val covered = remember { derivedStateOf { currentProgress() >= BackdropSolidAt } }
+    val glassObscured = remember(covered) { { covered.value } }
     val surfaceExtent = remember(fixedFrost) {
         derivedStateOf {
             when {
@@ -2145,14 +2150,24 @@ private fun SheetPillGlass(
                 else Modifier
             ),
     ) {
-        FrostedChromeGlass(
-            state = glassState,
-            pureBlack = pureBlack,
-            accentWash = accentWash,
-            modifier = Modifier.fillMaxSize(),
-            surface = com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer,
-            obscured = if (fixedFrost) remember(covered) { { covered.value } } else null,
-        )
+        if (liquidGlass != null) {
+            LiquidGlassSurface(
+                state = glassState,
+                mode = liquidGlass,
+                modifier = Modifier.fillMaxSize(),
+                overlay = false,
+                obscured = if (fixedFrost) glassObscured else null,
+            )
+        } else {
+            FrostedChromeGlass(
+                state = glassState,
+                pureBlack = pureBlack,
+                accentWash = accentWash,
+                modifier = Modifier.fillMaxSize(),
+                surface = com.mochyy.mochymusic.ui.component.ChromeSurface.MiniPlayer,
+                obscured = if (fixedFrost) glassObscured else null,
+            )
+        }
     }
 }
 

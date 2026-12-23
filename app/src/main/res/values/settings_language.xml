@@ -43,6 +43,13 @@
     <string name="appearance_blur_high_desc">Finer frosted glass on the bar and the player</string>
     <string name="appearance_low">Low</string>
     <string name="appearance_high">High</string>
+    <string name="appearance_liquid_glass">Liquid Glass</string>
+    <string name="appearance_liquid_glass_desc">Clear glass that bends what is behind the bar and mini player</string>
+    <string name="appearance_liquid_glass_unsupported">Needs Android 12 or newer</string>
+    <string name="appearance_liquid_glass_blur_off">Uses plain glass while blur is off</string>
+    <string name="appearance_liquid_glass_performance">Glass performance</string>
+    <string name="appearance_liquid_glass_full">Full quality</string>
+    <string name="appearance_liquid_glass_saving">Power saving</string>
     <string name="appearance_progressive_blur">Progressive blur</string>
     <string name="appearance_progressive_blur_desc">Smooth progressive gradient blur</string>
     <string name="appearance_blur_strength">Blur strength</string>

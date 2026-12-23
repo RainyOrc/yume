@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.gesture
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -39,6 +40,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -52,6 +54,9 @@ import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.constants.ElementBlurKey
 import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
 import com.mochyy.mochymusic.constants.EnableProgressiveBlurKey
+import com.mochyy.mochymusic.constants.LiquidGlassDefault
+import com.mochyy.mochymusic.constants.LiquidGlassKey
+import com.mochyy.mochymusic.constants.LiquidGlassPerformanceKey
 import com.mochyy.mochymusic.constants.LyricsMotionStyle
 import com.mochyy.mochymusic.constants.LyricsMotionStyleKey
 import com.mochyy.mochymusic.constants.PlayerNavBarDefault
@@ -59,8 +64,11 @@ import com.mochyy.mochymusic.constants.PlayerNavBarKey
 import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
 import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.LiquidGlassMode
+import com.mochyy.mochymusic.ui.component.isLiquidGlassSupported
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.LookTheme
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.AnimationSpeeds
@@ -77,6 +85,7 @@ private const val DefaultBlurStrength = 25f
 
 // the blur card leaves this much room for its preview, narrower than a style card's so the switches fit beside it
 private val BlurPreviewWidth = 104.dp
+private val LiquidGlassPreviewWidth = 56.dp
 
 private val PillShape by squarable { RoundedCornerShape(14.dp) }
 private val PillTextStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
@@ -159,6 +168,8 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
             },
             enabled = blurOn,
         )
+        Spacer(Modifier.height(11.dp))
+        LiquidGlassCard()
     }
 }
 
@@ -353,6 +364,7 @@ private fun EffectCard(
     floatingPreview: Boolean = false,
     canReset: Boolean = false,
     onReset: (() -> Unit)? = null,
+    enabled: Boolean = true,
     preview: @Composable BoxScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -373,7 +385,8 @@ private fun EffectCard(
         CardTitle(title = title, canReset = canReset, onReset = onReset)
         AppSwitch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = if (enabled) onCheckedChange else null,
+            enabled = enabled,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 18.dp),
         )
         Column(
@@ -391,6 +404,72 @@ private fun EffectCard(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(start = CardTextInset, bottom = 24.dp),
+            )
+        }
+    }
+}
+
+// liquid glass on the nav bar and mini player, with a performance choice and a plain explanation when it can't run
+@Composable
+private fun LiquidGlassCard() {
+    val (liquidGlassOn, onLiquidGlass) = rememberPreference(LiquidGlassKey, defaultValue = LiquidGlassDefault)
+    val (performance, onPerformance) = rememberEnumPreference(LiquidGlassPerformanceKey, defaultValue = LiquidGlassMode.FULL)
+    val (disableBlur, _) = rememberPreference(DisableBlurKey, defaultValue = false)
+    val apiSupported = isLiquidGlassSupported(Build.VERSION.SDK_INT)
+    val supported = apiSupported && !LookTheme.noBlur
+    val active = supported && liquidGlassOn && !disableBlur
+    val note = when {
+        !apiSupported -> R.string.appearance_liquid_glass_unsupported
+        disableBlur || LookTheme.noBlur -> R.string.appearance_liquid_glass_blur_off
+        else -> 0
+    }
+    EffectCard(
+        title = stringResource(R.string.appearance_liquid_glass),
+        checked = supported && liquidGlassOn,
+        onCheckedChange = onLiquidGlass,
+        enabled = supported,
+        preview = { LiquidGlassPreview(active) },
+        previewWidth = LiquidGlassPreviewWidth,
+    ) {
+        Text(
+            text = stringResource(R.string.appearance_liquid_glass_desc),
+            color = Color.White.copy(alpha = 0.65f),
+            fontSize = 10.sp,
+            lineHeight = 13.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(7.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { alpha = if (active) 1f else 0.45f }
+                .clip(PillShape)
+                .background(LabColors.Row)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Text(stringResource(R.string.appearance_liquid_glass_performance), style = PillTextStyle, color = Color.White)
+            Spacer(Modifier.height(7.dp))
+            MiniSegmented(
+                options = listOf(
+                    stringResource(R.string.appearance_liquid_glass_full),
+                    stringResource(R.string.appearance_liquid_glass_saving),
+                ),
+                selectedIndex = if (performance == LiquidGlassMode.SAVING) 1 else 0,
+                onSelect = { onPerformance(if (it == 0) LiquidGlassMode.FULL else LiquidGlassMode.SAVING) },
+                enabled = active,
+                textStyle = PillTextStyle.copy(fontSize = 10.sp, letterSpacing = 0.sp),
+            )
+        }
+        if (note != 0) {
+            Spacer(Modifier.height(7.dp))
+            Text(
+                text = stringResource(note),
+                color = Color.White.copy(alpha = 0.65f),
+                fontSize = 10.sp,
+                lineHeight = 13.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -422,7 +501,7 @@ private fun PillSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boo
 
 // a small two-way picker with a white pill sliding to the chosen side
 @Composable
-private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, enabled: Boolean) {
+private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, enabled: Boolean, textStyle: TextStyle = PillTextStyle) {
     val count = options.size.coerceAtLeast(1)
     val slide = animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
@@ -459,7 +538,7 @@ private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (
                         .fillMaxHeight()
                         .clickable(remember { MutableInteractionSource() }, null, enabled = enabled) { onSelect(index) },
                 ) {
-                    Text(label, style = PillTextStyle, color = color)
+                    Text(label, style = textStyle, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
