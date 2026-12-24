@@ -9,6 +9,7 @@
     <string name="about_yume_credit">Started life as a fork of Mochy Music by realidkroo — github.com/realidkroo/mochy-music</string>
     <string name="about_yume_source">Yume source \u2192</string>
     <string name="about_liquid_glass_credit">Liquid Glass is built on and adapted from BitChord by kushagrasinghx (GPL-3.0), Echo Music by EchoMusicApp (GPL-3.0), backdrop by Kyant0 (Apache-2.0), FloatingTabBar by Elyes Mansour (Apache-2.0) and liquid_glass_easy by Ahmed Gamil (MIT). See CREDITS.md for details.</string>
+    <string name="about_performance_credit">High performance mode and the refresh rate picker are adapted from BitChord by kushagrasinghx (GPL-3.0). See CREDITS.md for details.</string>
     <string name="about_meet_lead_dev">Meet the lead dev</string>
     <string name="about_we_wont_exist">We wont exist without these guys</string>
     <string name="about_and_more">And more \u2192</string>

@@ -55,3 +55,9 @@ Yume's Liquid Glass nav bar and mini player are built on and adapted from open s
 - **FloatingTabBar** by Elyes Mansour ([Repository](https://github.com/elyesmansour/compose-floating-tab-bar)) — Apache-2.0. Vendored source (v1.0.1) under `ui/component/floatingtabbar`.
 - **liquid_glass_easy** by Ahmed Gamil ([Package](https://pub.dev/packages/liquid_glass_easy)) — MIT. The selection pill's motion (travel spring, lift, acceleration squash, glass-to-flat hand-off) in `GlassSelectionPill.kt`.
 - **Haze** by chrisbanes ([Repository](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiration for the glass effect concept.
+
+---
+
+## Yume performance mode
+
+Yume's high performance mode and refresh rate picker are adapted from **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. The display refresh-rate helpers (`ui/performance/DisplayRefreshRates.kt`), the window frame-rate request in `MainActivity.kt`, and the performance settings section (`PerformanceSection.kt`) follow BitChord's implementation.

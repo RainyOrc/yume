@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mochyy.mochymusic.constants.EnableHighRefreshRateKey
+import com.mochyy.mochymusic.constants.HighPerformanceModeKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.flow.combine
 
@@ -21,7 +22,9 @@ import kotlinx.coroutines.flow.combine
 fun HighRefreshWhile(active: () -> Boolean) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
     val (enabled) = rememberPreference(EnableHighRefreshRateKey, defaultValue = true)
-    if (!enabled) return
+    val (highPerformance) = rememberPreference(HighPerformanceModeKey, defaultValue = false)
+    // high performance mode asks for its own chosen rate, so this vote must not override it
+    if (!enabled || highPerformance) return
     val view = LocalView.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentActive by rememberUpdatedState(active)

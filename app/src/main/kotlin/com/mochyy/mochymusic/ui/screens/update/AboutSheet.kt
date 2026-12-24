@@ -582,6 +582,14 @@ private fun ColumnScope.AboutSheetContent(
                 color = LocalContentColor.current.copy(alpha = 0.72f),
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.about_performance_credit),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = LocalContentColor.current.copy(alpha = 0.72f),
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
 
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_actions))

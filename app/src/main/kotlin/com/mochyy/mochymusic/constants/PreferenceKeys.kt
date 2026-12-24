@@ -18,6 +18,9 @@ import com.mochyy.mochymusic.module.catalog.IpVersion
 
 val IsFirstRunKey = booleanPreferencesKey("isFirstRun")
 val EnableHighRefreshRateKey = booleanPreferencesKey("enableHighRefreshRate")
+// BitChord's high performance mode and the display refresh rate it asks for while on
+val HighPerformanceModeKey = booleanPreferencesKey("high_performance_mode")
+val PerformanceRefreshRateKey = intPreferencesKey("performance_refresh_rate")
 val PreloadAnimationsKey = booleanPreferencesKey("preloadAnimations")
 val DynamicThemeKey = booleanPreferencesKey("dynamicTheme")
 val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")

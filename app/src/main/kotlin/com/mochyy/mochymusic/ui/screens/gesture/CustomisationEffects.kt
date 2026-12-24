@@ -54,6 +54,7 @@ import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.constants.ElementBlurKey
 import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
 import com.mochyy.mochymusic.constants.EnableProgressiveBlurKey
+import com.mochyy.mochymusic.constants.HighPerformanceModeKey
 import com.mochyy.mochymusic.constants.LiquidGlassDefault
 import com.mochyy.mochymusic.constants.LiquidGlassKey
 import com.mochyy.mochymusic.constants.LiquidGlassPerformanceKey
@@ -97,6 +98,7 @@ private val PillTextStyle: TextStyle get() = PillTextStyleCache.current()
 @Composable
 internal fun BlurSection(modifier: Modifier = Modifier) {
     val (disableBlur, onDisableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
+    val (highPerformanceMode, onHighPerformanceMode) = rememberPreference(HighPerformanceModeKey, defaultValue = false)
     val (progressive, onProgressive) = rememberPreference(EnableProgressiveBlurKey, defaultValue = true)
     val (quality, onQuality) = rememberEnumPreference(BlurQualityKey, com.mochyy.mochymusic.ui.component.DefaultBlurQuality)
     val (strength, onStrength) = rememberPreference(BlurStrengthPxKey, defaultValue = DefaultBlurStrength)
@@ -110,7 +112,11 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
         EffectCard(
             title = stringResource(R.string.appearance_blur),
             checked = blurOn,
-            onCheckedChange = { onDisableBlur(!it) },
+            onCheckedChange = { on ->
+                onDisableBlur(!on)
+                // high performance mode keeps blur on, so turning blur off leaves that mode
+                if (!on && highPerformanceMode) onHighPerformanceMode(false)
+            },
             canReset = changed,
             onReset = {
                 onDisableBlur(false)
@@ -177,10 +183,15 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
 @Composable
 internal fun ElementBlurSection(modifier: Modifier = Modifier) {
     val (elementBlur, onElementBlur) = rememberPreference(ElementBlurKey, defaultValue = true)
+    val (highPerformanceMode, onHighPerformanceMode) = rememberPreference(HighPerformanceModeKey, defaultValue = false)
     EffectCard(
         title = stringResource(R.string.customise_element_blur),
         checked = elementBlur,
-        onCheckedChange = onElementBlur,
+        onCheckedChange = { on ->
+            onElementBlur(on)
+            // high performance mode keeps element blur on, so turning it off leaves that mode
+            if (!on && highPerformanceMode) onHighPerformanceMode(false)
+        },
         preview = { ElementBlurPreview() },
         modifier = modifier,
     ) {
@@ -196,6 +207,7 @@ internal fun ElementBlurSection(modifier: Modifier = Modifier) {
 @Composable
 internal fun AnimationSection(modifier: Modifier = Modifier) {
     val (enabled, onEnabled) = rememberPreference(EnableElementBlurAnimatorKey, defaultValue = true)
+    val (highPerformanceMode, onHighPerformanceMode) = rememberPreference(HighPerformanceModeKey, defaultValue = false)
     val (speed, onSpeed) = rememberPreference(AnimationSpeedKey, defaultValue = 1f)
     val haptic = LocalHapticFeedback.current
     val stops = AnimationSpeeds
@@ -205,7 +217,11 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
         EffectCard(
             title = stringResource(R.string.appearance_animation),
             checked = enabled,
-            onCheckedChange = onEnabled,
+            onCheckedChange = { on ->
+                onEnabled(on)
+                // high performance mode keeps animations on, so turning them off leaves that mode
+                if (!on && highPerformanceMode) onHighPerformanceMode(false)
+            },
             value = if (enabled) animationSpeedLabel(speed) else stringResource(R.string.customise_off),
             preview = { AnimationPreview() },
         ) {
@@ -414,6 +430,7 @@ private fun EffectCard(
 private fun LiquidGlassCard() {
     val (liquidGlassOn, onLiquidGlass) = rememberPreference(LiquidGlassKey, defaultValue = LiquidGlassDefault)
     val (performance, onPerformance) = rememberEnumPreference(LiquidGlassPerformanceKey, defaultValue = LiquidGlassMode.FULL)
+    val (highPerformanceMode, onHighPerformanceMode) = rememberPreference(HighPerformanceModeKey, defaultValue = false)
     val (disableBlur, _) = rememberPreference(DisableBlurKey, defaultValue = false)
     val apiSupported = isLiquidGlassSupported(Build.VERSION.SDK_INT)
     val supported = apiSupported && !LookTheme.noBlur
@@ -456,7 +473,12 @@ private fun LiquidGlassCard() {
                     stringResource(R.string.appearance_liquid_glass_saving),
                 ),
                 selectedIndex = if (performance == LiquidGlassMode.SAVING) 1 else 0,
-                onSelect = { onPerformance(if (it == 0) LiquidGlassMode.FULL else LiquidGlassMode.SAVING) },
+                onSelect = {
+                    val mode = if (it == 0) LiquidGlassMode.FULL else LiquidGlassMode.SAVING
+                    onPerformance(mode)
+                    // high performance mode asks for full glass quality, so power saving leaves that mode
+                    if (mode == LiquidGlassMode.SAVING && highPerformanceMode) onHighPerformanceMode(false)
+                },
                 enabled = active,
                 textStyle = PillTextStyle.copy(fontSize = 10.sp, letterSpacing = 0.sp),
             )

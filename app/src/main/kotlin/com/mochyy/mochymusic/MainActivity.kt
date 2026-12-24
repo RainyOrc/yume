@@ -160,7 +160,8 @@ import com.mochyy.mochymusic.constants.GridItemsSizeKey
 import com.mochyy.mochymusic.constants.GridItemSize
 import com.mochyy.mochymusic.constants.SwipeToSongKey
 import com.mochyy.mochymusic.constants.DynamicThemeKey
-import com.mochyy.mochymusic.constants.EnableHighRefreshRateKey
+import com.mochyy.mochymusic.constants.HighPerformanceModeKey
+import com.mochyy.mochymusic.constants.PerformanceRefreshRateKey
 import com.mochyy.mochymusic.constants.MiniPlayerBottomSpacing
 import com.mochyy.mochymusic.constants.MiniPlayerHeight
 import com.mochyy.mochymusic.constants.NavigationBarHeight
@@ -232,6 +233,8 @@ import com.mochyy.mochymusic.utils.get
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.utils.reportException
+import com.mochyy.mochymusic.ui.performance.DefaultPerformanceRefreshRate
+import com.mochyy.mochymusic.ui.performance.resolvePerformanceRefreshRate
 import com.valentinilk.shimmer.LocalShimmerTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.mochyy.mochymusic.ui.screens.setup.SetupWizardContainer
@@ -554,7 +557,8 @@ class MainActivity : ComponentActivity() {
         syncUtils: SyncUtils,
     ) {
         val enableDynamicTheme by rememberPreference(DynamicThemeKey, defaultValue = true)
-        val enableHighRefreshRate by rememberPreference(EnableHighRefreshRateKey, defaultValue = true)
+        val highPerformanceMode by rememberPreference(HighPerformanceModeKey, defaultValue = false)
+        val performanceRefreshRate by rememberPreference(PerformanceRefreshRateKey, defaultValue = DefaultPerformanceRefreshRate)
         val context = LocalContext.current
 
         LaunchedEffect(Unit) {
@@ -593,33 +597,9 @@ class MainActivity : ComponentActivity() {
             onDispose { rootView.keepScreenOn = false }
         }
 
-        LaunchedEffect(enableHighRefreshRate) {
-            val window = this@MainActivity.window
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val layoutParams = window.attributes
-                if (enableHighRefreshRate) {
-                    layoutParams.preferredDisplayModeId = highRefreshModeId()
-                } else {
-                    val modes = window.windowManager.defaultDisplay.supportedModes
-                    val mode60 = modes.firstOrNull { kotlin.math.abs(it.refreshRate - 60f) < 1f }
-                        ?: modes.minByOrNull { kotlin.math.abs(it.refreshRate - 60f) }
-
-                    if (mode60 != null) {
-                        layoutParams.preferredDisplayModeId = mode60.modeId
-                    }
-                }
-                window.attributes = layoutParams
-            } else {
-                val params = window.attributes
-                if (enableHighRefreshRate) {
-                    params.preferredRefreshRate = 0f
-                    params.preferredDisplayModeId = highRefreshModeId()
-                } else {
-                    params.preferredRefreshRate = 60f
-                    params.preferredDisplayModeId = 0
-                }
-                window.attributes = params
-            }
+        // BitChord's performance setting: ask the window for the chosen refresh rate instead of forcing a display mode
+        LaunchedEffect(highPerformanceMode, performanceRefreshRate, rootView) {
+            applyPerformanceMode(highPerformanceMode, performanceRefreshRate, rootView)
         }
 
         val useDarkTheme = ForceDarkTheme
@@ -1641,18 +1621,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // fastest mode at the current screen size; android 15+ needs it too, left alone it kept lyrics and the turntable at 60hz on 120hz phones
-    @Suppress("DEPRECATION")
-    private fun highRefreshModeId(): Int {
-        return try {
-            val display = window.windowManager.defaultDisplay
-            val current = display.mode
-            display.supportedModes
-                .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
-                .maxByOrNull { it.refreshRate }
-                ?.modeId ?: 0
-        } catch (e: Exception) {
-            0
+    // ported from BitChord (GPL-3.0): requests a window refresh rate without forcing a display mode or resolution; Android may still lower it for heat, battery or hardware limits
+    private fun applyPerformanceMode(enabled: Boolean, refreshRate: Int, composeView: View) {
+        val supportedRefreshRate = composeView.display.resolvePerformanceRefreshRate(refreshRate)
+        window.attributes = window.attributes.apply {
+            preferredRefreshRate = if (enabled) supportedRefreshRate.toFloat() else 0f
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            window.setFrameRatePowerSavingsBalanced(!enabled)
+            composeView.requestedFrameRate = if (enabled) {
+                supportedRefreshRate.toFloat()
+            } else {
+                View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT
+            }
         }
     }
 

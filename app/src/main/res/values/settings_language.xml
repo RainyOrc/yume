@@ -234,4 +234,17 @@
     <string name="settings_view_label">view</string>
     <string name="settings_view_grid">Grid view</string>
     <string name="settings_view_list">List view</string>
+
+    <!-- Performance (adapted from BitChord, GPL-3.0) -->
+    <string name="customise_performance">Performance</string>
+    <string name="high_performance_mode">High performance mode</string>
+    <string name="high_performance_subtitle">Uses full animations and blur, and requests a higher display refresh rate</string>
+    <string name="high_performance_active">%1$d Hz requested. Android may lower it when needed.</string>
+    <string name="refresh_rate">Refresh rate</string>
+    <string name="high_performance_before_enabling">Before enabling</string>
+    <string name="high_performance_battery_warning">First set Yume\'s battery usage to Unrestricted. Higher refresh rates use more battery, CPU and GPU, and may warm your device.</string>
+    <string name="open_battery_settings">Open battery settings</string>
+    <string name="enable_high_performance_title">Enable high performance mode?</string>
+    <string name="enable_high_performance_confirmation">Enable only if Yume\'s battery use is set to Unrestricted. Android can still limit the refresh rate when the device is hot or low on power.</string>
+    <string name="not_yet">Not yet</string>
 </resources>

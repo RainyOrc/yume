@@ -82,6 +82,8 @@ Yume's Liquid Glass nav bar and mini player are built on and adapted from open s
 - **liquid_glass_easy** by Ahmed Gamil ([Package](https://pub.dev/packages/liquid_glass_easy)) — MIT. Selection pill motion.
 - **Haze** by chrisbanes ([Repository](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiration for the glass effect concept.
 
+Yume's high performance mode and refresh rate picker are adapted from **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0.
+
 <!-- mochy-credit:start · f208ad37 -->
 ## Forking Mochy
 

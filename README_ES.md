@@ -38,6 +38,8 @@ La barra de navegación y el mini reproductor Liquid Glass de Yume están constr
 - **liquid_glass_easy** de Ahmed Gamil ([Paquete](https://pub.dev/packages/liquid_glass_easy)) — MIT. Movimiento de la píldora de selección.
 - **Haze** de chrisbanes ([Repositorio](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiración para el concepto del efecto de vidrio.
 
+El modo de alto rendimiento y el selector de frecuencia de actualización de Yume están adaptados de **BitChord** de kushagrasinghx ([Repositorio](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0.
+
 ---
 
 <!-- mochy-credit:start · f208ad37 -->
