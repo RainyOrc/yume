@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -572,6 +573,15 @@ private fun ColumnScope.AboutSheetContent(
                     letterSpacing = (-0.4).sp,
                 )
             }
+
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.about_liquid_glass_credit),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = LocalContentColor.current.copy(alpha = 0.72f),
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
 
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_actions))

@@ -1,76 +1,97 @@
-// Yume's Liquid Glass nav bar: an expanded glass pill with a lit-tab lens and a folded row of glass orbs with the mini player capsule between them
+/*
+ * Yume's liquid glass navigation bar, on BitChord's GlassNavBar (GPL-3.0),
+ * which itself carries EchoMusicApp/Echo-Music's AppFloatingNavBar and
+ * FloatingMiniPlayer structure (GPL-3.0) over the FloatingTabBar vendored in
+ * [com.mochyy.mochymusic.ui.component.floatingtabbar]. Yume's own screens,
+ * icons, player connection and glass mode are wired through it in place of
+ * BitChord's tabs, song model and transport.
+ */
+@file:OptIn(ExperimentalSharedTransitionApi::class)
 
 package com.mochyy.mochymusic.ui.component
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.rememberAsyncImagePainter
-import com.mochyy.mochymusic.LocalGlassState
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.mochyy.mochymusic.ui.component.floatingtabbar.FloatingTabBar
+import com.mochyy.mochymusic.ui.component.floatingtabbar.FloatingTabBarDefaults
+import com.mochyy.mochymusic.ui.component.floatingtabbar.FloatingTabBarInlineBehavior
+import com.mochyy.mochymusic.ui.component.floatingtabbar.NAV_BAR_GUTTER
+import com.mochyy.mochymusic.ui.component.floatingtabbar.NAV_BAR_LIFT
+import com.mochyy.mochymusic.ui.component.floatingtabbar.PILL_INSET
+import com.mochyy.mochymusic.ui.component.floatingtabbar.TAB_ICON_LABEL_GAP
+import com.mochyy.mochymusic.ui.component.floatingtabbar.TAB_ICON_SIZE
+import com.mochyy.mochymusic.ui.component.floatingtabbar.TAB_VERTICAL_PADDING
+import com.mochyy.mochymusic.ui.component.floatingtabbar.floatingBarInsets
+import com.mochyy.mochymusic.ui.component.floatingtabbar.rememberFloatingTabBarScrollConnection
+import com.mochyy.mochymusic.ui.component.floatingtabbar.tabLabelStyle
 import com.mochyy.mochymusic.ui.screens.Screens
-import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.LookShapes
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
-import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.distinctUntilChanged
 
+/**
+ * The liquid glass navigation bar: the iOS 26 shape where the now playing
+ * controls and the tabs are one component rather than two stacked bars.
+ *
+ * Expanded, it is a full width now playing pill sitting over the tab pill, with
+ * Search folded into the pill at its own position in the tab order. Scrolling
+ * down collapses it inline — the tabs fold down to just the selected one, the
+ * now playing controls narrow into the gap between it and Search, and the
+ * whole thing becomes a single row. Scrolling back up expands it. The collapse
+ * is driven by [LocalChromeScrollCollapse]; the inline/expanded state is kept
+ * in step with it through [scrollConnection].
+ *
+ * Every surface here samples the app backdrop through [Modifier.liquidGlass].
+ * [mode] carries Yume's full or performance rendering mode into the selection
+ * pill's lens as well.
+ */
 @Composable
 internal fun LiquidGlassNavBar(
     navigationItems: List<Screens>,
@@ -81,517 +102,386 @@ internal fun LiquidGlassNavBar(
     onSearchDoubleTap: (() -> Unit)? = null,
     obscured: () -> Boolean = { false },
 ) {
-    // raw index: expanded pieces and drag follow the 1.0.0 bar, roles are only for the collapsed row
     val selectedIndex = navigationItems.indexOfFirst { it.route == selectedTabRoute }
     val searchIndex = navigationItems.indexOfFirst { it == Screens.Search }
-    val roles = collapsedTabRoles(selectedIndex, navigationItems.size, searchIndex)
-    val glassState = LocalGlassState.current ?: remember { GlassState() }
-    val density = LocalDensity.current
-    val pill = rememberNavPill(selectedIndex)
-    val collapse = LocalChromeScrollCollapse.current
-    val isCollapsed = collapse?.collapsed == true
-    val foldState = collapse?.fold
-    LaunchedEffect(foldState, isCollapsed) {
-        foldState?.animateTo(if (isCollapsed) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 300f))
-    }
-    val foldProgress: () -> Float = remember(foldState) { { foldState?.value ?: 0f } }
-    val showFull by remember(foldState) { derivedStateOf { foldProgress() < 0.999f } }
-    val showFolded by remember(foldState) { derivedStateOf { foldProgress() > 0.001f } }
-    val fullBarWidth = remember { IntArray(1) }
-    val capsuleFinalWidth = remember { IntArray(1) }
-    val rowPaddingPx = with(density) { NavRowPadding.toPx() }
-    val foldedOrbPx = with(density) { 48.dp.toPx() }
-    // where the mini player pill sits in this row's pixels, the folded capsule grows out of it
-    val miniFrame = LocalMiniPillFrame.current
-    val miniFrom = with(density) {
-        MiniFrom(
-            left = (miniFrame.start - 24.dp).toPx(),
-            right = (miniFrame.end - 24.dp).toPx(),
-            top = -(8.dp + miniFrame.height).toPx(),
-            height = miniFrame.height.toPx(),
-        )
-    }
-    val sheetState = LocalPlayerBottomSheetState.current
-    val onExpandBar: () -> Unit = { collapse?.expand() }
-    val onOpenPlayer: () -> Unit = {
-        collapse?.expand()
-        sheetState?.expandSoft()
-    }
-    val onSearchTap: () -> Unit = {
-        collapse?.expand()
-        navigationItems.getOrNull(roles.anchorIndex)?.let { onItemClick(it, false) }
-    }
+    val standaloneIndex = if (searchIndex >= 0) searchIndex else navigationItems.lastIndex
 
-    Box(modifier = modifier) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                .padding(horizontal = 24.dp, vertical = 8.dp)
-                .align(Alignment.TopCenter)
-                .height(NavBarHeight)
-                // a scroll heading for the fold squeezes the bar a little first, and the squeeze gives way as it folds
-                .graphicsLayer {
-                    val squeeze = (collapse?.squeeze ?: 0f) * (1f - foldProgress())
-                    val s = 1f - ChromeSqueezeAmount * squeeze
-                    scaleX = s
-                    scaleY = s
-                },
-        ) {
-            if (showFolded) {
-                CollapsedLiquidRow(
-                    progress = foldProgress,
-                    rowHeight = NavBarHeight,
-                    miniFrom = miniFrom,
-                    roles = roles,
-                    navigationItems = navigationItems,
-                    glassState = glassState,
-                    mode = mode,
-                    obscured = obscured,
-                    capsuleFinalWidth = capsuleFinalWidth,
-                    onExpandBar = onExpandBar,
-                    onOpenPlayer = onOpenPlayer,
-                    onSearchTap = onSearchTap,
-                    onSearchDoubleTap = onSearchDoubleTap,
-                )
-            }
-            if (showFull) {
-                ExpandedLiquidPill(
-                    navigationItems = navigationItems,
-                    selectedIndex = selectedIndex,
-                    selectedTabRoute = selectedTabRoute,
-                    onItemClick = onItemClick,
-                    onSearchDoubleTap = onSearchDoubleTap,
-                    glassState = glassState,
-                    mode = mode,
-                    obscured = obscured,
-                    foldProgress = foldProgress,
-                    foldedOrbPx = foldedOrbPx,
-                    fullBarWidth = fullBarWidth,
-                    pill = pill,
-                    rowPaddingPx = rowPaddingPx,
-                )
-            }
-        }
-    }
-}
+    val pillShape = remember { RoundedCornerShape(percent = 50) }
+    val contentColor = glassContentColor()
+    val unselectedColor = contentColor.copy(alpha = LiquidGlassUnselectedAlpha)
 
-@Composable
-private fun ExpandedLiquidPill(
-    navigationItems: List<Screens>,
-    selectedIndex: Int,
-    selectedTabRoute: String,
-    onItemClick: (Screens, Boolean) -> Unit,
-    onSearchDoubleTap: (() -> Unit)?,
-    glassState: GlassState,
-    mode: LiquidGlassMode,
-    obscured: () -> Boolean,
-    foldProgress: () -> Float,
-    foldedOrbPx: Float,
-    fullBarWidth: IntArray,
-    pill: NavPillState,
-    rowPaddingPx: Float,
-    modifier: Modifier = Modifier,
-) {
-    // read in composition: composable calls cannot live in drawBehind
-    val indicatorColor = liquidGlassIndicatorColor()
-    val contentColor = liquidGlassContentColor()
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(NavBarHeight)
-            .foldInto(foldProgress, foldedOrbPx, fullBarWidth)
-            .press3D(maxTilt = 4f, pressedScale = 0.985f)
-            .dropShadow(NavBarShape, ChromeShadow)
-            .clip(NavBarShape),
-    ) {
-        LiquidGlassSurface(
-            state = glassState,
-            mode = mode,
-            modifier = Modifier.fillMaxSize(),
-            overlay = true,
-            obscured = obscured,
-        )
-        Row(
-            modifier = Modifier
-                .keepTabsWhileFolding(foldProgress, fullBarWidth, selectedIndex, navigationItems.size, rowPaddingPx)
-                .fillMaxSize()
-                .padding(horizontal = NavRowPadding)
-                .liquidNavHighlight(pill, navigationItems.size, indicatorColor)
-                .navPillDrag(pill, navigationItems.size, selectedIndex) { index ->
-                    navigationItems.getOrNull(index)?.let { onItemClick(it, index == selectedIndex) }
-                },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            navigationItems.forEach { screen ->
-                LiquidNavTab(
-                    screen = screen,
-                    isSelected = screen.route == selectedTabRoute,
-                    onItemClick = onItemClick,
-                    onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
-                    contentColor = contentColor,
-                )
-            }
-        }
-    }
-}
-
-// the lit tab's wash in the glass indicator colour, lifted under a finger like the bar's own pill
-private fun Modifier.liquidNavHighlight(pill: NavPillState, tabCount: Int, indicator: Color): Modifier = drawBehind {
-    val rect = pill.rect(size, tabCount, this) ?: return@drawBehind
-    val lift = pill.lift.value
-    // lifted, it swells a little past its slot and brightens, as if it rose off the bar
-    val grow = lift * 3.dp.toPx()
-    val corner = if (LookShapes.square) 0f else rect.height / 2f + grow
-    drawRoundRect(
-        color = indicator.copy(alpha = (indicator.alpha * (1f + 0.7f * lift)).coerceAtMost(1f)),
-        topLeft = Offset(rect.left - grow, rect.top - grow),
-        size = Size(rect.width + grow * 2f, rect.height + grow * 2f),
-        cornerRadius = CornerRadius(corner),
-        alpha = pill.shown.value,
-    )
-}
-
-@Composable
-private fun RowScope.LiquidNavTab(
-    screen: Screens,
-    isSelected: Boolean,
-    onItemClick: (Screens, Boolean) -> Unit,
-    onDoubleTap: (() -> Unit)?,
-    contentColor: Color,
-) {
-    val viewConfiguration = LocalViewConfiguration.current
-    val haptics = LocalMochyHaptics.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val lastTap = remember { longArrayOf(0L) }
-    val lit = animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
-        animationSpec = tween(200),
-        label = "liquid_nav_lit",
-    )
-    val labelAlpha = animateFloatAsState(
-        targetValue = if (isSelected) 1f else LiquidGlassUnselectedAlpha,
-        animationSpec = tween(200),
-        label = "liquid_nav_label",
-    )
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .pressBounce(interactionSource, pressedScale = 0.88f)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = RemoteFocus,
-            ) {
-                tabTapped(lastTap, viewConfiguration.doubleTapTimeoutMillis, onDoubleTap, haptics) {
-                    onItemClick(screen, isSelected)
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            if (screen == Screens.Library) {
-                LibraryDownloadIcon { LiquidTabIcon(screen, { lit.value }, contentColor) }
-            } else {
-                LiquidTabIcon(screen, { lit.value }, contentColor)
-            }
-            Spacer(Modifier.height(1.dp))
-            Text(
-                text = stringResource(screen.titleId),
-                color = contentColor.copy(alpha = labelAlpha.value),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-// both icons stay loaded so lighting a tab never flashes an empty frame while the filled one loads
-@Composable
-private fun LiquidTabIcon(
-    screen: Screens,
-    lit: () -> Float,
-    tint: Color,
-) {
-    val unlitIcon = rememberAsyncImagePainter(model = screen.iconIdInactive)
-    val litIcon = rememberAsyncImagePainter(model = screen.iconIdActive)
-    val iconSize = if (screen == Screens.Home || screen == Screens.Search) 22.dp else 24.dp
-    Box(contentAlignment = Alignment.Center) {
-        Icon(
-            painter = unlitIcon,
-            contentDescription = stringResource(screen.titleId),
-            tint = tint,
-            modifier = Modifier
-                .size(iconSize)
-                .graphicsLayer {
-                    alpha = LiquidGlassUnselectedAlpha * (1f - lit())
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                },
-        )
-        Icon(
-            painter = litIcon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier
-                .size(iconSize)
-                .graphicsLayer {
-                    alpha = lit()
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                },
-        )
-    }
-}
-
-/** compact scroll-collapsed row: the selected orb, the mini player as a capsule and the right anchor orb, each placed by the fold's progress */
-@Composable
-private fun CollapsedLiquidRow(
-    progress: () -> Float,
-    rowHeight: Dp,
-    miniFrom: MiniFrom,
-    roles: CollapsedTabRoles,
-    navigationItems: List<Screens>,
-    glassState: GlassState,
-    mode: LiquidGlassMode,
-    obscured: () -> Boolean,
-    capsuleFinalWidth: IntArray,
-    onExpandBar: () -> Unit,
-    onOpenPlayer: () -> Unit,
-    onSearchTap: () -> Unit,
-    onSearchDoubleTap: (() -> Unit)?,
-) {
     val connection = LocalPlayerConnection.current
     val media by (connection?.mediaMetadata ?: EmptyNavMetaFlow).collectAsState()
     val playing by (connection?.isPlaying ?: EmptyNavBoolFlow).collectAsState()
-    val showInlineMini = media != null
+    val sheetState = LocalPlayerBottomSheetState.current
 
-    Layout(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(rowHeight),
-        content = {
-            // the folding bar becomes this orb on its last frame, so it only shows once the fold has landed
-            Box(Modifier.graphicsLayer { alpha = if (progress() >= 0.999f) 1f else 0f }) {
-                navigationItems.getOrNull(roles.selectedIndex)?.let { screen ->
-                    LiquidOrb(
-                        screen = screen,
-                        selected = true,
-                        glassState = glassState,
-                        mode = mode,
-                        obscured = obscured,
-                        onTap = onExpandBar,
-                        onDoubleTap = null,
-                    )
-                }
+    val collapse = LocalChromeScrollCollapse.current
+    val collapseState = rememberUpdatedState(collapse)
+    // Frozen for the connection's lifetime so a collapse change never recreates
+    // it; the two flows below keep its inline state and collapse in step.
+    val initialInline = remember(collapse) { collapse?.collapsed == true }
+    val scrollConnection = rememberFloatingTabBarScrollConnection(
+        initialIsInline = initialInline,
+        inlineBehavior = FloatingTabBarInlineBehavior.Never,
+    )
+    LaunchedEffect(scrollConnection) {
+        snapshotFlow { scrollConnection.isInline }
+            .distinctUntilChanged()
+            .collect { inline ->
+                val current = collapseState.value ?: return@collect
+                if (inline) current.collapse() else current.expand()
             }
-            Box {
-                media?.let { current ->
-                    InlineLiquidCapsule(
-                        current = current,
-                        playing = playing,
-                        connection = connection,
-                        capsuleFinalWidth = capsuleFinalWidth,
-                        glassState = glassState,
-                        mode = mode,
-                        obscured = obscured,
-                        onOpenPlayer = onOpenPlayer,
-                    )
-                }
+    }
+    LaunchedEffect(scrollConnection) {
+        snapshotFlow { collapseState.value?.collapsed }
+            .distinctUntilChanged()
+            .collect { collapsed ->
+                if (collapsed == true) scrollConnection.inline() else scrollConnection.expand()
             }
-            Box {
-                navigationItems.getOrNull(roles.anchorIndex)?.let { screen ->
-                    LiquidOrb(
-                        screen = screen,
-                        selected = false,
-                        glassState = glassState,
-                        mode = mode,
-                        obscured = obscured,
-                        onTap = onSearchTap,
-                        onDoubleTap = onSearchDoubleTap.takeIf { screen == Screens.Search },
-                    )
-                }
-            }
-        },
-    ) { measurables, constraints ->
-        val c = progress()
-        val e = c * c * (3f - 2f * c)
-        val width = constraints.maxWidth
-        val height = rowHeight.roundToPx()
-        val orb = 48.dp.toPx()
-        val gap = 14.dp.toPx()
-        val middle = (height - orb) / 2f
-        // the anchor orb buds off the bar's right end while the bar pulls away
-        val bud = ((c - 0.05f) / 0.7f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
-        val rightOrbWidth = if (roles.anchorIndex >= 0) orb * bud else 0f
-        val rightEdgeAfterOrb = if (roles.anchorIndex >= 0) width - orb - gap else width.toFloat()
-        // the capsule reshapes from the mini player's own pill above the bar into the gap between the orbs
-        val capLeft = lerpPx(miniFrom.left, orb + gap, e)
-        val capRight = lerpPx(width - miniFrom.right, rightEdgeAfterOrb, e)
-        val capTop = lerpPx(miniFrom.top, middle, e)
-        val capHeight = lerpPx(miniFrom.height, orb, e)
-        capsuleFinalWidth[0] = (rightEdgeAfterOrb - orb - gap).roundToInt().coerceAtLeast(0)
+    }
 
-        val left = measurables[0].measure(Constraints.fixed(orb.roundToInt(), orb.roundToInt()))
-        val capW = (capRight - capLeft).roundToInt().coerceAtLeast(0)
-        val capsule = if (showInlineMini && capW > 0) {
-            measurables[1].measure(Constraints.fixed(capW, capHeight.roundToInt().coerceAtLeast(1)))
-        } else null
-        val right = if (rightOrbWidth >= 1f) {
-            measurables[2].measure(Constraints.fixed(rightOrbWidth.roundToInt().coerceAtLeast(1), orb.roundToInt()))
-        } else null
-        layout(width, height) {
-            left.place(0, middle.roundToInt())
-            capsule?.place(capLeft.roundToInt(), capTop.roundToInt())
-            right?.place((width - rightOrbWidth).roundToInt(), middle.roundToInt())
+    // The tab content lambdas below are captured once per contentKey and held
+    // until it changes, so callbacks and haptics are read through state that is
+    // always current instead of closing over this call's values.
+    val currentOnItemClick = rememberUpdatedState(onItemClick)
+    val currentOnSearchDoubleTap = rememberUpdatedState(onSearchDoubleTap)
+    val currentHaptics = rememberUpdatedState(LocalMochyHaptics.current)
+    val currentViewConfiguration = rememberUpdatedState(LocalViewConfiguration.current)
+    val lastTap = remember { longArrayOf(0L) }
+    val obscuredState = rememberUpdatedState(obscured)
+
+    val onExpand: () -> Unit = {
+        collapse?.expand()
+        sheetState?.expandSoft()
+    }
+
+    // A factory, not a value — see the note in FloatingTabBar's header. Each of
+    // the three surfaces gets its own glass modifier and so its own shape cache.
+    val glassSurface: @Composable () -> Modifier = {
+        if (obscuredState.value()) Modifier else Modifier.liquidGlass(shape = pillShape)
+    }
+
+    CompositionLocalProvider(LocalLiquidGlassMode provides mode) {
+        Box(modifier = modifier) {
+            FloatingTabBar(
+                selectedTabKey = selectedIndex,
+                scrollConnection = scrollConnection,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(floatingBarInsets)
+                    .padding(horizontal = NAV_BAR_GUTTER)
+                    .padding(bottom = NAV_BAR_LIFT)
+                    .fillMaxWidth(),
+                tabBarContentModifier = glassSurface,
+                inlineAccessory = media?.let { current ->
+                    { accessoryModifier, _ ->
+                        GlassNowPlaying(
+                            current = current,
+                            isInline = true,
+                            isPlaying = playing,
+                            contentColor = contentColor,
+                            onExpand = onExpand,
+                            modifier = accessoryModifier.then(glassSurface()),
+                        )
+                    }
+                },
+                expandedAccessory = media?.let { current ->
+                    { accessoryModifier, _ ->
+                        GlassNowPlaying(
+                            current = current,
+                            isInline = false,
+                            isPlaying = playing,
+                            contentColor = contentColor,
+                            onExpand = onExpand,
+                            modifier = accessoryModifier.fillMaxWidth().then(glassSurface()),
+                        )
+                    }
+                },
+                // Transparent: the glass surface underneath is the background,
+                // and a colour over it would be the thing you saw instead of
+                // the backdrop.
+                colors = FloatingTabBarDefaults.colors(
+                    backgroundColor = Color.Transparent,
+                    accessoryBackgroundColor = Color.Transparent,
+                    indicatorColor = glassIndicatorColor(),
+                ),
+                // Flat, because the glass is not. Every surface here already
+                // draws its own Shadow.Default as part of the backdrop pass.
+                elevations = FloatingTabBarDefaults.elevations(
+                    inlineElevation = 0.dp,
+                    expandedElevation = 0.dp,
+                ),
+                sizes = FloatingTabBarDefaults.sizes(
+                    tabBarContentPadding = PaddingValues(PILL_INSET),
+                    tabExpandedContentPadding = PaddingValues(vertical = TAB_VERTICAL_PADDING),
+                    // Collapsed, the row is narrower and more spaced: 48dp
+                    // circles 28dp in from the screen's sides, 14dp apart,
+                    // centred on the expanded bar's middle line.
+                    inlineComponentSpacing = INLINE_SPACING,
+                    inlineBarPadding = PaddingValues(
+                        start = INLINE_GUTTER - NAV_BAR_GUTTER,
+                        end = INLINE_GUTTER - NAV_BAR_GUTTER,
+                        bottom = INLINE_LIFT,
+                    ),
+                ),
+                // Held too: declared Any?, so a fresh list every pass would be a
+                // changed argument by identity and defeat skipping on its own.
+                contentKey = remember(selectedIndex, navigationItems, contentColor) {
+                    listOf(selectedIndex, navigationItems, contentColor)
+                },
+                // Expanded, Search shares the tab pill at its own index;
+                // collapsed, it is the circle at the end of the row.
+                mergeStandaloneWhenExpanded = true,
+            ) {
+                navigationItems.forEachIndexed { index, screen ->
+                    val isSelected = index == selectedIndex
+                    val tint = if (isSelected) contentColor else unselectedColor
+                    val onClick = {
+                        tabTapped(
+                            lastTap = lastTap,
+                            doubleTapTimeoutMillis = currentViewConfiguration.value.doubleTapTimeoutMillis,
+                            onDoubleTap = if (screen == Screens.Search) currentOnSearchDoubleTap.value else null,
+                            haptics = currentHaptics.value,
+                        ) {
+                            currentOnItemClick.value(screen, isSelected)
+                        }
+                    }
+                    val icon: @Composable () -> Unit = {
+                        val iconPainter = rememberAsyncImagePainter(
+                            model = if (isSelected) screen.iconIdActive else screen.iconIdInactive,
+                        )
+                        val glyph: @Composable () -> Unit = {
+                            Icon(
+                                painter = iconPainter,
+                                contentDescription = stringResource(screen.titleId),
+                                tint = tint,
+                                modifier = Modifier.size(TAB_ICON_SIZE),
+                            )
+                        }
+                        if (screen == Screens.Library) {
+                            LibraryDownloadIcon { glyph() }
+                        } else {
+                            glyph()
+                        }
+                    }
+                    val title: @Composable () -> Unit = {
+                        Text(
+                            text = stringResource(screen.titleId),
+                            style = tabLabelStyle(),
+                            color = tint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            // The library's Tab stacks the glyph and the label
+                            // with nothing between them; the plain bar spaces
+                            // them, and this is where that gap goes.
+                            modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP),
+                        )
+                    }
+                    if (index == standaloneIndex) {
+                        // Titled for the expanded bar, where it folds back
+                        // into the pill at the same index.
+                        standaloneTab(key = index, icon = icon, onClick = onClick, title = title)
+                    } else {
+                        tab(key = index, icon = icon, title = title, onClick = onClick)
+                    }
+                }
+            }
         }
     }
 }
 
-/** a round glass orb for the selected tab or the collapsed Search anchor */
+/**
+ * The now playing controls docked into [LiquidGlassNavBar] as its accessory.
+ *
+ * Two densities of the same row rather than two components, so the shared
+ * element carrying it between the bar's states has one thing to interpolate:
+ * [isInline] drops the skip button and draws the play button smaller. The
+ * artwork and the type are the same at both, matching BitChord's accessory and
+ * Apple Music's, which only change width between their two placements.
+ *
+ * The gestures and the tap belong to the whole glass surface, not the row
+ * centred in it. Inline, that row is shorter than the pill it sits in, and a
+ * pull started in the strip above or below it would otherwise go nowhere on a
+ * bar only 48dp tall to begin with.
+ */
 @Composable
-private fun LiquidOrb(
-    screen: Screens,
-    selected: Boolean,
-    glassState: GlassState,
-    mode: LiquidGlassMode,
-    obscured: () -> Boolean,
-    onTap: () -> Unit,
-    onDoubleTap: (() -> Unit)?,
+private fun GlassNowPlaying(
+    current: MediaMetadata,
+    isInline: Boolean,
+    isPlaying: Boolean,
+    contentColor: Color,
+    onExpand: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val viewConfiguration = LocalViewConfiguration.current
+    val connection = LocalPlayerConnection.current
     val haptics = LocalMochyHaptics.current
-    val interaction = remember { MutableInteractionSource() }
-    val lastTap = remember { longArrayOf(0L) }
-    val lit = animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        animationSpec = tween(200),
-        label = "liquid_orb_lit",
+    val pressSource = remember { MutableInteractionSource() }
+    val currentOnExpand = rememberUpdatedState(onExpand)
+    val isPressed by pressSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 1.04f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "accessoryPressScale",
     )
-    val ink = liquidGlassContentColor()
+
+    val titleStyle = MaterialTheme.typography.titleMedium.copy(
+        fontSize = ACCESSORY_TITLE_SIZE,
+        fontWeight = ACCESSORY_TITLE_WEIGHT,
+        letterSpacing = ACCESSORY_TITLE_TRACKING,
+    )
+    val artistStyle = MaterialTheme.typography.bodyMedium.copy(
+        fontSize = ACCESSORY_ARTIST_SIZE,
+        letterSpacing = ACCESSORY_ARTIST_TRACKING,
+    )
+    val glyphSlot = if (isInline) 32.dp else 40.dp
+    val glyphSize = if (isInline) 24.dp else EXPANDED_GLYPH_SIZE
+    val artistLine = current.artists.joinToString(", ") { it.name }
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .fillMaxSize()
-            .press3D(maxTilt = 4f, pressedScale = 0.94f)
-            .dropShadow(CircleShape, ChromeShadow)
-            .clip(CircleShape)
-            .clickable(interactionSource = interaction, indication = RemoteFocus) {
-                tabTapped(lastTap, viewConfiguration.doubleTapTimeoutMillis, onDoubleTap, haptics, onTap)
-            },
-    ) {
-        LiquidGlassSurface(
-            state = glassState,
-            mode = mode,
-            modifier = Modifier.fillMaxSize(),
-            overlay = true,
-            obscured = obscured,
-        )
-        if (screen == Screens.Library) {
-            LibraryDownloadIcon { LiquidTabIcon(screen, { lit.value }, ink) }
-        } else {
-            LiquidTabIcon(screen, { lit.value }, ink)
-        }
-    }
-}
-
-/** the collapsed mini player capsule: cover, title and artist, and play/pause in place; tap or swipe up opens the player */
-@Composable
-private fun InlineLiquidCapsule(
-    current: MediaMetadata,
-    playing: Boolean,
-    connection: PlayerConnection?,
-    capsuleFinalWidth: IntArray,
-    glassState: GlassState,
-    mode: LiquidGlassMode,
-    obscured: () -> Boolean,
-    onOpenPlayer: () -> Unit,
-) {
-    val shape = RoundedCornerShape(50)
-    val ink = liquidGlassContentColor()
-    val muted = ink.copy(alpha = LiquidGlassUnselectedAlpha)
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .press3D(maxTilt = 3f, pressedScale = 0.985f)
-            .dropShadow(shape, ChromeShadow)
-            .clip(shape)
             .pointerInput(connection) {
                 var totalY = 0f
                 detectVerticalDragGestures(
                     onDragStart = { totalY = 0f },
                     onVerticalDrag = { _, dragAmount -> totalY += dragAmount },
                     onDragEnd = {
-                        if (totalY < -24.dp.toPx()) onOpenPlayer()
+                        if (totalY < -24.dp.toPx()) currentOnExpand.value()
                         totalY = 0f
                     },
                     onDragCancel = { totalY = 0f },
                 )
             }
-            .clickable { onOpenPlayer() },
+            // Outside the press scale, which lifts the glass along with
+            // everything else.
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
+            .then(modifier)
+            .clickable(
+                interactionSource = pressSource,
+                indication = null,
+                onClick = { currentOnExpand.value() },
+            ),
     ) {
-        LiquidGlassSurface(
-            state = glassState,
-            mode = mode,
-            modifier = Modifier.fillMaxSize(),
-            overlay = true,
-            obscured = obscured,
-        )
         Row(
-            modifier = Modifier
-                // laid out at the capsule's final width and pinned to its left, so the words don't squeeze while it reshapes
-                .atLeastWidth(capsuleFinalWidth)
-                .fillMaxSize()
-                .padding(start = 8.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    // The artwork sits at the end of a capsule, which curves
+                    // away from it; at 8dp its corner met the curve.
+                    start = 16.dp,
+                    end = if (isInline) 8.dp else 12.dp,
+                    // Expanded, the 40dp play button and these come to the
+                    // 48dp Apple's accessory is.
+                    top = 4.dp,
+                    bottom = 4.dp,
+                ),
         ) {
             AsyncImage(
                 model = current.thumbnailUrl,
                 contentDescription = current.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(Color.White.copy(alpha = 0.08f)),
+                    .size(ACCESSORY_ART_SIZE)
+                    .clip(RoundedCornerShape(ACCESSORY_ART_CORNER))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
             )
+            Spacer(Modifier.width(if (isInline) 8.dp else 9.dp))
+            // Title and artist at both densities, in BitChord's small, openly
+            // spaced type. The inline row shares its width with the tab pill
+            // and the Search circle, so a long line fades out at its end.
             Column(Modifier.weight(1f)) {
                 Text(
                     text = current.title,
-                    color = ink,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = titleStyle,
+                    color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val artistLine = current.artists.joinToString(", ") { it.name }
                 if (artistLine.isNotBlank()) {
                     Text(
                         text = artistLine,
-                        color = muted,
-                        fontSize = 11.sp,
+                        style = artistStyle,
+                        color = contentColor.copy(alpha = 0.7f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .clickable { connection?.togglePlayPause() },
+            IconButton(
+                onClick = {
+                    haptics.play(if (isPlaying) HapticCue.PAUSE else HapticCue.PLAY)
+                    connection?.togglePlayPause()
+                },
+                modifier = Modifier.size(glyphSlot),
             ) {
                 Icon(
-                    painter = painterResource(if (playing) R.drawable.pause else R.drawable.play),
-                    contentDescription = null,
-                    tint = ink,
-                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+                    contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                    tint = contentColor,
+                    modifier = Modifier.size(glyphSize),
                 )
+            }
+            // Dropped inline: the collapsed row is sharing its width with the
+            // tab pill and the Search circle, and the title is what has to
+            // survive that, not a second transport button.
+            if (!isInline) {
+                // Glyph centres 44dp apart, matching BitChord's accessory.
+                Spacer(Modifier.width(4.dp))
+                IconButton(
+                    onClick = {
+                        haptics.play(HapticCue.SKIP)
+                        connection?.seekToNext()
+                    },
+                    modifier = Modifier.size(glyphSlot),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.skip_next),
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(glyphSize),
+                    )
+                }
             }
         }
     }
 }
+
+/** The collapsed row's margin at either side of the screen, and its items' spacing. */
+private val INLINE_GUTTER = 28.dp
+private val INLINE_SPACING = 14.dp
+
+/**
+ * Half the difference between the expanded tab row, 62dp, and the collapsed
+ * one, 48 — a 28dp glyph in 10dp of padding — so the one folds onto the other's
+ * centre line.
+ */
+private val INLINE_LIFT = 7.dp
+
+/**
+ * The accessory's type, measured off Apple's, collapsed and expanded alike:
+ * 13pt over 12pt, set looser than the scale's 16 and 14 as SF Pro Text spaces
+ * these sizes — the title less so than measured, tuned by eye on device: in
+ * Semibold +0.4 read loose and the cut's own spacing tight.
+ */
+private val ACCESSORY_TITLE_SIZE = 13.sp
+
+/**
+ * W700, which in this app's family draws the Semibold cut: Apple's accessory
+ * sets its title in Semibold, and the scale's W600 — the Medium cut — read
+ * thin at 13sp.
+ */
+private val ACCESSORY_TITLE_WEIGHT = FontWeight.W700
+private val ACCESSORY_TITLE_TRACKING = 0.15.sp
+private val ACCESSORY_ARTIST_SIZE = 12.sp
+private val ACCESSORY_ARTIST_TRACKING = 0.35.sp
+
+/** The accessory's artwork, about Apple's 30pt at both densities, and its corner. */
+private val ACCESSORY_ART_SIZE = 30.4.dp
+private val ACCESSORY_ART_CORNER = 5.7.dp
+
+/** The expanded play glyph: its triangle about Apple's 15pt tall. */
+private val EXPANDED_GLYPH_SIZE = 29.dp

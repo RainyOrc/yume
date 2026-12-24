@@ -29,6 +29,15 @@ Para actualizar, instala el APK nuevo encima del anterior y tu biblioteca se con
 
 Yume es software libre bajo GPL-3.0; consulta [LICENSE](LICENSE). Yume es un fork personal y sin fines comerciales de Mochy Music, creado por realidkroo: https://github.com/realidkroo/mochy-music. Los créditos originales se conservan íntegros más abajo.
 
+La barra de navegación y el mini reproductor Liquid Glass de Yume están construidos y adaptados a partir de trabajo de código abierto. El código de los siguientes proyectos se reutiliza en Yume bajo sus licencias, con la atribución conservada en las cabeceras del código:
+
+- **BitChord** de kushagrasinghx ([Repositorio](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. Barra de navegación de cristal que se colapsa, accesorio de reproducción actual y la integración del vidrio.
+- **Echo Music** de EchoMusicApp ([Repositorio](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. Cambios en FloatingTabBar y estilo y movimiento de Liquid Glass.
+- **backdrop** de Kyant0 ([Repositorio](https://github.com/Kyant0/backdrop)) — Apache-2.0. Biblioteca de desenfoque, vibrancia y refracción con lente, incluida como código fuente.
+- **FloatingTabBar** de Elyes Mansour ([Repositorio](https://github.com/elyesmansour/compose-floating-tab-bar)) — Apache-2.0. Barra de pestañas flotante incluida como código fuente.
+- **liquid_glass_easy** de Ahmed Gamil ([Paquete](https://pub.dev/packages/liquid_glass_easy)) — MIT. Movimiento de la píldora de selección.
+- **Haze** de chrisbanes ([Repositorio](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiración para el concepto del efecto de vidrio.
+
 ---
 
 <!-- mochy-credit:start · f208ad37 -->

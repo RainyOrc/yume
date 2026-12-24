@@ -102,6 +102,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -174,6 +175,11 @@ import com.mochyy.mochymusic.core.updater.getUpdateNotificationsSetting
 import android.util.Log
 import androidx.compose.ui.platform.LocalContext
 import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.ui.component.LocalAppBackdrop
+import com.mochyy.mochymusic.ui.component.LocalLiquidGlassMode
+import com.mochyy.mochymusic.ui.component.LiquidGlassMode
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.layerBackdrop
+import com.mochyy.mochymusic.ui.component.backdrop.backdrops.rememberLayerBackdrop
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.constants.PauseListenHistoryKey
 import com.mochyy.mochymusic.constants.PauseSearchHistoryKey
@@ -672,6 +678,19 @@ class MainActivity : ComponentActivity() {
         ) {
             // a look theme's paper goes behind everything, and its screen shader over everything
             val lookPaper = com.mochyy.mochymusic.modules.skin.ActiveSkin.theme?.color { background }
+            val glassBackground = lookPaper ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
+            // The glass surfaces sample this layer, and a layer records only
+            // what is drawn into it — Yume's pages paint no background of their
+            // own. Laying the window's background down here too makes the
+            // recording opaque like the screen instead of letting text show
+            // through the glass untouched.
+            val paintBackdrop: ContentDrawScope.() -> Unit = remember(glassBackground) {
+                {
+                    drawRect(glassBackground)
+                    drawContent()
+                }
+            }
+            val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
             val density = LocalDensity.current
             val windowSize = LocalWindowInfo.current.containerSize
             val config = LocalConfiguration.current
@@ -681,7 +700,7 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier
                     .fillMaxSize()
                     .lookScreen()
-                    .background(lookPaper ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
+                    .background(glassBackground)
             ) {
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
@@ -778,7 +797,9 @@ class MainActivity : ComponentActivity() {
 
                 // the row the tabs take along the bottom: the wide bar's shrinks with a short screen
                 val navRowHeight = wideBar?.rowHeight ?: NavigationBarHeight
-                val navPadding = if (slimNav && wideBar == null) SlimNavBarHeight else navRowHeight
+                val liquidGlass = rememberLiquidGlassMode(wideBarActive = wideBar != null)
+                val glassBarActive = liquidGlass != null
+                val navPadding = if (slimNav && wideBar == null && liquidGlass == null) SlimNavBarHeight else navRowHeight
 
                 val playerBottomSheetState = rememberBottomSheetState(
                     dismissedBound = 0.dp,
@@ -922,7 +943,6 @@ class MainActivity : ComponentActivity() {
                 val chromeScrollCollapse = remember { com.mochyy.mochymusic.ui.component.ChromeScrollCollapseState() }
                 val activeModuleBar = com.mochyy.mochymusic.modules.skin.ActiveSkin.bar
                 val collapseDensity = LocalDensity.current
-                val liquidGlass = rememberLiquidGlassMode(wideBarActive = wideBar != null)
                 LaunchedEffect(activeModuleBar, liquidGlass, collapseDensity) {
                     val cfg = activeModuleBar?.bar?.collapse?.takeIf { it.onScroll && it.condition?.holdsFor(activeModuleBar.values) != false }
                     val setup = chromeCollapseSetup(
@@ -965,6 +985,8 @@ class MainActivity : ComponentActivity() {
 
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
+                    LocalAppBackdrop provides appBackdrop,
+                    LocalLiquidGlassMode provides (liquidGlass ?: LiquidGlassMode.FULL),
                     LocalHideAppChrome provides hideAppChrome,
                     com.mochyy.mochymusic.ui.theme.LocalDetailAccentState provides detailAccentState,
                     LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,
@@ -1196,7 +1218,8 @@ class MainActivity : ComponentActivity() {
                                         val barVisual = Modifier
                                             .align(Alignment.BottomCenter)
                                             .launchRise(order = 3)
-                                            .height(bottomInset + navPadding)
+                                            // the glass bar wraps its own height, insets and lift, so no fixed height clips it
+                                            .then(if (glassBarActive) Modifier else Modifier.height(bottomInset + navPadding))
                                             .graphicsLayer {
                                                 val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
                                                 val a = (1f - progress / 0.6f).coerceIn(0f, 1f)
@@ -1234,8 +1257,8 @@ class MainActivity : ComponentActivity() {
                                             )
                                         }
 
-                                        // folding into a module bar, the bar's capsule takes this pill's exact place on the fold's first frame and reshapes from there, so this one steps aside instead of fading
-                                        val foldsMini = wideBar == null && chromeScrollCollapse.mergesMini
+                                        // folding into a module bar, the bar's capsule takes this pill's exact place on the fold's first frame and reshapes from there, so this one steps aside instead of fading; with the glass bar's own now playing pill the sheet's collapsed mini player steps aside the same way
+                                        val foldsMini = wideBar == null && (chromeScrollCollapse.mergesMini || glassBarActive)
                                         CompositionLocalProvider(com.mochyy.mochymusic.ui.component.LocalMiniPillFrame provides miniPill) {
                                         // the whole player comes in front, its chevron menu and sheets with it; on the sheet alone it covered them and the chevron's menu opened unseen behind it
                                         Box(
@@ -1257,9 +1280,13 @@ class MainActivity : ComponentActivity() {
                                                     .then(
                                                         if (foldsMini) {
                                                             Modifier.graphicsLayer {
-                                                                val folded = if (chromeScrollCollapse.fold.value > 0.001f) 1f else 0f
-                                                                val opening = (playerBottomSheetState.progress / 0.04f).coerceIn(0f, 1f)
-                                                                alpha = 1f - folded * (1f - opening)
+                                                                alpha = if (glassBarActive) {
+                                                                    (playerBottomSheetState.progress / 0.04f).coerceIn(0f, 1f)
+                                                                } else {
+                                                                    val folded = if (chromeScrollCollapse.fold.value > 0.001f) 1f else 0f
+                                                                    val opening = (playerBottomSheetState.progress / 0.04f).coerceIn(0f, 1f)
+                                                                    1f - folded * (1f - opening)
+                                                                }
                                                             }
                                                         } else Modifier
                                                     ),
@@ -1379,6 +1406,8 @@ class MainActivity : ComponentActivity() {
                                         Modifier
                                             .fillMaxSize()
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
+                                            // the page glass samples records this same page, background laid under it by paintBackdrop
+                                            .then(if (glassBarActive) Modifier.layerBackdrop(appBackdrop) else Modifier)
                                             // the zoom moves the whole layer without recording it again for every finger position
                                             .glassRoot(
                                                 glassState,

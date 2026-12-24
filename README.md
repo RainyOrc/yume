@@ -73,11 +73,13 @@ Yume is an independent, unofficial project made for personal use. It is provided
 
 ## Credits
 
-Yume's Liquid Glass nav bar and mini player were inspired by the ideas and visual behaviour of these open source projects. No code was copied from them; Yume's implementation is its own, built on Yume's existing glass pipeline.
+Yume's Liquid Glass nav bar and mini player are built on and adapted from open source work. The following projects' code is reused in Yume under their licenses, with attribution kept in the source headers:
 
-- **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. Inspiration for collapsing bar and mini player behaviour.
-- **Echo Music** by EchoMusicApp ([Repository](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. Inspiration for Liquid Glass styling and motion.
-- **backdrop** by Kyant0 ([Repository](https://github.com/Kyant0/backdrop)) — Apache-2.0. Inspiration for glass blur and refraction.
+- **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. Collapsing glass nav bar and now playing accessory, and the glass rendering glue.
+- **Echo Music** by EchoMusicApp ([Repository](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. FloatingTabBar modifications and Liquid Glass styling and motion.
+- **backdrop** by Kyant0 ([Repository](https://github.com/Kyant0/backdrop)) — Apache-2.0. Vendored glass blur, vibrancy and lens refraction library.
+- **FloatingTabBar** by Elyes Mansour ([Repository](https://github.com/elyesmansour/compose-floating-tab-bar)) — Apache-2.0. Vendored floating tab bar.
+- **liquid_glass_easy** by Ahmed Gamil ([Package](https://pub.dev/packages/liquid_glass_easy)) — MIT. Selection pill motion.
 - **Haze** by chrisbanes ([Repository](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiration for the glass effect concept.
 
 <!-- mochy-credit:start · f208ad37 -->

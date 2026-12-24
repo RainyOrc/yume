@@ -45,11 +45,13 @@ These are the open source apis and server we get gets its lyrics, streams and da
 
 ---
 
-## Yume Liquid Glass inspiration
+## Yume Liquid Glass
 
-Yume's Liquid Glass nav bar and mini player were inspired by ideas and visual behaviour from these open source projects. No source files or code from them were copied into Yume; Yume's implementation is its own, built on Yume's existing glass pipeline.
+Yume's Liquid Glass nav bar and mini player are built on and adapted from open source work. The following projects' code is reused in Yume under their licenses, with attribution kept in the source headers:
 
-- **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. Inspiration for the collapsing nav bar and mini player interaction.
-- **Echo Music** by EchoMusicApp ([Repository](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. Inspiration for Liquid Glass style and motion.
-- **backdrop** by Kyant0 ([Repository](https://github.com/Kyant0/backdrop)) — Apache-2.0. Inspiration for glass blur and refraction effects.
+- **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. The collapsing glass nav bar and now playing accessory (`LiquidGlassNavBar.kt`), the glass rendering glue (`LiquidGlassPort.kt`), and the tab bar changes are adapted from BitChord; see also its credits to Echo Music.
+- **Echo Music** by EchoMusicApp ([Repository](https://github.com/EchoMusicApp/Echo-Music)) — GPL-3.0. FloatingTabBar modifications (centred cluster, row layout, centre-aligned collapse) and the `GlassEffectConfig` / `Modifier.liquidGlass` recipe.
+- **backdrop** by Kyant0 ([Repository](https://github.com/Kyant0/backdrop)) — Apache-2.0. Vendored source (v2.0.0) under `ui/component/backdrop`, with a resolution-scale addition. Glass blur, vibrancy, lens refraction, highlights and shadows.
+- **FloatingTabBar** by Elyes Mansour ([Repository](https://github.com/elyesmansour/compose-floating-tab-bar)) — Apache-2.0. Vendored source (v1.0.1) under `ui/component/floatingtabbar`.
+- **liquid_glass_easy** by Ahmed Gamil ([Package](https://pub.dev/packages/liquid_glass_easy)) — MIT. The selection pill's motion (travel spring, lift, acceleration squash, glass-to-flat hand-off) in `GlassSelectionPill.kt`.
 - **Haze** by chrisbanes ([Repository](https://github.com/chrisbanes/Haze)) — Apache-2.0. Inspiration for the glass effect concept.
