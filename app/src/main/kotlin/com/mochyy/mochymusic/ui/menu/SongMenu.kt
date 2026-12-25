@@ -115,13 +115,6 @@ fun SongMenu(
     val playerConnection = LocalPlayerConnection.current ?: return
     val songState = remember(database, originalSong.id) { database.song(originalSong.id) }.collectAsState(initial = originalSong)
     val song = songState.value ?: originalSong
-    val roomSuggest = com.mochyy.mochymusic.ui.screens.together.rememberRoomSuggest(
-        id = song.id,
-        title = song.song.title,
-        artists = song.artists.map { it.name },
-        durationSeconds = song.song.duration,
-        thumbnail = song.song.thumbnailUrl,
-    )
     val downloadUtil = LocalDownloadUtil.current
 
     val download by remember(downloadUtil, originalSong.id) {
@@ -338,11 +331,6 @@ fun SongMenu(
         }
 
         item { Spacer(modifier = Modifier.height(10.dp)) }
-
-        roomSuggest?.let { suggest ->
-            item { Material3MenuGroup(items = listOf(com.mochyy.mochymusic.ui.screens.together.roomSuggestItem(suggest, onDismiss))) }
-            item { Spacer(modifier = Modifier.height(10.dp)) }
-        }
 
         item {
             Material3MenuGroup(

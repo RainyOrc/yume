@@ -95,13 +95,6 @@ fun YouTubeAlbumMenu(
     val playerConnection = LocalPlayerConnection.current ?: return
     val album by remember(database, albumItem.id) { database.albumWithSongs(albumItem.id) }.collectAsState(initial = null)
     val isPinned by remember(database, albumItem.id) { database.speedDialDao.isPinned(albumItem.id) }.collectAsState(initial = false)
-    val profileShare = com.mochyy.mochymusic.ui.screens.social.rememberProfileShare(
-        kind = "album",
-        ref = albumItem.browseId.takeIf { it.startsWith("MPREb") },
-        title = albumItem.title,
-        subtitle = albumItem.artists?.joinToString(", ") { it.name },
-        cover = albumItem.thumbnail,
-    )
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -464,7 +457,6 @@ fun YouTubeAlbumMenu(
         item {
             Material3MenuGroup(
                 items = listOfNotNull(
-                    profileShare?.let { com.mochyy.mochymusic.ui.screens.social.profileShareItem(it, onDismiss) },
                     when (downloadState) {
                         Download.STATE_COMPLETED -> {
                             Material3MenuItemData(

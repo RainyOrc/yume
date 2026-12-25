@@ -119,15 +119,6 @@ fun PlaylistMenu(
     val ytUrl = remember(currentPlaylist.playlist.browseId, imported) { youtubePlaylistUrl(currentPlaylist.playlist.browseId, imported) }
     val externalUrl = remember(imported) { externalPlaylistUrl(imported) }
     val effectiveShareLink = mochyUrl ?: ytUrl ?: externalUrl ?: currentPlaylist.playlist.shareLink
-    val profileShare = if (autoPlaylist != true && downloadPlaylist != true) {
-        com.mochyy.mochymusic.ui.screens.social.rememberLocalPlaylistProfileShare(
-            playlistId = currentPlaylist.id,
-            browseId = currentPlaylist.playlist.browseId,
-            remoteId = currentPlaylist.playlist.remoteId,
-            title = currentPlaylist.playlist.name,
-            cover = currentPlaylist.playlist.thumbnailUrl ?: currentPlaylist.thumbnails.firstOrNull(),
-        )
-    } else null
 
     val menuState = LocalMenuState.current
 
@@ -457,7 +448,6 @@ fun PlaylistMenu(
                         )
                     )
                     resync.menuItem()?.let(::add)
-                    profileShare?.let { add(com.mochyy.mochymusic.ui.screens.social.profileShareItem(it, onDismiss)) }
                     if (downloadPlaylist != true && remoteIds.isNotEmpty()) {
                         add(
                             when (downloadState) {

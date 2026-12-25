@@ -144,11 +144,9 @@ import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.glassRoot
-import com.mochyy.mochymusic.ui.screens.profile.ProfileMorphHost
 import com.mochyy.mochymusic.ui.screens.profile.rememberProfileMorphState
 import com.mochyy.mochymusic.ui.screens.profiles.CardLook
 import com.mochyy.mochymusic.ui.screens.profiles.LocalProfileSheet
-import com.mochyy.mochymusic.ui.screens.profile.zoomsAwayFor
 import com.mochyy.mochymusic.ui.screens.recap.DateLong
 import com.mochyy.mochymusic.ui.screens.recap.Emphasized
 import com.mochyy.mochymusic.ui.screens.recap.GiantTextState
@@ -179,7 +177,6 @@ import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
-import com.mochyy.mochymusic.ui.screens.social.SocialRoutes
 import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
 import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
 import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
@@ -503,8 +500,6 @@ fun ProfileScreen(navController: NavController) {
                         downInHeader = false
                     }
                 }
-                // zooms towards you and fades as the profile page opens out of the card
-                .zoomsAwayFor(profile),
         ) {
             val viewportH = constraints.maxHeight.toFloat()
             val inset = with(density) { HomeContentInset.toPx() }
@@ -729,11 +724,7 @@ fun ProfileScreen(navController: NavController) {
                                             anchors = profile.card,
                                         )
                                     },
-                                ) {
-                                    if (expand > 0f) return@combinedClickable
-                                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                    profile.open()
-                                },
+                                ) {},
                         ) {
                             if (!showBack) {
                                 ProfileIdCard(
@@ -954,7 +945,6 @@ fun ProfileScreen(navController: NavController) {
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        SocialsTile(onClick = { navController.navigate(SocialRoutes.Socials) })
                         Spacer(Modifier.height(180.dp))
                     }
                     },
@@ -1049,14 +1039,6 @@ fun ProfileScreen(navController: NavController) {
                 }
             }
         }
-
-        ProfileMorphHost(
-            state = profile,
-            username = accountName,
-            photo = photo,
-            cardNumber = cardNumber,
-            navController = navController,
-        )
     }
 
     story?.let { (data, anchors) ->
@@ -1536,68 +1518,6 @@ private fun DeveloperCard(onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-    }
-}
-
-@Composable
-private fun SocialsTile(onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(94.dp)
-            .tactilePressScale(interaction)
-            .clip(ProfileCardShape)
-            .background(PageCard)
-            .drawWithCache {
-                val topStar = buildRoundedStarPath(
-                    center = Offset(size.width * 0.67f, size.height * 0.14f),
-                    outerRadius = size.height * 0.56f,
-                    innerRadius = size.height * 0.27f,
-                    rotationDeg = -18f,
-                )
-                val bottomStar = buildRoundedStarPath(
-                    center = Offset(size.width * 0.90f, size.height * 0.88f),
-                    outerRadius = size.height * 0.62f,
-                    innerRadius = size.height * 0.30f,
-                    rotationDeg = 18f,
-                )
-                onDrawBehind {
-                    drawPath(topStar, color = Color(0xFF3A3522))
-                    drawPath(bottomStar, color = Color(0xFF3A3522))
-                }
-            }
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 18.dp),
-    ) {
-        Column(modifier = Modifier.align(Alignment.CenterStart)) {
-            Text(
-                text = stringResource(R.string.profile_socials_eyebrow),
-                style = TextStyle(
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
-                    letterSpacing = (-0.2).sp,
-                    color = Color(0xFF9A9A9A),
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.profile_socials_title),
-                style = TextStyle(
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    lineHeight = 27.sp,
-                    letterSpacing = (-0.6).sp,
-                    color = Color.White,
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }
 

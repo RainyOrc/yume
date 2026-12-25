@@ -101,6 +101,13 @@ internal object MochyPackManager {
     private const val PackFileName = "pack.mochypck"
     private const val MaxPackBytes = MochyPackConstants.MAX_PAYLOAD_BYTES + MochyPackConstants.MAX_INDEX_BYTES
     private val officialLoaders = java.util.concurrent.CopyOnWriteArrayList<java.lang.ref.WeakReference<DexClassLoader>>()
+    // packs still carry mochy-era display labels in their signed index; show them under Yume's name without touching the signed bytes
+    private val LegacyBrand = Regex("""(?i)\bmochy\b""")
+    private fun yumeLabel(value: String): String = LegacyBrand.replace(value, "Yume")
+    private fun yumeDisplayIndex(index: MochyPackIndex): MochyPackIndex = index.copy(
+        name = yumeLabel(index.name),
+        providers = index.providers.map { it.copy(displayName = yumeLabel(it.displayName)) },
+    )
 
     /** quick magic check on a uri before falling back to regular zip module inspection */
     fun isPackUri(context: Context, uri: Uri): Boolean = runCatching {
@@ -211,7 +218,7 @@ internal object MochyPackManager {
         return PackCheckOutcome.Ready(
             PreparedPack(
                 header = verified.header,
-                index = verified.index,
+                index = yumeDisplayIndex(verified.index),
                 packSha256 = verified.packSha256,
                 signerSha256 = signerSha256,
                 domains = domains,
@@ -262,7 +269,7 @@ internal object MochyPackManager {
         val now = System.currentTimeMillis()
         val info = InstalledPackInfo(
             packId = prepared.index.packId,
-            name = prepared.index.name,
+            name = yumeLabel(prepared.index.name),
             version = prepared.index.version,
             author = prepared.index.author,
             description = prepared.index.description,
@@ -402,7 +409,7 @@ internal object MochyPackManager {
                     null
                 } else {
                     support?.let { com.mochyy.mochymusic.modules.ModuleSupport.register(module, it) }
-                    LoadedPackProvider(module, spec, info)
+                    LoadedPackProvider(module, spec.copy(displayName = yumeLabel(spec.displayName)), info)
                 }
             }.onFailure {
                 Timber.tag(Tag).w(it, "Failed to open provider %s (%s) in pack %s", spec.id, spec.entryClass, info.packId)
@@ -606,7 +613,7 @@ internal object MochyPackManager {
         }
         return InstalledPackInfo(
             packId = packId,
-            name = obj.optString("name", packId),
+            name = obj.optString("name").takeIf { it.isNotBlank() }?.let(::yumeLabel) ?: packId,
             version = obj.optString("version", "1.0.0"),
             author = obj.optString("author", ""),
             description = obj.optString("description", ""),

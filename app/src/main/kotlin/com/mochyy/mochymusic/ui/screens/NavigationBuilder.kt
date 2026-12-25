@@ -95,9 +95,7 @@ import com.mochyy.mochymusic.ui.component.ContainerCloseEasing
 import com.mochyy.mochymusic.ui.component.ContainerCloseMillis
 import com.mochyy.mochymusic.ui.component.ContainerOpenDamping
 import com.mochyy.mochymusic.ui.component.ContainerOpenStiffness
-import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
-import com.mochyy.mochymusic.ui.screens.together.showListenTogetherSheet
 import com.mochyy.mochymusic.ui.component.NavigationTitle
 import com.mochyy.mochymusic.ui.component.containerTransformTarget
 import com.mochyy.mochymusic.ui.screens.artist.ArtistAlbumsScreen
@@ -704,61 +702,6 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable(com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute) {
         com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordScreen(navController = navController)
-    }
-
-    composable(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Socials) {
-        val menuState = LocalMenuState.current
-        com.mochyy.mochymusic.ui.screens.social.SocialsScreen(
-            navController = navController,
-            onListenTogether = { local -> menuState.showListenTogetherSheet(local, navController) },
-        )
-    }
-
-    composable(
-        com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Hub,
-        arguments = listOf(navArgument("local") { type = NavType.BoolType; defaultValue = false }),
-    ) { entry ->
-        com.mochyy.mochymusic.ui.screens.together.ListenTogetherScreen(navController = navController, local = entry.arguments?.getBoolean("local") == true)
-    }
-
-    composable(
-        com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Create,
-        arguments = listOf(navArgument("local") { type = NavType.BoolType; defaultValue = false }),
-    ) { entry ->
-        com.mochyy.mochymusic.ui.screens.together.CreateRoomScreen(navController = navController, local = entry.arguments?.getBoolean("local") == true)
-    }
-
-    composable(
-        com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Join,
-        arguments = listOf(navArgument("local") { type = NavType.BoolType; defaultValue = false }),
-    ) { entry ->
-        com.mochyy.mochymusic.ui.screens.together.JoinRoomScreen(navController = navController, local = entry.arguments?.getBoolean("local") == true)
-    }
-
-    composable(com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Room) {
-        com.mochyy.mochymusic.ui.screens.together.RoomScreen(navController = navController)
-    }
-
-    composable(
-        com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Profile,
-        arguments = listOf(navArgument("handle") { type = NavType.StringType }),
-    ) {
-        val menuState = LocalMenuState.current
-        com.mochyy.mochymusic.ui.screens.social.SocialProfileScreen(
-            navController = navController,
-            onListenTogether = { local -> menuState.showListenTogetherSheet(local, navController) },
-        )
-    }
-
-    composable(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Edit) {
-        com.mochyy.mochymusic.ui.screens.social.EditSocialProfileScreen(navController = navController)
-    }
-
-    composable(
-        com.mochyy.mochymusic.ui.screens.social.SocialRoutes.People,
-        arguments = listOf(navArgument("handle") { type = NavType.StringType }, navArgument("list") { type = NavType.StringType }),
-    ) {
-        com.mochyy.mochymusic.ui.screens.social.SocialPeopleScreen(navController = navController)
     }
 
     composable(com.mochyy.mochymusic.ui.screens.settings.integrations.backup.BackupRoute) {
