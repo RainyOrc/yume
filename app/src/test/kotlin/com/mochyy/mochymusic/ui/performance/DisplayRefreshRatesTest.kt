@@ -30,7 +30,7 @@ class DisplayRefreshRatesTest {
         assertEquals(90, closestPerformanceRefreshRate(rates, 90))
         assertEquals(120, closestPerformanceRefreshRate(rates, 120))
         assertEquals(144, closestPerformanceRefreshRate(rates, 144))
-        assertEquals(120, closestPerformanceRefreshRate(rates, 100))
+        assertEquals(90, closestPerformanceRefreshRate(rates, 100))
         assertEquals(144, closestPerformanceRefreshRate(rates, 165))
         assertEquals(60, closestPerformanceRefreshRate(listOf(60), 120))
     }
