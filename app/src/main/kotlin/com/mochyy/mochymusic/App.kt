@@ -10,8 +10,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import androidx.annotation.StringRes
-import androidx.compose.ui.ComposeUiFlags
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.datastore.preferences.core.edit
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -84,7 +82,6 @@ class App : Application(), SingletonImageLoader.Factory {
         com.mochyy.mochymusic.profiles.ProfileSwap.applyPending(this)
     }
 
-    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate() {
         appContextRef = this
         // the pack sandbox is a locked process with no files, so none of mochy's start-up can run in it
@@ -97,8 +94,6 @@ class App : Application(), SingletonImageLoader.Factory {
         // the folders a move to another drive left behind, cleared once nothing has them open
         com.mochyy.mochymusic.playback.StoragePlaces.cleanUpLeftovers(this)
         super.onCreate()
-        // Compose re-votes the window's frame rate on every frame on Android 15+; Yume requests its own rate from the performance setting instead (BitChord, GPL-3.0)
-        ComposeUiFlags.isAdaptiveRefreshRateEnabled = false
 
         AppLanguage.initialize(this)
         CrashHandler.install(this)
