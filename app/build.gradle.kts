@@ -42,8 +42,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "fun.yume.player"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.1.2"
+        versionCode = 5
+        versionName = "1.1.3"
 
         buildConfigField("String", "YUME_REPO_OWNER", "\"${yumeRepoParts?.get(0).orEmpty()}\"")
         buildConfigField("String", "YUME_REPO_NAME", "\"${yumeRepoParts?.get(1).orEmpty()}\"")
