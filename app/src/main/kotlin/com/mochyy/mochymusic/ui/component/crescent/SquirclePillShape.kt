@@ -5,6 +5,7 @@ package com.mochyy.mochymusic.ui.component.crescent
 
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Outline
@@ -51,39 +52,16 @@ class SquirclePillShape(val exponent: Float = SquirclePillExponent) :
         bottomStart: Float,
         layoutDirection: LayoutDirection,
     ): Outline {
-        val r = size.minDimension / 2f
-        if (r <= 0f) return Outline.Rectangle(size.toRect())
-        val w = size.width
-        val h = size.height
+        val points = squirclePillOutlinePoints(size, exponent)
+        if (points.isEmpty()) return Outline.Rectangle(size.toRect())
         val path = Path()
-        // Clockwise from the top edge; each quarter centred `r` in from its corner.
-        path.moveTo(r, 0f)
-        path.lineTo(w - r, 0f)
-        path.quarter(w - r, r, 1f, -1f, r, towardEdge = false)
-        path.lineTo(w, h - r)
-        path.quarter(w - r, h - r, 1f, 1f, r, towardEdge = true)
-        path.lineTo(r, h)
-        path.quarter(r, h - r, -1f, 1f, r, towardEdge = false)
-        path.lineTo(0f, r)
-        path.quarter(r, r, -1f, -1f, r, towardEdge = true)
+        path.moveTo(points.first().x, points.first().y)
+        for (i in 1 until points.size) {
+            val point = points[i]
+            path.lineTo(point.x, point.y)
+        }
         path.close()
         return Outline.Generic(path)
-    }
-
-    /**
-     * One quarter of the superellipse round ([cx], [cy]), from the point on its
-     * vertical through the centre to the one on its horizontal, or the reverse
-     * when [towardEdge] — toward the top or bottom edge.
-     */
-    private fun Path.quarter(cx: Float, cy: Float, sx: Float, sy: Float, r: Float, towardEdge: Boolean) {
-        val power = 2f / exponent
-        for (i in 1..QUARTER_STEPS) {
-            val step = if (towardEdge) i else QUARTER_STEPS - i
-            val t = step * (Math.PI / 2) / QUARTER_STEPS
-            val x = cos(t).toFloat().coerceAtLeast(0f).pow(power)
-            val y = sin(t).toFloat().coerceAtLeast(0f).pow(power)
-            lineTo(cx + sx * r * x, cy + sy * r * y)
-        }
     }
 
     override fun equals(other: Any?): Boolean = other is SquirclePillShape && other.exponent == exponent
@@ -91,6 +69,54 @@ class SquirclePillShape(val exponent: Float = SquirclePillExponent) :
     override fun hashCode(): Int = exponent.hashCode()
 
     override fun toString(): String = "SquirclePillShape(exponent = $exponent)"
+}
+
+/**
+ * The closed outline of a [SquirclePillShape] as plain coordinates, clockwise
+ * from the top edge; empty when the pill has no area. Kept off [Path] so the
+ * geometry can be checked on the JVM, where Android's Path is only a stub.
+ */
+internal fun squirclePillOutlinePoints(size: Size, exponent: Float): List<Offset> {
+    val r = size.minDimension / 2f
+    if (r <= 0f) return emptyList()
+    val w = size.width
+    val h = size.height
+    val points = ArrayList<Offset>()
+    // Clockwise from the top edge; each quarter centred `r` in from its corner.
+    points += Offset(r, 0f)
+    points += Offset(w - r, 0f)
+    points.addQuarter(w - r, r, 1f, -1f, r, exponent, towardEdge = false)
+    points += Offset(w, h - r)
+    points.addQuarter(w - r, h - r, 1f, 1f, r, exponent, towardEdge = true)
+    points += Offset(r, h)
+    points.addQuarter(r, h - r, -1f, 1f, r, exponent, towardEdge = false)
+    points += Offset(0f, r)
+    points.addQuarter(r, r, -1f, -1f, r, exponent, towardEdge = true)
+    return points
+}
+
+/**
+ * One quarter of the superellipse round ([cx], [cy]), from the point on its
+ * vertical through the centre to the one on its horizontal, or the reverse
+ * when [towardEdge] — toward the top or bottom edge.
+ */
+private fun MutableList<Offset>.addQuarter(
+    cx: Float,
+    cy: Float,
+    sx: Float,
+    sy: Float,
+    r: Float,
+    exponent: Float,
+    towardEdge: Boolean,
+) {
+    val power = 2f / exponent
+    for (i in 1..QUARTER_STEPS) {
+        val step = if (towardEdge) i else QUARTER_STEPS - i
+        val t = step * (Math.PI / 2) / QUARTER_STEPS
+        val x = cos(t).toFloat().coerceAtLeast(0f).pow(power)
+        val y = sin(t).toFloat().coerceAtLeast(0f).pow(power)
+        add(Offset(cx + sx * r * x, cy + sy * r * y))
+    }
 }
 
 /**

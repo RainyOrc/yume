@@ -262,7 +262,7 @@ object YumeIcons {
 
     val heart: ImageVector by lazy { heart("yume_heart", filled = false) }
 
-    val heartFill: ImageVector by lazy { heart("yume_heart_fill", filled = true) }
+    val heartFill: ImageVector by lazy { heart("yume_heartFill", filled = true) }
 
     private fun heart(name: String, filled: Boolean): ImageVector =
         ImageVector.Builder(

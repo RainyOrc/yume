@@ -3,15 +3,22 @@ package com.mochyy.mochymusic.ui.theme.crescent
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.mochyy.mochymusic.ui.component.crescent.ContinuousCornerOp
 import com.mochyy.mochymusic.ui.component.crescent.ContinuousCornerShape
 import com.mochyy.mochymusic.ui.component.crescent.CrescentCornerSmoothing
 import com.mochyy.mochymusic.ui.component.crescent.SquirclePillExponent
 import com.mochyy.mochymusic.ui.component.crescent.SquirclePillShape
+import com.mochyy.mochymusic.ui.component.crescent.continuousCornerOutlineOps
+import com.mochyy.mochymusic.ui.component.crescent.squirclePillOutlinePoints
+import kotlin.math.cos
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,6 +29,69 @@ class CrescentShapesTest {
         height: Float,
         direction: LayoutDirection = LayoutDirection.Ltr,
     ): Outline = createOutline(Size(width, height), direction, Density(1f))
+
+    private fun continuousCornerBoundPoints(size: Size, radius: Float): List<Offset> {
+        val ops = continuousCornerOutlineOps(
+            size = size,
+            topStart = radius,
+            topEnd = radius,
+            bottomEnd = radius,
+            bottomStart = radius,
+            layoutDirection = LayoutDirection.Ltr,
+            smoothing = CrescentCornerSmoothing,
+        )
+        val points = ArrayList<Offset>()
+        var cursor = Offset.Zero
+        for (op in ops) {
+            when (op) {
+                is ContinuousCornerOp.MoveTo -> {
+                    cursor = Offset(op.x, op.y)
+                    points += cursor
+                }
+                is ContinuousCornerOp.LineTo -> {
+                    cursor = Offset(op.x, op.y)
+                    points += cursor
+                }
+                is ContinuousCornerOp.CubicTo -> {
+                    val p0 = cursor
+                    val p1 = Offset(op.x1, op.y1)
+                    val p2 = Offset(op.x2, op.y2)
+                    val p3 = Offset(op.x3, op.y3)
+                    for (i in 0..32) {
+                        val t = i / 32f
+                        val u = 1f - t
+                        points += Offset(
+                            u * u * u * p0.x + 3f * u * u * t * p1.x + 3f * u * t * t * p2.x + t * t * t * p3.x,
+                            u * u * u * p0.y + 3f * u * u * t * p1.y + 3f * u * t * t * p2.y + t * t * t * p3.y,
+                        )
+                    }
+                    cursor = p3
+                }
+                is ContinuousCornerOp.ArcTo -> {
+                    val center = op.rect.center
+                    val r = op.rect.width / 2f
+                    for (i in 0..32) {
+                        val radians = Math.toRadians((op.startAngleDegrees + op.sweepAngleDegrees * i / 32f).toDouble())
+                        points += Offset(
+                            center.x + r * cos(radians).toFloat(),
+                            center.y + r * sin(radians).toFloat(),
+                        )
+                    }
+                    val start = Math.toRadians(op.startAngleDegrees.toDouble())
+                    cursor = Offset(center.x + r * cos(start).toFloat(), center.y + r * sin(start).toFloat())
+                }
+                ContinuousCornerOp.Close -> Unit
+            }
+        }
+        return points
+    }
+
+    private fun List<Offset>.bounds(): Rect = Rect(
+        left = minOf { it.x },
+        top = minOf { it.y },
+        right = maxOf { it.x },
+        bottom = maxOf { it.y },
+    )
 
     @Test fun constantsMatchSpec() {
         assertEquals(0.607f, CrescentCornerSmoothing, 0.0001f)
@@ -104,7 +174,8 @@ class CrescentShapesTest {
     @Test fun continuousCornerBoundsMatchSize() {
         val outline = ContinuousCornerShape(CornerSize(16.dp)).outline(100f, 100f)
         assertTrue(outline is Outline.Generic)
-        val bounds = (outline as Outline.Generic).path.getBounds()
+        // Android Path is a JVM stub, so bounds are checked on the same plain geometry the shape replays onto Path.
+        val bounds = continuousCornerBoundPoints(Size(100f, 100f), 16f).bounds()
         assertEquals(0f, bounds.left, 0.5f)
         assertEquals(0f, bounds.top, 0.5f)
         assertEquals(100f, bounds.right, 0.5f)
@@ -121,7 +192,7 @@ class CrescentShapesTest {
     @Test fun squirclePillBoundsMatchSizeAndZeroSizeIsRectangle() {
         val outline = SquirclePillShape().outline(100f, 50f)
         assertTrue(outline is Outline.Generic)
-        val bounds = (outline as Outline.Generic).path.getBounds()
+        val bounds = squirclePillOutlinePoints(Size(100f, 50f), SquirclePillExponent).bounds()
         assertEquals(100f, bounds.width, 0.5f)
         assertEquals(50f, bounds.height, 0.5f)
         assertEquals(0f, bounds.left, 0.5f)
@@ -129,6 +200,7 @@ class CrescentShapesTest {
 
         val zero = SquirclePillShape().outline(0f, 0f)
         assertTrue(zero is Outline.Rectangle)
+        assertTrue(squirclePillOutlinePoints(Size(0f, 0f), SquirclePillExponent).isEmpty())
     }
 
     @Test fun materialShapesMapToCrescentRadii() {

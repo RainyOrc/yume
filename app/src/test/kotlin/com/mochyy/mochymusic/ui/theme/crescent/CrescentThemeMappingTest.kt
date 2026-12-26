@@ -1,5 +1,6 @@
 package com.mochyy.mochymusic.ui.theme.crescent
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -88,6 +89,20 @@ class CrescentThemeMappingTest {
     @Test fun mappingIsDeterministic() {
         val colors = resolveCrescentColors()
 
-        assertEquals(crescentColorScheme(colors), crescentColorScheme(colors))
+        // Material 3 ColorScheme has no structural equals, so compare every mapped role.
+        fun fields(scheme: ColorScheme): List<Color> = listOf(
+            scheme.primary, scheme.onPrimary, scheme.primaryContainer, scheme.onPrimaryContainer,
+            scheme.inversePrimary, scheme.secondary, scheme.onSecondary, scheme.secondaryContainer,
+            scheme.onSecondaryContainer, scheme.tertiary, scheme.onTertiary, scheme.tertiaryContainer,
+            scheme.onTertiaryContainer, scheme.background, scheme.onBackground, scheme.surface,
+            scheme.onSurface, scheme.surfaceVariant, scheme.onSurfaceVariant, scheme.surfaceTint,
+            scheme.inverseSurface, scheme.inverseOnSurface, scheme.error, scheme.onError,
+            scheme.errorContainer, scheme.onErrorContainer, scheme.outline, scheme.outlineVariant,
+            scheme.scrim, scheme.surfaceBright, scheme.surfaceContainer,
+            scheme.surfaceContainerHigh, scheme.surfaceContainerHighest, scheme.surfaceContainerLow,
+            scheme.surfaceContainerLowest, scheme.surfaceDim,
+        )
+
+        assertEquals(fields(crescentColorScheme(colors)), fields(crescentColorScheme(colors)))
     }
 }

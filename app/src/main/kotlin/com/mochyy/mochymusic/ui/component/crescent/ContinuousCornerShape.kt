@@ -64,45 +64,16 @@ class ContinuousCornerShape(
         layoutDirection: LayoutDirection,
     ): Outline {
         if (topStart + topEnd + bottomEnd + bottomStart == 0f) return Outline.Rectangle(size.toRect())
-        val ltr = layoutDirection == LayoutDirection.Ltr
-        val maxRadius = size.minDimension / 2f
-        val topLeft = (if (ltr) topStart else topEnd).coerceAtMost(maxRadius)
-        val topRight = (if (ltr) topEnd else topStart).coerceAtMost(maxRadius)
-        val bottomRight = (if (ltr) bottomEnd else bottomStart).coerceAtMost(maxRadius)
-        val bottomLeft = (if (ltr) bottomStart else bottomEnd).coerceAtMost(maxRadius)
-        val w = size.width
-        val h = size.height
-        val s = smoothing.coerceIn(0f, 1f)
-
         val path = Path()
-        // Clockwise from the top edge, each corner drawn from the edge running
-        // into it ([inward] along that edge) to the edge leaving it ([outward]).
-        path.moveTo(topLeft * (1 + edgeSmoothing(s, topLeft, topRight, w)), 0f)
-        path.corner(
-            corner = Offset(w, 0f), radius = topRight,
-            inward = Offset(1f, 0f), outward = Offset(0f, 1f),
-            smoothingIn = edgeSmoothing(s, topRight, topLeft, w),
-            smoothingOut = edgeSmoothing(s, topRight, bottomRight, h),
-        )
-        path.corner(
-            corner = Offset(w, h), radius = bottomRight,
-            inward = Offset(0f, 1f), outward = Offset(-1f, 0f),
-            smoothingIn = edgeSmoothing(s, bottomRight, topRight, h),
-            smoothingOut = edgeSmoothing(s, bottomRight, bottomLeft, w),
-        )
-        path.corner(
-            corner = Offset(0f, h), radius = bottomLeft,
-            inward = Offset(-1f, 0f), outward = Offset(0f, -1f),
-            smoothingIn = edgeSmoothing(s, bottomLeft, bottomRight, w),
-            smoothingOut = edgeSmoothing(s, bottomLeft, topLeft, h),
-        )
-        path.corner(
-            corner = Offset.Zero, radius = topLeft,
-            inward = Offset(0f, -1f), outward = Offset(1f, 0f),
-            smoothingIn = edgeSmoothing(s, topLeft, bottomLeft, h),
-            smoothingOut = edgeSmoothing(s, topLeft, topRight, w),
-        )
-        path.close()
+        for (op in continuousCornerOutlineOps(size, topStart, topEnd, bottomEnd, bottomStart, layoutDirection, smoothing)) {
+            when (op) {
+                is ContinuousCornerOp.MoveTo -> path.moveTo(op.x, op.y)
+                is ContinuousCornerOp.LineTo -> path.lineTo(op.x, op.y)
+                is ContinuousCornerOp.CubicTo -> path.cubicTo(op.x1, op.y1, op.x2, op.y2, op.x3, op.y3)
+                is ContinuousCornerOp.ArcTo -> path.arcTo(op.rect, op.startAngleDegrees, op.sweepAngleDegrees, op.forceMoveTo)
+                ContinuousCornerOp.Close -> path.close()
+            }
+        }
         return Outline.Generic(path)
     }
 
@@ -158,6 +129,82 @@ private fun edgeSmoothing(smoothing: Float, radius: Float, otherRadius: Float, l
     return smoothing.coerceAtMost(share / radius)
 }
 
+/** Path commands of a continuous-corner outline, kept plain so geometry can be checked on the JVM. */
+internal sealed interface ContinuousCornerOp {
+    data class MoveTo(val x: Float, val y: Float) : ContinuousCornerOp
+    data class LineTo(val x: Float, val y: Float) : ContinuousCornerOp
+    data class CubicTo(
+        val x1: Float,
+        val y1: Float,
+        val x2: Float,
+        val y2: Float,
+        val x3: Float,
+        val y3: Float,
+    ) : ContinuousCornerOp
+    data class ArcTo(
+        val rect: Rect,
+        val startAngleDegrees: Float,
+        val sweepAngleDegrees: Float,
+        val forceMoveTo: Boolean,
+    ) : ContinuousCornerOp
+    object Close : ContinuousCornerOp
+}
+
+/**
+ * The same outline [ContinuousCornerShape.createOutline] draws, as plain
+ * coordinates. [Path] is only an Android stub in JVM unit tests, so the
+ * geometry lives here and is replayed onto the path by the shape.
+ */
+internal fun continuousCornerOutlineOps(
+    size: Size,
+    topStart: Float,
+    topEnd: Float,
+    bottomEnd: Float,
+    bottomStart: Float,
+    layoutDirection: LayoutDirection,
+    smoothing: Float = CrescentCornerSmoothing,
+): List<ContinuousCornerOp> {
+    val ltr = layoutDirection == LayoutDirection.Ltr
+    val maxRadius = size.minDimension / 2f
+    val topLeft = (if (ltr) topStart else topEnd).coerceAtMost(maxRadius)
+    val topRight = (if (ltr) topEnd else topStart).coerceAtMost(maxRadius)
+    val bottomRight = (if (ltr) bottomEnd else bottomStart).coerceAtMost(maxRadius)
+    val bottomLeft = (if (ltr) bottomStart else bottomEnd).coerceAtMost(maxRadius)
+    val w = size.width
+    val h = size.height
+    val s = smoothing.coerceIn(0f, 1f)
+    val ops = ArrayList<ContinuousCornerOp>()
+    // Clockwise from the top edge, each corner drawn from the edge running
+    // into it ([inward] along that edge) to the edge leaving it ([outward]).
+    ops += ContinuousCornerOp.MoveTo(topLeft * (1 + edgeSmoothing(s, topLeft, topRight, w)), 0f)
+    ops.corner(
+        corner = Offset(w, 0f), radius = topRight,
+        inward = Offset(1f, 0f), outward = Offset(0f, 1f),
+        smoothingIn = edgeSmoothing(s, topRight, topLeft, w),
+        smoothingOut = edgeSmoothing(s, topRight, bottomRight, h),
+    )
+    ops.corner(
+        corner = Offset(w, h), radius = bottomRight,
+        inward = Offset(0f, 1f), outward = Offset(-1f, 0f),
+        smoothingIn = edgeSmoothing(s, bottomRight, topRight, h),
+        smoothingOut = edgeSmoothing(s, bottomRight, bottomLeft, w),
+    )
+    ops.corner(
+        corner = Offset(0f, h), radius = bottomLeft,
+        inward = Offset(-1f, 0f), outward = Offset(0f, -1f),
+        smoothingIn = edgeSmoothing(s, bottomLeft, bottomRight, w),
+        smoothingOut = edgeSmoothing(s, bottomLeft, topLeft, h),
+    )
+    ops.corner(
+        corner = Offset.Zero, radius = topLeft,
+        inward = Offset(0f, -1f), outward = Offset(1f, 0f),
+        smoothingIn = edgeSmoothing(s, topLeft, bottomLeft, h),
+        smoothingOut = edgeSmoothing(s, topLeft, topRight, w),
+    )
+    ops += ContinuousCornerOp.Close
+    return ops
+}
+
 /**
  * One corner, from the end of the straight edge running into it to the start
  * of the straight edge leaving it.
@@ -166,7 +213,7 @@ private fun edgeSmoothing(smoothing: Float, radius: Float, otherRadius: Float, l
  * edge point sits `(1 + s) * radius` from the corner, the arc keeps the
  * circular corner's own centre, and gives up `45 * s` degrees to the cubic.
  */
-private fun Path.corner(
+private fun MutableList<ContinuousCornerOp>.corner(
     corner: Offset,
     radius: Float,
     inward: Offset,
@@ -175,7 +222,7 @@ private fun Path.corner(
     smoothingOut: Float,
 ) {
     if (radius <= 0f) {
-        lineTo(corner.x, corner.y)
+        add(ContinuousCornerOp.LineTo(corner.x, corner.y))
         return
     }
     val center = corner - inward * radius + outward * radius
@@ -183,10 +230,13 @@ private fun Path.corner(
     val inHalf = CornerHalf(radius, smoothingIn)
     // Measured back along the incoming edge from the corner, and in from it.
     fun alongIn(distance: Float, depth: Float = 0f) = corner - inward * distance + outward * depth
-    lineTo(alongIn(inHalf.edge))
+    val edge = alongIn(inHalf.edge)
+    add(ContinuousCornerOp.LineTo(edge.x, edge.y))
     val arcStart = alongIn(inHalf.arcAlong, inHalf.arcDepth)
     if (smoothingIn > 0f) {
-        cubicTo(alongIn(inHalf.edge - inHalf.a), alongIn(inHalf.edge - inHalf.a - inHalf.b), arcStart)
+        val c1 = alongIn(inHalf.edge - inHalf.a)
+        val c2 = alongIn(inHalf.edge - inHalf.a - inHalf.b)
+        add(ContinuousCornerOp.CubicTo(c1.x, c1.y, c2.x, c2.y, arcStart.x, arcStart.y))
     }
 
     val outHalf = CornerHalf(radius, smoothingOut)
@@ -195,20 +245,21 @@ private fun Path.corner(
     val arcEnd = alongOut(outHalf.arcAlong, outHalf.arcDepth)
     val startAngle = angleOf(arcStart - center)
     val sweep = 90f - 45f * smoothingIn - 45f * smoothingOut
-    arcTo(
-        rect = Rect(center, radius),
-        startAngleDegrees = startAngle,
-        sweepAngleDegrees = sweep,
-        forceMoveTo = false,
+    add(
+        ContinuousCornerOp.ArcTo(
+            rect = Rect(center, radius),
+            startAngleDegrees = startAngle,
+            sweepAngleDegrees = sweep,
+            forceMoveTo = false,
+        )
     )
     if (smoothingOut > 0f) {
-        cubicTo(
-            alongOut(outHalf.edge - outHalf.a - outHalf.b),
-            alongOut(outHalf.edge - outHalf.a),
-            alongOut(outHalf.edge),
-        )
+        val c1 = alongOut(outHalf.edge - outHalf.a - outHalf.b)
+        val c2 = alongOut(outHalf.edge - outHalf.a)
+        val edgeOut = alongOut(outHalf.edge)
+        add(ContinuousCornerOp.CubicTo(c1.x, c1.y, c2.x, c2.y, edgeOut.x, edgeOut.y))
     } else {
-        lineTo(arcEnd)
+        add(ContinuousCornerOp.LineTo(arcEnd.x, arcEnd.y))
     }
 }
 
@@ -229,7 +280,3 @@ private class CornerHalf(radius: Float, smoothing: Float) {
 }
 
 private fun angleOf(v: Offset): Float = Math.toDegrees(atan2(v.y, v.x).toDouble()).toFloat()
-
-private fun Path.lineTo(p: Offset) = lineTo(p.x, p.y)
-
-private fun Path.cubicTo(p1: Offset, p2: Offset, p3: Offset) = cubicTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y)
