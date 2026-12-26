@@ -46,7 +46,7 @@ private fun crescentStyle(
     return roleFont.applyTo(base)
 }
 
-fun crescentTypography(resolved: ResolvedFonts): CrescentTypography = CrescentTypography(
+internal fun crescentTypography(resolved: ResolvedFonts): CrescentTypography = CrescentTypography(
     editorial = crescentStyle(resolved, FontRole.HEADING, 36, 40, FontWeight.Bold, -0.3f),
     display = crescentStyle(resolved, FontRole.HEADING, 34, 40, FontWeight.Bold, -0.4f),
     title1 = crescentStyle(resolved, FontRole.HEADING, 28, 34, FontWeight.Bold, -0.3f),
