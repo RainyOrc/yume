@@ -146,6 +146,12 @@ private val BaseCredits =
 private val MoreCredits =
     listOf(
         CreditEntry(
+            name = "TeamBitChord",
+            subtitle = "BitChord · Crescent icons, shapes & motion foundation",
+            githubUser = "TeamBitChord",
+            url = "https://github.com/TeamBitChord/BitChord",
+        ),
+        CreditEntry(
             name = "maxrave-dev",
             subtitle = "SimpMusic · lyrics API provider",
             githubUser = "maxrave-dev",

@@ -61,3 +61,10 @@ Yume's Liquid Glass nav bar and mini player are built on and adapted from open s
 ## Yume performance mode
 
 Yume's high performance mode and refresh rate picker are adapted from **BitChord** by kushagrasinghx ([Repository](https://github.com/kushagrasinghx/BitChord)) — GPL-3.0. The display refresh-rate helpers (`ui/performance/DisplayRefreshRates.kt`), the window frame-rate request in `MainActivity.kt`, and the performance settings section (`PerformanceSection.kt`) follow BitChord's implementation.
+
+## Yume Crescent
+
+Crescent is Yume's UI foundation (colour, typography, shape, motion, haptics, icons, glass surfaces and large-title structure). Parts of it are adapted from the following projects:
+
+- **BitChord** by TeamBitChord (https://github.com/TeamBitChord/BitChord) — GPL-3.0. Adapted for Crescent: `BitChordIcons.kt` → `YumeIcons.kt` (21 glyphs ported, GPL header kept); `ContinuousCornerShape.kt` and `SquirclePillShape.kt` → `ui/component/crescent/` (corner smoothing 0.607, squircle pill exponent 2.1); shape, motion and tactile values referenced by the Crescent design. No BitChord name, logo or SF Pro font is used in Yume.
+- **Apple Human Interface Guidelines / Apple Music** — design principles only (regular/clear glass with adaptive scrim, semantic colours, restrained motion). No code, assets, fonts or 1:1 copies are used.

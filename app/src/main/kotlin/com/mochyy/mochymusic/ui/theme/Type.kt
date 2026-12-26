@@ -10,9 +10,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.theme.crescent.crescentTypography
+import com.mochyy.mochymusic.ui.theme.crescent.toMaterialTypography
 
 internal val BundledInter = FontFamily(
     Font(R.font.inter_thin, FontWeight.Thin),
@@ -74,9 +74,6 @@ internal fun subheadingTextStyle(base: TextStyle): RoleTextStyle = RoleTextStyle
 
 internal fun globalTextStyle(base: TextStyle): RoleTextStyle = RoleTextStyle(FontRole.GLOBAL, base)
 
-private val GlobalFontWeight = FontWeight.SemiBold
-private val GlobalLetterSpacing = (-0.05).em
-
 /** the app's text styles in [font], kept for callers that pass a single family */
 fun appTypography(font: FontFamily): Typography {
     val single = ResolvedRoleFont(fontId = BuiltinInterId, family = font, isDefaultInter = font === BundledInter)
@@ -85,51 +82,5 @@ fun appTypography(font: FontFamily): Typography {
 
 /** the app's text styles with heading, subheading, and global roles applied */
 internal fun appTypography(resolved: ResolvedFonts): Typography {
-    fun heading(sizeSp: Int, lineSp: Int) = resolved.heading.applyTo(
-        TextStyle(
-            fontFamily = resolved.heading.family,
-            fontWeight = GlobalFontWeight,
-            fontSize = sizeSp.sp,
-            lineHeight = lineSp.sp,
-            letterSpacing = GlobalLetterSpacing,
-        ),
-    )
-
-    fun subheading(sizeSp: Int, lineSp: Int) = resolved.subheading.applyTo(
-        TextStyle(
-            fontFamily = resolved.subheading.family,
-            fontWeight = GlobalFontWeight,
-            fontSize = sizeSp.sp,
-            lineHeight = lineSp.sp,
-            letterSpacing = GlobalLetterSpacing,
-        ),
-    )
-
-    fun body(sizeSp: Int, lineSp: Int) = resolved.global.applyTo(
-        TextStyle(
-            fontFamily = resolved.global.family,
-            fontWeight = GlobalFontWeight,
-            fontSize = sizeSp.sp,
-            lineHeight = lineSp.sp,
-            letterSpacing = GlobalLetterSpacing,
-        ),
-    )
-
-    return Typography(
-        displayLarge = heading(57, 64),
-        displayMedium = heading(45, 52),
-        displaySmall = heading(36, 44),
-        headlineLarge = heading(32, 40),
-        headlineMedium = heading(28, 36),
-        headlineSmall = heading(24, 32),
-        titleLarge = heading(22, 28),
-        titleMedium = subheading(16, 24),
-        titleSmall = subheading(14, 20),
-        bodyLarge = body(16, 24),
-        bodyMedium = body(14, 20),
-        bodySmall = body(12, 16),
-        labelLarge = body(14, 20),
-        labelMedium = body(12, 16),
-        labelSmall = body(11, 16),
-    )
+    return crescentTypography(resolved).toMaterialTypography()
 }

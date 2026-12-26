@@ -37,6 +37,7 @@ object AppMotion {
         set(value) { _elementBlur = value }
 
     private var systemScale by mutableFloatStateOf(1f)
+    val systemScaleZero: Boolean get() = systemScale == 0f
 
     /** handed to the window's recomposer, so every animation in the app reads it each frame */
     val durationScale: MotionDurationScale = object : MotionDurationScale {

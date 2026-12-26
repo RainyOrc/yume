@@ -583,6 +583,7 @@ class MainActivity : ComponentActivity() {
         val keepScreenOn by rememberPreference(com.mochyy.mochymusic.constants.KeepScreenOn, defaultValue = false)
         val rootView = androidx.compose.ui.platform.LocalView.current
         val mochyHaptics = com.mochyy.mochymusic.ui.component.rememberMochyHaptics()
+        val yumeHaptics = remember(mochyHaptics) { com.mochyy.mochymusic.ui.component.crescent.yumeHapticsFor(mochyHaptics, this@MainActivity) }
         LaunchedEffect(Unit) {
             dataStore.data.collect { prefs ->
                 com.mochyy.mochymusic.ui.component.MochyHapticsConfig.enabled =
@@ -956,6 +957,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalHapticFeedback provides mochyHaptics,
                     com.mochyy.mochymusic.ui.component.LocalMochyHaptics provides mochyHaptics,
+                    com.mochyy.mochymusic.ui.component.crescent.LocalYumeHaptics provides yumeHaptics,
                     com.mochyy.mochymusic.ui.component.LocalSongSelection provides selection,
                     LocalDatabase provides database,
                     LocalContentColor provides (com.mochyy.mochymusic.modules.skin.ActiveSkin.theme?.color { ink }
