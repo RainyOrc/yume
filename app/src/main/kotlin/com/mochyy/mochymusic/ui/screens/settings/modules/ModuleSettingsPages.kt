@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.di.ModulesEntryPoint
 import com.mochyy.mochymusic.ui.component.containerTransformSource
+import com.mochyy.mochymusic.ui.component.crescent.GroupedRow
+import com.mochyy.mochymusic.ui.component.crescent.crescentRadiusShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.screens.settings.SettingsGridCardCornerRadius
 import com.mochyy.mochymusic.ui.screens.settings.settingsCardTransformKey
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -78,6 +81,41 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null) {
                 Text(row.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+// Crescent grouped-list rows for the pages switched-on modules add to settings; drop them inside a GroupedSection
+@Composable
+internal fun ModuleSettingsGroupedRows(rows: List<SettingsPageRow>, open: (String) -> Unit) {
+    rows.forEachIndexed { index, row ->
+        GroupedRow(
+            title = row.title,
+            subtitle = row.subtitle,
+            showChevron = true,
+            showSeparator = index != rows.lastIndex,
+            onClick = { open(row.route) },
+            leading = {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(crescentRadiusShape(8.dp))
+                        .background(CrescentTheme.colors.surface3),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ModuleLogo(row.moduleId, row.moduleName, size = 28, corner = 0.28f)
+                    if (row.icon != null) {
+                        AsyncImage(
+                            model = artModel(row.icon),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(crescentRadiusShape(8.dp)),
+                        )
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -147,7 +185,7 @@ fun ModuleSettingsGridPages(
 }
 
 @Composable
-private fun rememberModuleSettingsRows(): List<SettingsPageRow> {
+internal fun rememberModuleSettingsRows(): List<SettingsPageRow> {
     //this shi is vibecoded bruh the module registry is a dagger entry point, so we can get it from the application context and then read its entries to find the modules that have pages in settings
     val context = LocalContext.current
     val registry = remember(context) {
@@ -167,4 +205,4 @@ private fun rememberModuleSettingsRows(): List<SettingsPageRow> {
     }
 }
 
-private class SettingsPageRow(val route: String, val title: String, val subtitle: String, val icon: String?, val moduleId: String, val moduleName: String)
+internal class SettingsPageRow(val route: String, val title: String, val subtitle: String, val icon: String?, val moduleId: String, val moduleName: String)

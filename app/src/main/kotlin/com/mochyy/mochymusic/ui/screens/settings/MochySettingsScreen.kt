@@ -2,40 +2,23 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
-import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,31 +28,51 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.modules.skin.ActiveSkin
-import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
-import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
-import com.mochyy.mochymusic.constants.SettingsGridViewKey
-import com.mochyy.mochymusic.ui.component.GlassState
+import com.mochyy.mochymusic.constants.UsernameKey
+import com.mochyy.mochymusic.link.phone.PhoneLinkHost
+import com.mochyy.mochymusic.modules.browser.ModuleFeed
+import com.mochyy.mochymusic.modules.skin.ActiveSkin
+import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SettingsHighlight
-import com.mochyy.mochymusic.ui.component.glassRoot
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSearchField
+import com.mochyy.mochymusic.ui.component.crescent.EmptyState
+import com.mochyy.mochymusic.ui.component.crescent.GroupedRow
+import com.mochyy.mochymusic.ui.component.crescent.GroupedSection
+import com.mochyy.mochymusic.ui.component.crescent.LargeTitleScaffold
+import com.mochyy.mochymusic.ui.component.crescent.YumeIcons
+import com.mochyy.mochymusic.ui.component.crescent.crescentRadiusShape
+import com.mochyy.mochymusic.ui.component.navigateToTab
+import com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute
+import com.mochyy.mochymusic.ui.screens.devices.SteeredSettingsCategories
+import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
+import com.mochyy.mochymusic.ui.screens.devices.rememberSteeredSections
+import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
+import com.mochyy.mochymusic.ui.screens.devices.steeredSettingsRoute
+import com.mochyy.mochymusic.ui.screens.profile.idCardName
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
-import com.mochyy.mochymusic.ui.screens.search.SearchField
-import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
-import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
-import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
-import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute
+import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
+import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsGroupedRows
+import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
+import com.mochyy.mochymusic.ui.screens.settings.modules.rememberModuleSettingsRows
+import com.mochyy.mochymusic.ui.screens.settings.storage.StorageRoute
+import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
+import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
+import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
@@ -91,84 +94,63 @@ internal val BubbleColor: Color
     @Composable get() = CrescentTheme.colors.surface1
 private val SelectedBubbleColor: Color
     @Composable get() = CrescentTheme.colors.surface3
-
-// the header holds the mochy mark with the big "Settings" under it, taller than search's title-only header
-private val SettingsTitleBlockHeight = 88.dp
-private val SettingsMarkSize = 32.dp
 internal val IconBgColor: Color
     @Composable get() = CrescentTheme.colors.surface3
-private val SearchResultShape = RoundedCornerShape(20.dp)
 private val CategoryBubbleShape = RoundedCornerShape(22.dp)
 
+// the gap under each grouped card, on top of GroupedSection's own header/footer padding
+private val SettingsGroupGap = 22.dp
+
+private data class SettingsLink(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val route: String,
+)
+
+// the iOS-style grouped settings list: large title, capsule search, profile card, then every destination SettingsCatalog has
 @Composable
 fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null) {
     val focusManager = LocalFocusManager.current
-    val sheets = com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState.current
-    val devices = com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink()
+    val sheets = LocalZoomOutOverlayState.current
+    val devices = rememberDevicesLink()
     // on a wide screen the list stays put and its pages open beside it; device integration is a sheet over either
     val open: (String) -> Unit = remember(navController, pane, sheets, devices) {
         { route ->
             SettingsGridTransition.clearPending()
             when {
-                route == com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute -> sheets.showDeviceIntegration(devices)
+                route == DeviceIntegrationRoute -> sheets.showDeviceIntegration(devices)
                 pane != null -> navController.openSettingsPage(route)
                 else -> navController.navigate(route)
             }
         }
     }
-    val openFromGridCard: (String) -> Unit = remember(navController, pane, sheets, devices) {
-        { route ->
-            when {
-                route == com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute -> {
-                    SettingsGridTransition.clearPending()
-                    sheets.showDeviceIntegration(devices)
-                }
-                pane != null -> {
-                    SettingsGridTransition.clearPending()
-                    navController.openSettingsPage(route)
-                }
-                else -> {
-                    SettingsGridTransition.arm(route)
-                    navController.navigate(route)
-                }
-            }
-        }
-    }
     val selected = pane?.selectedRoute
-    val listState = rememberLazyListState()
-    val glassState = remember { GlassState() }
-    val obscured = com.mochyy.mochymusic.LocalAppContentObscured.current
+    val context = LocalContext.current
+    val updateState by rememberUpdateState()
 
     val (profilePicUri) = rememberPreference(ProfilePicUriKey, "")
-    val (isGridView, setGridView) = rememberPreference(SettingsGridViewKey, true)
+    val (localUsername) = rememberPreference(UsernameKey, "")
+    var query by remember { mutableStateOf("") }
 
-    var query by remember { mutableStateOf(TextFieldValue()) }
-    var isSearchFocused by remember { mutableStateOf(false) }
-
-    val isSearching = isSearchFocused || query.text.isNotBlank()
-
-    BackHandler(enabled = isSearching) {
-        query = TextFieldValue()
-        isSearchFocused = false
+    BackHandler(enabled = query.isNotEmpty()) {
+        query = ""
         focusManager.clearFocus()
     }
 
-    val context = LocalContext.current
-    androidx.compose.runtime.LaunchedEffect(context) { refreshPlaybackBatteryStatus(context) }
+    LaunchedEffect(context) { refreshPlaybackBatteryStatus(context) }
     // keep phone link dormant when nothing is paired so opening settings never spins up its server
-    val linkLive by com.mochyy.mochymusic.link.phone.PhoneLinkHost.instantiated.collectAsState()
+    val linkLive by PhoneLinkHost.instantiated.collectAsState()
     val linkActive = remember(context, linkLive) {
-        linkLive || com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(context)
+        linkLive || PhoneLinkHost.hasPairedDevices(context)
     }
     val steeredDevice by remember(linkActive, devices) {
         if (linkActive) devices.remote.target else kotlinx.coroutines.flow.MutableStateFlow(null)
     }.collectAsState()
-    val steeredSections = steeredDevice?.let { com.mochyy.mochymusic.ui.screens.devices.rememberSteeredSections(it) } ?: emptyList()
+    val steeredSections = steeredDevice?.let { rememberSteeredSections(it) } ?: emptyList()
     // picked off the main thread so opening settings never stalls on system ipc
     val recommendations = rememberRecommendations(context)
-    val results = if (steeredDevice == null) rememberSettingsSearch(query.text) else emptyList()
-    val steeredResults = remember(query.text, steeredSections, steeredDevice) {
-        val q = query.text.trim()
+    val results = if (steeredDevice == null) rememberSettingsSearch(query) else emptyList()
+    val steeredResults = remember(query, steeredSections, steeredDevice) {
+        val q = query.trim()
         if (steeredDevice == null || q.isEmpty()) emptyList()
         else steeredSections.flatMap { section ->
             section.items
@@ -177,393 +159,377 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
         }
     }
 
-    // hold the state handle so collapsing the header never recomposes the settings list
-    val collapseProgress = rememberCollapseProgress(listState)
-
-    // keep the fade handle deferred to graphics layers so tapping search skips full page recomposition
-    val contentAlpha = animateFloatAsState(
-        targetValue = if (isSearching) 0f else 1f,
-        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
-        label = "contentAlpha"
-    )
-    // flips only at the ends of the fade, so the page isn't recomposed on every frame of it
-    val showContent by remember { derivedStateOf { contentAlpha.value > 0.001f } }
-
     val customBg = ActiveSkin.appBackground?.let { bg ->
         bg.background.screens.isEmpty() || "mochy_settings" in bg.background.screens || "settings" in bg.background.screens
     } == true
 
-    val topSpacerHeight = searchTopBarHeight(titleBlockHeight = SettingsTitleBlockHeight)
-    val bottomInset = com.mochyy.mochymusic.LocalPlayerAwareWindowInsets.current.asPaddingValues()
-    val bottomPadding = bottomInset.calculateBottomPadding()
-    val bottomSpacerHeight = if (isSearching) {
-        maxOf(340.dp, bottomPadding + 160.dp)
-    } else {
-        bottomPadding + 128.dp
+    val openProfile: () -> Unit = {
+        // back to the profile page these were opened from, not a second copy of it on top
+        if (!navController.popBackStack("settings", inclusive = false)) navController.navigateToTab("settings")
     }
+    val openDevSpace: (Int) -> Unit = remember(sheets, navController) {
+        { personIndex ->
+            sheets.dismissAll()
+            navController.navigate("developer_space?person=$personIndex")
+        }
+    }
+    val versionLabel = "v" + BuildConfig.VERSION_NAME.substringBefore(' ')
+    val searching = query.isNotBlank()
 
-    val sharedScope = com.mochyy.mochymusic.ui.component.LocalSharedTransitionScope.current
+    val appearanceRows = remember {
+        listOf(
+            SettingsLink(YumeIcons.edit, "customisation_settings"),
+            SettingsLink(YumeIcons.settings, "general_settings"),
+        )
+    }
+    val audioRows = remember {
+        listOf(
+            SettingsLink(YumeIcons.sparkle, "audio_lab"),
+            SettingsLink(YumeIcons.headphones, "audio_quality"),
+            SettingsLink(YumeIcons.play, PlaybackSettingsRoute),
+            SettingsLink(YumeIcons.lyrics, NowPlayingSettingsRoute),
+            SettingsLink(YumeIcons.sliders, "equalizer"),
+        )
+    }
+    val moduleRows = remember {
+        listOf(
+            SettingsLink(YumeIcons.grid, ModulesRoute),
+            SettingsLink(YumeIcons.download, ModuleBrowserRoute),
+            SettingsLink(YumeIcons.radio, AppManagerRoute),
+            SettingsLink(YumeIcons.link, IntegrationsRoute),
+            SettingsLink(YumeIcons.cast, DeviceIntegrationRoute),
+        )
+    }
+    val advancedRows = remember {
+        listOf(
+            SettingsLink(YumeIcons.lock, SecuritySettingsRoute),
+            SettingsLink(YumeIcons.wifi, ProxySettingsRoute),
+            SettingsLink(YumeIcons.compass, "experimental_settings"),
+        )
+    }
+    val modulePages = rememberModuleSettingsRows()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(if (customBg) Color.Transparent else CrescentTheme.colors.bgBase),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .glassRoot(glassState, isActive = { collapseProgress.value > 0f && !obscured.value && sharedScope?.isTransitionActive != true }),
-        ) {
-            val contentItemModifier = Modifier.graphicsLayer { alpha = contentAlpha.value }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                item(key = "top_spacer") {
-                    Spacer(modifier = Modifier.height(topSpacerHeight))
-                }
-
-                if (query.text.isNotBlank()) {
-                    if (steeredDevice != null) {
-                        if (steeredResults.isEmpty()) {
-                            item(key = "steered_empty") {
-                                Text(
-                                    text = stringResource(R.string.settings_nothing_matches, query.text),
-                                    style = CrescentTheme.type.footnote,
-                                    color = CrescentTheme.colors.labelSecondary,
-                                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                                )
-                            }
-                        } else {
-                            items(
-                                items = steeredResults,
-                                key = { (section, item) -> "steered_${section.id}_${item.key}" },
-                            ) { (section, item) ->
-                                Box(
-                                    modifier = Modifier
-                                        .animateItem(
-                                            fadeInSpec = tween(160, easing = FastOutSlowInEasing),
-                                            fadeOutSpec = tween(120, easing = FastOutSlowInEasing),
-                                        )
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 20.dp, vertical = 5.dp)
-                                        .clip(SearchResultShape)
-                                        .background(BubbleColor)
-                                        .clickable {
-                                            SettingsHighlight.pending = item.key
-                                            open(com.mochyy.mochymusic.ui.screens.devices.steeredSettingsRoute(section.id))
-                                        }
-                                        .padding(horizontal = 16.dp, vertical = 14.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(38.dp)
-                                                .clip(CircleShape)
-                                                .background(IconBgColor),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(section.iconRes),
-                                                contentDescription = null,
-                                                tint = CrescentTheme.colors.labelPrimary,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(11.dp))
-                                        Column {
-                                            Text(
-                                                text = item.title,
-                                                style = CrescentTheme.type.headline,
-                                                color = CrescentTheme.colors.labelPrimary,
-                                            )
-                                            Text(
-                                                text = section.title,
-                                                style = CrescentTheme.type.caption,
-                                                color = CrescentTheme.colors.labelSecondary,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else if (results.isEmpty()) {
-                        item(key = "search_empty") {
-                            Text(
-                                text = stringResource(R.string.settings_nothing_matches, query.text),
-                                style = CrescentTheme.type.footnote,
-                                color = CrescentTheme.colors.labelSecondary,
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                            )
-                        }
-                    } else {
-                        items(
-                            items = results,
-                            key = { entry -> "res_${entry.route}_${entry.highlightKey}_${entry.title}" },
-                        ) { entry ->
-                            Box(
-                                modifier = Modifier
-                                    .animateItem(
-                                        fadeInSpec = tween(160, easing = FastOutSlowInEasing),
-                                        fadeOutSpec = tween(120, easing = FastOutSlowInEasing),
-                                    )
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 5.dp)
-                                    .clip(SearchResultShape)
-                                    .background(BubbleColor)
-                                    .clickable {
-                                        SettingsHighlight.pending = entry.highlightKey
-                                        open(entry.route)
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 14.dp)
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(38.dp)
-                                            .clip(CircleShape)
-                                            .background(IconBgColor),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.settings),
-                                            contentDescription = null,
-                                            tint = CrescentTheme.colors.labelPrimary,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(11.dp))
-                                    Column {
-                                        Text(
-                                            text = (entry.titleRes ?: LocalizedSettingsTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
-                                            style = CrescentTheme.type.headline,
-                                            color = CrescentTheme.colors.labelPrimary,
-                                        )
-                                        Text(
-                                            text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
-                                            style = CrescentTheme.type.caption,
-                                            color = CrescentTheme.colors.labelSecondary,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (showContent) {
-                    val steered = steeredDevice
-                    if (steered != null) {
-                        item(key = "steered_categories") {
-                            Column(modifier = contentItemModifier.fillMaxWidth()) {
-                                SteeringNote(devices)
-                                com.mochyy.mochymusic.ui.screens.devices.SteeredSettingsCategories(
-                                    sections = steeredSections,
-                                    selected = selected,
-                                    open = open,
-                                    onStop = devices.remote::stop,
-                                    modifier = Modifier.padding(horizontal = 20.dp),
-                                )
-                            }
-                        }
-                    } else if (isGridView) {
-                        settingsGridItems(
-                            recommendations = recommendations,
-                            selected = selected,
-                            enableExpandTransform = pane == null,
-                            open = open,
-                            openFromGridCard = openFromGridCard,
-                            itemModifier = contentItemModifier,
-                        )
-                    } else {
-                        item(key = "list_header") {
-                            Column(modifier = contentItemModifier.fillMaxWidth()) {
-                                RecommendedCard(recommendations = recommendations, open = open)
-
-                                if (ModuleFeed.FeedUrl.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(14.dp))
-                                    ModuleStoreCard(
-                                        onClick = { open(ModuleBrowserRoute) },
-                                        modifier = Modifier.padding(horizontal = 20.dp),
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.height(18.dp))
-
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 20.dp)
-                                        .height(0.5.dp)
-                                        .background(CrescentTheme.colors.separator)
-                                )
-
-                                Spacer(modifier = Modifier.height(18.dp))
-                            }
-                        }
-
-                        item(key = "list_categories") {
-                            Column(
-                                modifier = contentItemModifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                CategoryBubble(
-                                    title = stringResource(R.string.settings_audio_lab_category),
-                                    iconRes = R.drawable.equalizer,
-                                    selected = selected == "audio_lab",
-                                    onClick = { open("audio_lab") }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.lab_audio_quality),
-                                    iconRes = R.drawable.graphic_eq,
-                                    selected = selected == "audio_quality",
-                                    onClick = { open("audio_quality") }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.settings_playback_category),
-                                    iconRes = R.drawable.play,
-                                    selected = selected == PlaybackSettingsRoute,
-                                    onClick = { open(PlaybackSettingsRoute) }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.settings_now_playing),
-                                    iconRes = R.drawable.lyrics,
-                                    selected = selected == NowPlayingSettingsRoute,
-                                    onClick = { open(NowPlayingSettingsRoute) }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.settings_app_behaviour),
-                                    iconRes = R.drawable.settings,
-                                    selected = selected == "general_settings",
-                                    onClick = { open("general_settings") }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.settings_customisation_category),
-                                    iconRes = R.drawable.palette,
-                                    selected = selected == "customisation_settings",
-                                    onClick = { open("customisation_settings") }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.storage),
-                                    iconRes = R.drawable.storage,
-                                    selected = selected == "storage_settings",
-                                    onClick = { open("storage_settings") }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.security_settings),
-                                    iconRes = R.drawable.security,
-                                    selected = selected == SecuritySettingsRoute,
-                                    onClick = { open(SecuritySettingsRoute) }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.integrations),
-                                    iconRes = R.drawable.integration,
-                                    selected = selected == IntegrationsRoute,
-                                    onClick = { open(IntegrationsRoute) }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.devices_title),
-                                    iconRes = R.drawable.cast_connected,
-                                    selected = false,
-                                    onClick = { open(com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute) }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.settings_modules_category),
-                                    iconRes = R.drawable.library_add,
-                                    selected = selected == "modules",
-                                    onClick = { open("modules") }
-                                )
-                                CategoryBubble(
-                                    title = stringResource(R.string.app_manager),
-                                    iconRes = R.drawable.network_node,
-                                    selected = false,
-                                    onClick = { open(com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute) }
-                                )
-                                com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsPages(open = open, selected = selected)
-                            }
-                        }
-                    }
-
-                    if (steered == null) {
-                        item(key = "view_switcher") {
-                            SettingsViewSwitcher(
-                                isGridView = isGridView,
-                                onSelectGrid = setGridView,
-                                modifier = contentItemModifier,
-                            )
-                        }
-                    }
-                }
-
-                item(key = "bottom_spacer") {
-                    Spacer(modifier = Modifier.height(bottomSpacerHeight))
-                }
-            }
-        }
-
-        // top bar, the mochy mark and settings title slide away on scroll with a progressive glass blur behind the gradient like library and search while the search field glides up to sit beside the profile avatar
-        SearchGlassTopBar(
-            glassState = glassState,
-            progressProvider = { collapseProgress.value },
-            pureBlack = true,
-            title = stringResource(R.string.settings),
-            titleBlockHeight = SettingsTitleBlockHeight,
-            titleContent = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = stringResource(R.string.app_name),
-                        tint = CrescentTheme.colors.labelPrimary,
-                        modifier = Modifier.size(SettingsMarkSize),
-                    )
-                    Text(
-                        text = stringResource(R.string.settings),
-                        style = CrescentTheme.type.display,
-                        color = CrescentTheme.colors.labelPrimary,
-                        maxLines = 1,
-                    )
-                }
-            },
-            trailing = {
-                // at rest it sits beside the mark like the design, and drops to the search field's middle as the header folds
-                SearchAvatar(
-                    modifier = Modifier.graphicsLayer {
-                        val lift = (SettingsTitleBlockHeight / 2 - SettingsMarkSize / 2).toPx()
-                        translationY = -(1f - collapseProgress.value) * lift
-                    },
-                    imageUrl = profilePicUri.ifBlank { null },
-                    onClick = {
-                        // back to the profile page these were opened from, not a second copy of it on top
-                        if (!navController.popBackStack("settings", inclusive = false)) navController.navigateToTab("settings")
-                    },
+        LargeTitleScaffold(title = stringResource(R.string.settings)) {
+            item(key = "crescent_search") {
+                CrescentSearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = stringResource(R.string.settings_search_placeholder),
+                    clearContentDescription = stringResource(R.string.settings_clear_search),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = CrescentTheme.spacing.gutter)
+                        .padding(bottom = 18.dp),
                 )
-            },
-        ) {
-            SearchField(
-                value = query,
-                onValueChange = { query = it },
-                onSearch = {},
-                placeholder = stringResource(R.string.settings_search_placeholder),
-                focused = isSearchFocused,
-                onFocusChanged = { isSearchFocused = it },
-                trailing = if (query.text.isNotEmpty()) {
-                    {
-                        Icon(
-                            painter = painterResource(R.drawable.close),
-                            contentDescription = stringResource(R.string.settings_clear_search),
-                            tint = Color.White.copy(alpha = 0.7f),
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .clickable { query = TextFieldValue() },
+            }
+
+            if (searching) {
+                val steered = steeredDevice
+                if (steered != null) {
+                    if (steeredResults.isEmpty()) {
+                        item(key = "steered_empty") {
+                            EmptyState(
+                                title = stringResource(R.string.settings_nothing_matches, query),
+                                message = stringResource(R.string.search_no_results),
+                            )
+                        }
+                    } else {
+                        item(key = "steered_results") {
+                            GroupedSection(modifier = Modifier.padding(bottom = SettingsGroupGap)) {
+                                steeredResults.forEachIndexed { index, (section, item) ->
+                                    GroupedRow(
+                                        title = item.title,
+                                        subtitle = section.title,
+                                        showChevron = true,
+                                        showSeparator = index != steeredResults.lastIndex,
+                                        onClick = {
+                                            SettingsHighlight.pending = item.key
+                                            open(steeredSettingsRoute(section.id))
+                                        },
+                                        leading = { PainterIconTile(section.iconRes) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else if (results.isEmpty()) {
+                    item(key = "search_empty") {
+                        EmptyState(
+                            title = stringResource(R.string.settings_nothing_matches, query),
+                            message = stringResource(R.string.search_no_results),
                         )
                     }
                 } else {
-                    null
-                },
+                    item(key = "search_results") {
+                        GroupedSection(modifier = Modifier.padding(bottom = SettingsGroupGap)) {
+                            results.forEachIndexed { index, entry ->
+                                GroupedRow(
+                                    title = (entry.titleRes ?: LocalizedSettingsTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
+                                    subtitle = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
+                                    showChevron = true,
+                                    showSeparator = index != results.lastIndex,
+                                    onClick = {
+                                        SettingsHighlight.pending = entry.highlightKey
+                                        open(entry.route)
+                                    },
+                                    leading = { PainterIconTile(R.drawable.settings) },
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (steeredDevice != null) {
+                item(key = "steered_categories") {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SteeringNote(devices)
+                        SteeredSettingsCategories(
+                            sections = steeredSections,
+                            selected = selected,
+                            open = open,
+                            onStop = devices.remote::stop,
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                        )
+                    }
+                }
+            } else {
+                item(key = "profile_card") {
+                    GroupedSection(modifier = Modifier.padding(bottom = SettingsGroupGap)) {
+                        ProfileCardRow(
+                            imageUrl = profilePicUri.ifBlank { null },
+                            name = idCardName(localUsername),
+                            onClick = openProfile,
+                        )
+                    }
+                }
+
+                if (recommendations.isNotEmpty()) {
+                    item(key = "recommendations") {
+                        GroupedSection(
+                            header = stringResource(R.string.settings_recommended_item),
+                            modifier = Modifier.padding(bottom = SettingsGroupGap),
+                        ) {
+                            recommendations.forEachIndexed { index, recommendation ->
+                                GroupedRow(
+                                    title = stringResource(recommendation.titleRes),
+                                    subtitle = stringResource(R.string.settings_crumb, stringResource(recommendation.pageRes)),
+                                    showChevron = true,
+                                    showSeparator = index != recommendations.lastIndex,
+                                    onClick = {
+                                        recommendation.highlight?.let { SettingsHighlight.pending = it }
+                                        open(recommendation.route)
+                                    },
+                                    leading = { PainterIconTile(recommendation.icon()) },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item(key = "group_appearance") {
+                    GroupedSection(
+                        header = stringResource(R.string.appearance),
+                        modifier = Modifier.padding(bottom = SettingsGroupGap),
+                    ) {
+                        LinkRows(
+                            links = appearanceRows,
+                            titles = listOf(
+                                stringResource(R.string.settings_customisation_category),
+                                stringResource(R.string.settings_app_behaviour),
+                            ),
+                            open = open,
+                        )
+                    }
+                }
+
+                item(key = "group_audio") {
+                    GroupedSection(
+                        header = stringResource(R.string.settings_playback_category) + " & " + stringResource(R.string.fx_title_audio),
+                        modifier = Modifier.padding(bottom = SettingsGroupGap),
+                    ) {
+                        LinkRows(
+                            links = audioRows,
+                            titles = listOf(
+                                stringResource(R.string.settings_audio_lab_category),
+                                stringResource(R.string.aq_page_title),
+                                stringResource(R.string.settings_playback_category),
+                                stringResource(R.string.settings_now_playing),
+                                stringResource(R.string.equalizer),
+                            ),
+                            open = open,
+                        )
+                    }
+                }
+
+                item(key = "group_storage") {
+                    GroupedSection(
+                        header = stringResource(R.string.action_download) + " & " + stringResource(R.string.storage),
+                        modifier = Modifier.padding(bottom = SettingsGroupGap),
+                    ) {
+                        LinkRows(
+                            links = listOf(SettingsLink(YumeIcons.folder, StorageRoute)),
+                            titles = listOf(stringResource(R.string.storage)),
+                            open = open,
+                        )
+                    }
+                }
+
+                item(key = "group_modules") {
+                    val showStore = ModuleFeed.FeedUrl.isNotBlank()
+                    val links = if (showStore) moduleRows else moduleRows.filterNot { it.route == ModuleBrowserRoute }
+                    val titles = buildList {
+                        add(stringResource(R.string.settings_modules_category))
+                        if (showStore) add(stringResource(R.string.settings_module_store))
+                        add(stringResource(R.string.app_manager))
+                        add(stringResource(R.string.integrations))
+                        add(stringResource(R.string.devices_title))
+                    }
+                    GroupedSection(
+                        header = stringResource(R.string.security_section_modules),
+                        modifier = Modifier.padding(bottom = SettingsGroupGap),
+                    ) {
+                        LinkRows(
+                            links = links,
+                            titles = titles,
+                            open = open,
+                            showLastSeparator = modulePages.isNotEmpty(),
+                        )
+                        // pages switched-on modules add to settings, each with the module's own icon
+                        ModuleSettingsGroupedRows(rows = modulePages, open = open)
+                    }
+                }
+
+                item(key = "group_advanced") {
+                    GroupedSection(
+                        header = stringResource(R.string.eq_advanced),
+                        modifier = Modifier.padding(bottom = SettingsGroupGap),
+                    ) {
+                        LinkRows(
+                            links = advancedRows,
+                            titles = listOf(
+                                stringResource(R.string.security_settings),
+                                stringResource(R.string.proxy),
+                                stringResource(R.string.experimental_settings_title),
+                            ),
+                            open = open,
+                        )
+                    }
+                }
+
+                item(key = "group_about") {
+                    GroupedSection(
+                        header = stringResource(R.string.about),
+                        modifier = Modifier.padding(bottom = SettingsGroupGap),
+                    ) {
+                        GroupedRow(
+                            title = stringResource(R.string.about_app),
+                            value = versionLabel,
+                            leadingIcon = YumeIcons.crescent,
+                            showChevron = true,
+                            onClick = { sheets.showAboutSheet(onOpenDevSpace = openDevSpace) },
+                        )
+                        GroupedRow(
+                            title = stringResource(R.string.module_update_title),
+                            leadingIcon = YumeIcons.downloadDone,
+                            showChevron = true,
+                            showSeparator = false,
+                            onClick = { sheets.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinkRows(
+    links: List<SettingsLink>,
+    titles: List<String>,
+    open: (String) -> Unit,
+    showLastSeparator: Boolean = false,
+) {
+    links.forEachIndexed { index, link ->
+        GroupedRow(
+            title = titles.getOrElse(index) { "" },
+            leadingIcon = link.icon,
+            showChevron = true,
+            showSeparator = index != links.lastIndex || showLastSeparator,
+            onClick = { open(link.route) },
+        )
+    }
+}
+
+@Composable
+private fun PainterIconTile(painter: Painter) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(28.dp)
+            .clip(crescentRadiusShape(8.dp))
+            .background(CrescentTheme.colors.surface3),
+    ) {
+        Icon(
+            painter = painter,
+            contentDescription = null,
+            tint = CrescentTheme.colors.labelPrimary,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun PainterIconTile(resId: Int) {
+    PainterIconTile(painter = painterResource(resId))
+}
+
+@Composable
+private fun ProfileCardRow(
+    imageUrl: String?,
+    name: String,
+    onClick: () -> Unit,
+) {
+    val colors = CrescentTheme.colors
+    val type = CrescentTheme.type
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        SearchAvatar(
+            imageUrl = imageUrl,
+            onClick = onClick,
+            size = 48.dp,
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = type.headline,
+                color = colors.labelPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.profile_label),
+                style = type.footnote,
+                color = colors.labelSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Icon(
+            imageVector = YumeIcons.chevronRight,
+            contentDescription = null,
+            tint = colors.labelTertiary,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 
@@ -592,7 +558,7 @@ internal fun CategoryBubble(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(CircleShape)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
                     .background(IconBgColor),
                 contentAlignment = Alignment.Center
             ) {
@@ -617,9 +583,9 @@ internal fun CategoryBubble(
 @Composable
 private fun SteeringNote(link: com.mochyy.mochymusic.ui.screens.devices.DevicesLink) {
     val context = LocalContext.current
-    val linkLive by com.mochyy.mochymusic.link.phone.PhoneLinkHost.instantiated.collectAsState()
+    val linkLive by PhoneLinkHost.instantiated.collectAsState()
     val linkActive = remember(context, linkLive) {
-        linkLive || com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(context)
+        linkLive || PhoneLinkHost.hasPairedDevices(context)
     }
     if (!linkActive) return
     val target by link.remote.target.collectAsState()

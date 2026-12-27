@@ -155,6 +155,7 @@ fun GroupedRow(
     subtitle: String? = null,
     value: String? = null,
     leadingIcon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
     showChevron: Boolean = false,
     showSeparator: Boolean = true,
     enabled: Boolean = true,
@@ -191,7 +192,10 @@ fun GroupedRow(
                 .then(clickableModifier)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            if (leadingIcon != null) {
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(12.dp))
+            } else if (leadingIcon != null) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
