@@ -61,7 +61,7 @@ import com.mochyy.mochymusic.ui.screens.devices.rememberDevicesLink
 import com.mochyy.mochymusic.ui.screens.devices.rememberSteeredSections
 import com.mochyy.mochymusic.ui.screens.devices.showDeviceIntegration
 import com.mochyy.mochymusic.ui.screens.devices.steeredSettingsRoute
-import com.mochyy.mochymusic.ui.screens.profile.idCardName
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
 import com.mochyy.mochymusic.ui.screens.search.SearchAvatar
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
