@@ -33,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -47,19 +46,20 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalGridItemSize
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.GridItemSize
+import com.mochyy.mochymusic.ui.component.crescent.YumeIcons
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.LookTheme
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.lookFill
 import com.mochyy.mochymusic.ui.theme.globalTextStyle
 import com.mochyy.mochymusic.ui.theme.headingTextStyle
-import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.theme.subheadingTextStyle
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import coil3.compose.AsyncImage
 
-// spacing and type straight from the Figma home frames (13:11 / 14:212)
-val HomeContentInset = 36.dp
-val HomeCardSpacing = 15.dp
+// Crescent grid: 20dp gutter and 14dp between cards
+val HomeContentInset = 20.dp
+val HomeCardSpacing = 14.dp
 
 private val HomeTracking = (-0.06).em
 
@@ -73,11 +73,6 @@ private val HomeTitleStyleCache = headingTextStyle(
 )
 val HomeTitleStyle: TextStyle get() = HomeTitleStyleCache.current()
 
-private val HomeCardTitleStyleCache = globalTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 17.sp, letterSpacing = (-0.03).em),
-)
-private val HomeCardTitleStyle: TextStyle get() = HomeCardTitleStyleCache.current()
-
 private val HomeCardSubtitleStyleCache = globalTextStyle(
     TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = (-0.02).em),
 )
@@ -88,8 +83,6 @@ private val HomeRankStyleCache = headingTextStyle(
 )
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
-private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
-private val HomeRowShape by squarable { RoundedCornerShape(14.dp) }
 val HomeRowHeight = 54.dp
 
 // a song row's height, the home row height or taller when a big system font makes the title and artist lines need more room, a fixed 54dp cut both lines off at the top and bottom
@@ -114,7 +107,7 @@ val HomeCardHighlight = RoundedHighlight(cornerRadius = HomeCardCornerRadius + 6
 fun homeCardSize(): Dp =
     if (LocalGridItemSize.current == GridItemSize.BIG) 137.dp else 104.dp
 
-// recently played style header, the whole line is the tap target so pressing it lights a pill from one side of the screen to the other, and the dots play the whole section on their own
+// Crescent section header: title3 on the left, a plain accent "See all" on the right when the section opens a full page, the whole line still the tap target
 @Composable
 fun HomeSectionTitle(
     title: String,
@@ -124,6 +117,8 @@ fun HomeSectionTitle(
     onClick: (() -> Unit)? = null,
 ) {
     val haptics = LocalMochyHaptics.current
+    val colors = CrescentTheme.colors
+    val type = CrescentTheme.type
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -143,7 +138,7 @@ fun HomeSectionTitle(
                     Modifier
                 }
             )
-            // the text still starts on the 36dp inset, inside the wider tap area
+            // the text still starts on the gutter, inside the wider tap area
             .padding(
                 start = HomeContentInset - SectionTapMargin,
                 end = HomeContentInset - SectionTapMargin,
@@ -159,35 +154,30 @@ fun HomeSectionTitle(
             if (label != null) {
                 Text(
                     text = label,
-                    style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.45f),
+                    style = type.caption,
+                    color = colors.labelSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(
                 text = title,
-                style = HomeLabelStyle,
-                color = SectionLabelColor,
+                style = type.title3,
+                color = colors.labelPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         if (onClick != null) {
-            Spacer(Modifier.width(6.dp))
-            SectionChevron()
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = stringResource(R.string.lib_see_all),
+                style = type.subhead,
+                color = colors.accent,
+                maxLines = 1,
+            )
         }
     }
-}
-
-@Composable
-private fun SectionChevron() {
-    Icon(
-        painter = painterResource(R.drawable.ic_chevron_right),
-        contentDescription = null,
-        tint = Color.White.copy(alpha = 0.55f),
-        modifier = Modifier.size(18.dp),
-    )
 }
 
 /** square (or round, for artists) cover with two lines under it. no outline, on purpose. */
@@ -247,9 +237,9 @@ fun HomeCoverCard(
         Spacer(Modifier.height(8.dp))
         Text(
             text = title,
-            style = HomeCardTitleStyle,
-            color = Color.White.copy(alpha = 0.92f),
-            maxLines = 1,
+            style = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.Medium),
+            color = CrescentTheme.colors.labelPrimary,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (circular) TextAlign.Center else TextAlign.Start,
             modifier = Modifier.fillMaxWidth(),
@@ -259,8 +249,8 @@ fun HomeCoverCard(
                 badges()
                 Text(
                     text = subtitle,
-                    style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    style = CrescentTheme.type.caption,
+                    color = CrescentTheme.colors.labelSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -461,14 +451,14 @@ fun HomeTrackRow(
             TitleWithMarks(
                 text = title,
                 songId = songId,
-                style = HomeCardTitleStyle.copy(fontSize = 15.sp),
-                color = if (isActive) Color.White else Color.White.copy(alpha = 0.92f),
+                style = CrescentTheme.type.rowTitle,
+                color = if (isActive) CrescentTheme.colors.accent else CrescentTheme.colors.labelPrimary,
             )
             if (!subtitle.isNullOrEmpty()) {
                 Text(
                     text = subtitle,
-                    style = HomeCardSubtitleStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -485,19 +475,12 @@ fun HomeTrackRow(
                     onMoreClick()
                 },
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(24.dp)
-                    .background(Color.White.copy(alpha = 0.14f), CircleShape),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.more_horiz),
-                    contentDescription = stringResource(R.string.more_label),
-                    tint = Color.White.copy(alpha = 0.85f),
-                    modifier = Modifier.size(17.dp),
-                )
-            }
+            Icon(
+                imageVector = YumeIcons.more,
+                contentDescription = stringResource(R.string.more_label),
+                tint = CrescentTheme.colors.labelTertiary,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
@@ -598,8 +581,8 @@ fun HomeHopInCard(
         ) {
             Text(
                 text = title,
-                style = HomeCardTitleStyle.copy(fontSize = 13.5.sp, lineHeight = 16.sp),
-                color = Color.White.copy(alpha = 0.94f),
+                style = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.Medium),
+                color = CrescentTheme.colors.labelPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -607,8 +590,8 @@ fun HomeHopInCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = HomeCardSubtitleStyle.copy(fontSize = 11.sp, lineHeight = 13.sp),
-                    color = Color.White.copy(alpha = 0.5f),
+                    style = CrescentTheme.type.caption,
+                    color = CrescentTheme.colors.labelSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

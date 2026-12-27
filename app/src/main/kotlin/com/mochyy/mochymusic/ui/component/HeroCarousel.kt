@@ -99,6 +99,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mochyy.mochymusic.ui.component.crescent.YumeIcons
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.imageLoader
@@ -207,8 +210,8 @@ private val HeroSectionTuck = 7.dp
 private val HeroSlideEasing = CubicBezierEasing(0.32f, 0f, 0.15f, 1f)
 private const val HeroSlideMillis = 1150
 private const val HeroAdvanceMillis = 5500L
-private val HeroPillContent = Color(0xFF2F2F2F)
-private val HeroPillFill = Color.White.copy(alpha = 0.64f)
+private val HeroPillInk = Color(0xFF0B0B0C)
+private val HeroPillDarkFill = Color(0xFF2A2A2D)
 private val HeroLabelColor = Color.White.copy(alpha = 0.69f)
 
 // once the hero scrolls away its video holds still and the carousel stops turning, so the scroll blur only sees a still frame
@@ -1138,33 +1141,35 @@ private fun BoxScope.HeroBlurBand(
     }
 }
 
-// the figma dim and the top and bottom gradients folded into one gradient, so it's one pass over the hero instead of three under every video frame
+// Crescent hero scrim: a light darken behind the status bar, clear through the middle, then transparent to bg.base from 55% so the cover melts into the feed below
 @Composable
 internal fun BoxScope.HeroScrims() {
+    val base = CrescentTheme.colors.bgBase
     Box(
         modifier = Modifier
             .matchParentSize()
             .drawWithCache {
-                val topEnd = 0.463f
-                val bottomStart = 0.533f
-                val bottomEnd = 0.989f
-                val scrim = Brush.verticalGradient(
-                    0f to heroScrimBlack(0.86f),
-                    0.475f * topEnd to heroScrimBlack(0.59f),
-                    topEnd to heroScrimBlack(0f),
-                    bottomStart to heroScrimBlack(0f),
-                    bottomStart + 0.457f * (bottomEnd - bottomStart) to heroScrimBlack(0.59f),
-                    bottomEnd to heroScrimBlack(1f),
-                    1f to heroScrimBlack(1f),
+                val top = Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.42f),
+                    0.22f to Color.Transparent,
                     startY = 0f,
                     endY = size.height,
                 )
-                onDrawBehind { drawRect(scrim) }
+                val bottom = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.55f to base.copy(alpha = 0f),
+                    0.80f to base.copy(alpha = 0.72f),
+                    1f to base,
+                    startY = 0f,
+                    endY = size.height,
+                )
+                onDrawBehind {
+                    drawRect(top)
+                    drawRect(bottom)
+                }
             }
     )
 }
-
-private const val HeroDim = 0.36f
 
 // a tv's hero: dark behind the words at the left and into the rows below, the cover at the right left as bright as it is
 @Composable
@@ -1192,10 +1197,7 @@ private fun BoxScope.TvHeroScrims() {
     )
 }
 
-/** black at [gradient], over the 36% dim */
-private fun heroScrimBlack(gradient: Float): Color = Color.Black.copy(alpha = 1f - (1f - HeroDim) * (1f - gradient))
-
-/** label, title and pill, sitting on the hero's bottom left like the Figma */
+/** label, title and pill, sitting on the hero's bottom left on the 20dp gutter */
 @Composable
 internal fun HeroText(
     label: HeroLabel?,
@@ -1204,13 +1206,18 @@ internal fun HeroText(
     onPillClick: () -> Unit,
     modifier: Modifier = Modifier,
     pillEnabled: Boolean = true,
-    titleStyle: androidx.compose.ui.text.TextStyle = HomeTitleStyle,
+    titleStyle: androidx.compose.ui.text.TextStyle? = null,
 ) {
     val bottom = if (isWideLayout() && isLandscapeWindow() && !isTvLayout()) LandscapeHeroTextBottom else 64.dp
+    val colors = CrescentTheme.colors
+    val resolvedTitle = titleStyle ?: CrescentTheme.type.title1
     Column(
         modifier = modifier.padding(start = HomeContentInset, end = HomeContentInset, bottom = bottom)
     ) {
-        label?.let { HeroLabelLine(it) }
+        label?.let {
+            HeroLabelLine(it)
+            Spacer(Modifier.height(6.dp))
+        }
         AnimatedContent(
             targetState = title,
             transitionSpec = { heroLabelSwap() },
@@ -1218,13 +1225,13 @@ internal fun HeroText(
         ) { text ->
             Text(
                 text = text,
-                style = titleStyle,
-                color = Color.White,
+                style = resolvedTitle,
+                color = colors.onMediaPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(14.dp))
         HeroPill(kind = pill, onClick = onPillClick, enabled = pillEnabled)
     }
 }
@@ -1232,11 +1239,12 @@ internal fun HeroText(
 /** "Because you like [tiny cover] Song": the reason, then the song it grew out of */
 @Composable
 private fun HeroLabelLine(label: HeroLabel) {
+    val colors = CrescentTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = if (label.textRes != 0) stringResource(label.textRes) else label.text,
-            style = HomeLabelStyle,
-            color = HeroLabelColor,
+            text = (if (label.textRes != 0) stringResource(label.textRes) else label.text).uppercase(),
+            style = CrescentTheme.type.label.copy(letterSpacing = 0.8.sp),
+            color = colors.onMediaSecondary,
             maxLines = 1,
         )
         if (label.coverUrl != null) {
@@ -1255,8 +1263,8 @@ private fun HeroLabelLine(label: HeroLabel) {
             Spacer(Modifier.width(6.dp))
             Text(
                 text = label.subject,
-                style = HomeLabelStyle,
-                color = Color.White.copy(alpha = 0.88f),
+                style = CrescentTheme.type.subhead,
+                color = colors.onMediaPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
@@ -1267,7 +1275,7 @@ private fun HeroLabelLine(label: HeroLabel) {
 
 internal enum class HeroPillKind { Play, Pause, View, Roll, Rolling, Summon, Random, Picking, Share }
 
-// the 33dp light pill from the figma, it squishes under the finger and new content pops in while the pill eases to its new width
+// Crescent hero pill: a white 44dp pill with black headline text (the dice pills stay dark so the white die reads), it squishes under the finger and new content pops in while the pill eases to its new width
 @Composable
 internal fun HeroPill(
     kind: HeroPillKind,
@@ -1276,12 +1284,17 @@ internal fun HeroPill(
 ) {
     val haptics = LocalMochyHaptics.current
     val interaction = remember { MutableInteractionSource() }
+    val type = CrescentTheme.type
+    // the dice kinds draw a white die, so they keep a dark fill while every other pill is white
+    val dark = kind.hasDie
+    val fill = if (dark) HeroPillDarkFill else Color.White
+    val content = if (dark) Color.White else HeroPillInk
     Box(
         modifier = Modifier
             .pressBounce(interaction)
-            .height(33.dp)
+            .height(44.dp)
             .clip(RoundedCornerShape(50))
-            .background(HeroPillFill)
+            .background(fill)
             .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled) {
                 val cue = when (kind) {
                     HeroPillKind.Play -> HapticCue.PLAY
@@ -1301,27 +1314,25 @@ internal fun HeroPill(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .height(33.dp)
+                    .height(44.dp)
                     .padding(
                         start = when (current) {
-                            HeroPillKind.Play, HeroPillKind.Pause -> 21.dp
-                            HeroPillKind.View, HeroPillKind.Summon, HeroPillKind.Share -> 17.dp
-                            HeroPillKind.Roll, HeroPillKind.Rolling, HeroPillKind.Random, HeroPillKind.Picking -> 11.dp
+                            HeroPillKind.Play, HeroPillKind.Pause -> 20.dp
+                            HeroPillKind.View, HeroPillKind.Summon, HeroPillKind.Share -> 18.dp
+                            HeroPillKind.Roll, HeroPillKind.Rolling, HeroPillKind.Random, HeroPillKind.Picking -> 14.dp
                         },
-                        end = if (current.hasDie) 13.dp else 17.dp,
+                        end = if (current.hasDie) 16.dp else 20.dp,
                     )
             ) {
                 when (current) {
                     HeroPillKind.Play, HeroPillKind.Pause -> {
                         Icon(
-                            painter = painterResource(
-                                if (current == HeroPillKind.Pause) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play
-                            ),
+                            imageVector = if (current == HeroPillKind.Pause) YumeIcons.pause else YumeIcons.play,
                             contentDescription = null,
-                            tint = HeroPillContent,
-                            modifier = Modifier.size(15.dp)
+                            tint = content,
+                            modifier = Modifier.size(18.dp)
                         )
-                        Spacer(Modifier.width(9.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                     HeroPillKind.Roll, HeroPillKind.Rolling, HeroPillKind.Random, HeroPillKind.Picking -> {
                         GachaDie(spinning = current == HeroPillKind.Rolling || current == HeroPillKind.Picking)
@@ -1341,15 +1352,15 @@ internal fun HeroPill(
                         HeroPillKind.Picking -> stringResource(R.string.speed_dial_picking)
                         HeroPillKind.Share -> stringResource(R.string.rw_hero_share)
                     },
-                    style = HomeLabelStyle,
-                    color = HeroPillContent,
+                    style = type.headline,
+                    color = content,
                 )
                 if (current == HeroPillKind.View || current == HeroPillKind.Summon) {
                     Spacer(Modifier.width(5.dp))
                     Icon(
                         painter = painterResource(R.drawable.arrow_forward),
                         contentDescription = null,
-                        tint = HeroPillContent,
+                        tint = content,
                         modifier = Modifier.size(16.dp)
                     )
                 }
