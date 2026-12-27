@@ -69,6 +69,7 @@ import com.mochyy.mochymusic.constants.ShowFormatBadgeKey
 import com.mochyy.mochymusic.constants.ShowFormatSampleRateKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 
 @Composable
 fun SongInfoRow(
@@ -112,6 +113,7 @@ fun SongInfoRow(
 
     val (showFormatBadge) = rememberPreference(ShowFormatBadgeKey, defaultValue = true)
     val (showSampleRate) = rememberPreference(ShowFormatSampleRateKey, defaultValue = true)
+    val colors = CrescentTheme.colors
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -212,8 +214,8 @@ fun SongInfoRow(
                 val likeHaptics = com.mochyy.mochymusic.ui.component.LocalMochyHaptics.current
                 PressScaleActionButton(
                     icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
-                    tint = if (trackInfo.liked) Color.White else Color.White.copy(alpha = 0.85f),
-                    containerColor = if (trackInfo.liked) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
+                    tint = if (trackInfo.liked) colors.accent else colors.onMediaPrimary.copy(alpha = 0.85f),
+                    containerColor = if (trackInfo.liked) colors.accentSoft else colors.onMediaPrimary.copy(alpha = 0.15f),
                     onClick = {
                         likeHaptics.play(if (trackInfo.liked) com.mochyy.mochymusic.ui.component.HapticCue.UNLIKE else com.mochyy.mochymusic.ui.component.HapticCue.LIKE)
                         if (likeBurst != null) {
@@ -228,8 +230,8 @@ fun SongInfoRow(
             } else {
                 PressScaleActionButton(
                     icon = sideAction.icon,
-                    tint = if (sideActive) Color.White else Color.White.copy(alpha = 0.85f),
-                    containerColor = if (sideActive) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
+                    tint = if (sideActive) colors.accent else colors.onMediaPrimary.copy(alpha = 0.85f),
+                    containerColor = if (sideActive) colors.accentSoft else colors.onMediaPrimary.copy(alpha = 0.15f),
                     onClick = { onSideAction(sideAction) },
                     hasShadow = false,
                     modifier = sidePlaced,
@@ -270,15 +272,15 @@ internal fun SongInfoStill(
         Column(modifier = Modifier.weight(1f)) {
             FadingOverflowText(
                 text = title,
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                style = CrescentTheme.type.title3,
+                color = CrescentTheme.colors.onMediaPrimary,
             )
             Text(
                 text = artist,
-                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                style = CrescentTheme.type.headline.copy(fontWeight = FontWeight.Normal),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = Color.White.copy(alpha = 0.7f),
+                color = CrescentTheme.colors.onMediaSecondary,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -357,6 +359,8 @@ private fun SongLines(
     modifier: Modifier = Modifier,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
+    val colors = CrescentTheme.colors
+    val type = CrescentTheme.type
     Column(modifier = modifier) {
         // each song keeps its own badge through the slide
         val facts by remember(mediaId) {
@@ -379,8 +383,8 @@ private fun SongLines(
             // a long title gives way to the badge, it ends short of it, fades out where it's cut and scrolls by as it did against the buttons
             FadingOverflowText(
                 text = title,
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                style = type.title3,
+                color = colors.onMediaPrimary,
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .graphicsLayer { alpha = infoAlpha() },
@@ -419,10 +423,10 @@ private fun SongLines(
         if (artist.isNotBlank()) {
             Text(
                 text = artist,
-                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                style = type.headline.copy(fontWeight = FontWeight.Normal),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = Color.White.copy(alpha = 0.7f),
+                color = colors.onMediaSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer { alpha = infoAlpha() }

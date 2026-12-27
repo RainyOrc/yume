@@ -76,7 +76,8 @@ private val ThreeCentres = floatArrayOf(0.215f, 0.5f, 0.785f)
 private val TenCentres = floatArrayOf(0.1485f, 0.2981f, 0.5f, 0.7019f, 0.8507f)
 
 // the ten second row's white circle and its outer icons, in design units
-private const val TenCircle = 187f
+// Crescent: 221 units is a 68dp play circle on a 360dp-wide phone
+private const val TenCircle = 221f
 private const val TenIconWidth = 100f
 private const val TenIconHeight = 99f
 private const val QueueIconSize = 96f

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.ui.player.models.TrackInfo
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 
 private val TargetX = 36.dp + 60.dp + 18.dp
 
@@ -77,8 +78,10 @@ fun MorphingSongInfo(
     val targetYPx = with(density) { targetY.toPx() }
 
     // the lines keep the player's sizes and shrink by drawing smaller instead of laying their text out again every frame of the move, laid out wide enough that at the header's size they still reach its end
-    val titleStyle = MaterialTheme.typography.titleLarge
-    val artistStyle = MaterialTheme.typography.titleMedium
+    // Crescent player type: title3 20sp W600 and a regular-weight headline artist, matching SongInfoRow so the hand-off is seamless
+    val colors = CrescentTheme.colors
+    val titleStyle = CrescentTheme.type.title3
+    val artistStyle = CrescentTheme.type.headline.copy(fontWeight = FontWeight.Normal)
     val titleEndScale = CollapsedTitleSize.value / titleStyle.fontSize.value
     val artistEndScale = CollapsedArtistSize.value / artistStyle.fontSize.value
     // from the title's start to the cover's margin on the right, whatever the player's own title measured
@@ -124,10 +127,9 @@ fun MorphingSongInfo(
             Text(
                 text = trackInfo.title,
                 style = titleStyle,
-                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
-                color = Color.White,
+                color = colors.onMediaPrimary,
                 // as wide as the header holds once shrunk, so a title too long for it still scrolls
                 modifier = Modifier
                     .width(headerWidth / titleEndScale)
@@ -150,7 +152,7 @@ fun MorphingSongInfo(
                     style = artistStyle,
                     maxLines = 1,
                     softWrap = false,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = colors.onMediaSecondary,
                     modifier = Modifier
                         .width(headerWidth / artistEndScale)
                         .graphicsLayer {
