@@ -14,6 +14,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,12 +41,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -74,6 +80,8 @@ import com.mochyy.mochymusic.ui.component.floatingtabbar.floatingBarInsets
 import com.mochyy.mochymusic.ui.component.floatingtabbar.rememberFloatingTabBarScrollConnection
 import com.mochyy.mochymusic.ui.component.floatingtabbar.tabLabelStyle
 import com.mochyy.mochymusic.ui.screens.Screens
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
@@ -109,6 +117,8 @@ internal fun LiquidGlassNavBar(
     val pillShape = remember { RoundedCornerShape(percent = 50) }
     val contentColor = glassContentColor()
     val unselectedColor = contentColor.copy(alpha = LiquidGlassUnselectedAlpha)
+    // Crescent: selected icon and label use the single accent (resolved through LookTheme by the theme).
+    val selectedColor = CrescentTheme.colors.accent
 
     val connection = LocalPlayerConnection.current
     val media by (connection?.mediaMetadata ?: EmptyNavMetaFlow).collectAsState()
@@ -226,8 +236,8 @@ internal fun LiquidGlassNavBar(
                 ),
                 // Held too: declared Any?, so a fresh list every pass would be a
                 // changed argument by identity and defeat skipping on its own.
-                contentKey = remember(selectedIndex, navigationItems, contentColor) {
-                    listOf(selectedIndex, navigationItems, contentColor)
+                contentKey = remember(selectedIndex, navigationItems, contentColor, selectedColor) {
+                    listOf(selectedIndex, navigationItems, contentColor, selectedColor)
                 },
                 // Expanded, Search shares the tab pill at its own index;
                 // collapsed, it is the circle at the end of the row.
@@ -235,7 +245,7 @@ internal fun LiquidGlassNavBar(
             ) {
                 navigationItems.forEachIndexed { index, screen ->
                     val isSelected = index == selectedIndex
-                    val tint = if (isSelected) contentColor else unselectedColor
+                    val tint = if (isSelected) selectedColor else unselectedColor
                     val onClick = {
                         tabTapped(
                             lastTap = lastTap,
@@ -324,15 +334,22 @@ private fun GlassNowPlaying(
         label = "accessoryPressScale",
     )
 
-    val titleStyle = MaterialTheme.typography.titleMedium.copy(
-        fontSize = ACCESSORY_TITLE_SIZE,
-        fontWeight = ACCESSORY_TITLE_WEIGHT,
-        letterSpacing = ACCESSORY_TITLE_TRACKING,
-    )
-    val artistStyle = MaterialTheme.typography.bodyMedium.copy(
-        fontSize = ACCESSORY_ARTIST_SIZE,
-        letterSpacing = ACCESSORY_ARTIST_TRACKING,
-    )
+    // Crescent: expanded uses rowTitle/footnote; inline keeps the tighter 13sp/12sp row.
+    val titleStyle = if (isInline) {
+        CrescentTheme.type.footnote.copy(
+            fontWeight = ACCESSORY_TITLE_WEIGHT,
+            letterSpacing = ACCESSORY_TITLE_TRACKING,
+        )
+    } else {
+        CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold)
+    }
+    val artistStyle = if (isInline) {
+        CrescentTheme.type.caption.copy(letterSpacing = ACCESSORY_ARTIST_TRACKING)
+    } else {
+        CrescentTheme.type.footnote
+    }
+    val artSize = if (isInline) ACCESSORY_ART_SIZE else EXPANDED_ART_SIZE
+    val artCorner = if (isInline) ACCESSORY_ART_CORNER else EXPANDED_ART_CORNER
     val glyphSlot = if (isInline) 32.dp else 40.dp
     val glyphSize = if (isInline) 24.dp else EXPANDED_GLYPH_SIZE
     val artistLine = current.artists.joinToString(", ") { it.name }
@@ -385,8 +402,8 @@ private fun GlassNowPlaying(
                 contentDescription = current.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(ACCESSORY_ART_SIZE)
-                    .clip(RoundedCornerShape(ACCESSORY_ART_CORNER))
+                    .size(artSize)
+                    .clip(RoundedCornerShape(artCorner))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             )
             Spacer(Modifier.width(if (isInline) 8.dp else 9.dp))
@@ -447,7 +464,52 @@ private fun GlassNowPlaying(
                 }
             }
         }
+        if (!isInline) {
+            val (positionMs, durationMs) = rememberAccessoryProgress(connection)
+            val fraction = if (durationMs > 0L) {
+                (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+            Canvas(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 4.dp)
+                    .height(2.dp),
+            ) {
+                val radius = CornerRadius(size.height / 2f, size.height / 2f)
+                drawRoundRect(
+                    color = contentColor.copy(alpha = 0.18f),
+                    cornerRadius = radius,
+                )
+                if (fraction > 0f) {
+                    drawRoundRect(
+                        color = contentColor.copy(alpha = 0.92f),
+                        size = Size(size.width * fraction, size.height),
+                        cornerRadius = radius,
+                    )
+                }
+            }
+        }
     }
+}
+
+/** Polls the player connection at half a second for the expanded accessory's 2dp progress line. */
+@Composable
+private fun rememberAccessoryProgress(
+    connection: com.mochyy.mochymusic.playback.PlayerConnection?,
+): Pair<Long, Long> {
+    var progress by remember(connection) { mutableStateOf(0L to 0L) }
+    LaunchedEffect(connection) {
+        if (connection == null) return@LaunchedEffect
+        while (true) {
+            progress = connection.effectivePositionMs.coerceAtLeast(0L) to
+                connection.effectiveDurationMs.coerceAtLeast(0L)
+            delay(500L)
+        }
+    }
+    return progress
 }
 
 /** The collapsed row's margin at either side of the screen, and its items' spacing. */
@@ -482,6 +544,10 @@ private val ACCESSORY_ARTIST_TRACKING = 0.35.sp
 /** The accessory's artwork, about Apple's 30pt at both densities, and its corner. */
 private val ACCESSORY_ART_SIZE = 30.4.dp
 private val ACCESSORY_ART_CORNER = 5.7.dp
+
+/** Crescent expanded mini player: 40dp cover at 8dp, inline keeps the compact 30.4dp/5.7dp. */
+private val EXPANDED_ART_SIZE = 40.dp
+private val EXPANDED_ART_CORNER = 8.dp
 
 /** The expanded play glyph: its triangle about Apple's 15pt tall. */
 private val EXPANDED_GLYPH_SIZE = 29.dp

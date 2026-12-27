@@ -83,6 +83,7 @@ import com.mochyy.mochymusic.ui.player.PlayerPageTransition
 import com.mochyy.mochymusic.ui.player.rememberMusicVolume
 import com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.rubberBand
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -198,6 +199,8 @@ private fun AppleVolume(listening: Boolean) {
     }
     val speakers = rememberSpeakerMotion(volume)
     val description = stringResource(R.string.flagship_volume)
+    // Captured here because drawWithCache's onDrawBehind is not composable.
+    val lineTint = CrescentTheme.colors.onMediaPrimary
 
     Spacer(
         modifier = Modifier
@@ -276,11 +279,11 @@ private fun AppleVolume(listening: Boolean) {
                     val thickness = (TrackThin.toPx() + (TrackThick.toPx() - TrackThin.toPx()) * h) * (1f - 0.18f * pull)
                     val radius = CornerRadius(thickness / 2f)
                     val top = cy - thickness / 2f
-                    drawRoundRect(Color.White.copy(alpha = 0.22f + 0.08f * h), Offset(left, top), Size(right - left, thickness), radius)
+                    drawRoundRect(lineTint.copy(alpha = 0.22f + 0.08f * h), Offset(left, top), Size(right - left, thickness), radius)
                     val level = if (volume.isDragging) volume.shown else line.value
                     val filled = (right - left) * level.coerceIn(0f, 1f)
                     if (filled > 0.5f) {
-                        drawRoundRect(Color.White, Offset(left, top), Size(filled.coerceAtLeast(thickness), thickness), radius)
+                        drawRoundRect(lineTint, Offset(left, top), Size(filled.coerceAtLeast(thickness), thickness), radius)
                     }
                     val alpha = 0.6f + 0.4f * h.coerceAtMost(1f)
                     drawQuietSpeaker(
@@ -323,6 +326,7 @@ private fun OutputPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
         else -> rememberVectorPainter(active.kind.icon())
     }
     val description = stringResource(R.string.flagship_output_change)
+    val glyphTint = CrescentTheme.colors.onMediaPrimary
     val source = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.CenterStart,
@@ -345,7 +349,7 @@ private fun OutputPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .background(PillFill)
                 .padding(horizontal = 11.dp),
         ) {
-            Icon(painter = painter, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.5.dp))
+            Icon(painter = painter, contentDescription = null, tint = glyphTint, modifier = Modifier.size(11.5.dp))
             Spacer(Modifier.width(5.dp))
             Text(text = label, style = PillText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

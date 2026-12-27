@@ -66,11 +66,14 @@ import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LiquidGlassMode
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSegmented
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.component.isLiquidGlassSupported
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.LookTheme
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.AnimationSpeeds
 import com.mochyy.mochymusic.ui.utils.animationSpeedLabel
@@ -141,9 +144,9 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(PillShape)
-                        .background(LabColors.Row)
-                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                        .clip(CrescentTheme.shapes.control)
+                        .background(CrescentTheme.colors.surface2)
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
                 ) {
                     Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = Color.White)
                     Spacer(Modifier.height(7.dp))
@@ -461,9 +464,9 @@ private fun LiquidGlassCard() {
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { alpha = if (active) 1f else 0.45f }
-                .clip(PillShape)
-                .background(LabColors.Row)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .clip(CrescentTheme.shapes.control)
+                .background(CrescentTheme.colors.surface2)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
             Text(stringResource(R.string.appearance_liquid_glass_performance), style = PillTextStyle, color = Color.White)
             Spacer(Modifier.height(7.dp))
@@ -484,7 +487,7 @@ private fun LiquidGlassCard() {
             )
         }
         if (note != 0) {
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(note),
                 color = Color.White.copy(alpha = 0.65f),
@@ -497,75 +500,44 @@ private fun LiquidGlassCard() {
     }
 }
 
-// a dark pill with a small label and a shrunken switch, for a setting inside a card
+// a row with a label and the Crescent switch, for a setting inside a card
 @Composable
 private fun PillSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean) {
+    val rowInteraction = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(PillShape)
-            .background(LabColors.Row)
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            .clip(CrescentTheme.shapes.control)
+            .background(CrescentTheme.colors.surface2)
+            .clickable(interactionSource = rowInteraction, indication = null, enabled = enabled) {
+                onCheckedChange(!checked)
+            }
+            .padding(start = 12.dp, end = 4.dp, top = 1.dp, bottom = 1.dp),
     ) {
-        Text(title, style = PillTextStyle, color = Color.White, modifier = Modifier.weight(1f))
-        Box(Modifier.size(width = 38.dp, height = 24.dp), contentAlignment = Alignment.Center) {
-            AppSwitch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = enabled,
-                modifier = Modifier.requiredSize(52.dp, 32.dp).scale(0.72f),
-            )
-        }
+        Text(
+            text = title,
+            style = PillTextStyle,
+            color = CrescentTheme.colors.labelPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        CrescentSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+        )
     }
 }
 
-// a small two-way picker with a white pill sliding to the chosen side
+// a small two-way picker, now the shared Crescent segmented control
 @Composable
 private fun MiniSegmented(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, enabled: Boolean, textStyle: TextStyle = PillTextStyle) {
-    val count = options.size.coerceAtLeast(1)
-    val slide = animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
-        label = "miniSegment",
+    CrescentSegmented(
+        options = options,
+        selectedIndex = selectedIndex,
+        onSelect = onSelect,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled,
+        textStyle = textStyle,
     )
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(24.dp)
-            .clip(MiniSegmentTrackShape)
-            .background(LabColors.Card)
-            .padding(2.dp),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(1f / count)
-                .fillMaxHeight()
-                .graphicsLayer { translationX = slide.value * size.width }
-                .clip(MiniSegmentThumbShape)
-                .background(Color.White),
-        )
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-            options.forEachIndexed { index, label ->
-                val color by animateColorAsState(
-                    if (index == selectedIndex) Color.Black else Color.White,
-                    tween(160),
-                    label = "miniSegmentText",
-                )
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clickable(remember { MutableInteractionSource() }, null, enabled = enabled) { onSelect(index) },
-                ) {
-                    Text(label, style = textStyle, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
 }
-
-private val MiniSegmentTrackShape = RoundedCornerShape(12.dp)
-private val MiniSegmentThumbShape = RoundedCornerShape(10.dp)

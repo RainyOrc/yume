@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.ThumbnailCornerRadius
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.component.ItemThumbnail
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 
@@ -63,17 +64,15 @@ fun DetailTrackRow(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    style = CrescentTheme.type.rowTitle,
+                    color = if (isActive) CrescentTheme.colors.accent else CrescentTheme.colors.labelPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -92,7 +91,7 @@ fun DetailTrackRow(
         if (showDivider) {
 
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                color = CrescentTheme.colors.separator,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
         }

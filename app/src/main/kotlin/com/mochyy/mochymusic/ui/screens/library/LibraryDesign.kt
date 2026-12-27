@@ -69,6 +69,7 @@ import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.resize
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 
 /** Title + subtitle block height, for the collapsing header on Library screens. */
 val LibraryTitleBlockHeight: Dp = SearchTitleBlockHeight + 16.dp
@@ -90,9 +91,8 @@ fun LibraryRule(modifier: Modifier = Modifier) {
 fun LibrarySectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = SearchColors.Primary,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
+        style = CrescentTheme.type.title3,
+        color = CrescentTheme.colors.labelPrimary,
         modifier = modifier.padding(horizontal = SearchHorizontalPadding),
     )
 }
@@ -230,9 +230,8 @@ private val LibraryCountStyle: TextStyle get() = LibraryCountStyleCache.current(
 private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = SearchColors.Primary,
-        fontSize = 15.sp,
-        fontWeight = FontWeight.Bold,
+        style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+        color = CrescentTheme.colors.labelPrimary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
@@ -243,8 +242,8 @@ private fun LibraryCardLabel(text: String, modifier: Modifier = Modifier) {
 private fun LibraryCount(count: Int) {
     Text(
         text = count.toString(),
-        color = SearchColors.Secondary,
-        style = LibraryCountStyle,
+        color = CrescentTheme.colors.labelSecondary,
+        style = CrescentTheme.type.display,
         maxLines = 1,
     )
 }
@@ -258,9 +257,8 @@ fun LibraryEmptyState(modifier: Modifier = Modifier, text: String = stringResour
     ) {
         Text(
             text = text,
-            color = SearchColors.Secondary,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
+            style = CrescentTheme.type.footnote,
+            color = CrescentTheme.colors.labelSecondary,
         )
     }
 }
@@ -280,7 +278,7 @@ fun LibraryCategoryCard(
     Box(
         modifier = modifier
             .height(78.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(CrescentTheme.shapes.card)
             .background(SearchColors.Tile)
             .clickable(onClick = onClick),
     ) {

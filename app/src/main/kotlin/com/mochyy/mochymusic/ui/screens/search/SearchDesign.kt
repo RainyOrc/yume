@@ -117,16 +117,18 @@ val SearchTitleBlockHeight = 62.dp
 val SearchTopClearance = 18.dp
 
 object SearchColors {
-    val Field: Color get() = LookTheme.cardFill(Color(0xFF141416))
-    val FieldFocused: Color get() = LookTheme.cardFill(Color(0xFF1E1E21))
-    val Tile: Color get() = LookTheme.cardFill(Color(0xFF121214))
-    val TileHigh: Color get() = LookTheme.cardFill(Color(0xFF1C1C1F))
-    val Divider: Color get() = LookTheme.line ?: Color(0xFF232326)
-    val Primary: Color get() = LookTheme.ink ?: Color.White
-    val Secondary: Color get() = LookTheme.muted ?: Color(0xFF9A9AA0)
-    val Placeholder: Color get() = LookTheme.muted ?: Color(0xFF77777D)
+    // Crescent warm-neutral fallbacks: LookTheme still wins whenever a module look sets colours.
+    val Field: Color get() = LookTheme.cardFill(Color(0xFF161617))
+    val FieldFocused: Color get() = LookTheme.cardFill(Color(0xFF202022))
+    val Tile: Color get() = LookTheme.cardFill(Color(0xFF161617))
+    val TileHigh: Color get() = LookTheme.cardFill(Color(0xFF202022))
+    val Divider: Color get() = LookTheme.line ?: Color(0x14FFFFFF)
+    val Primary: Color get() = LookTheme.ink ?: Color(0xFFFFF3E4)
+    val Secondary: Color get() = LookTheme.muted ?: Color(0xFFB9B2AA)
+    val Placeholder: Color get() = LookTheme.muted ?: Color(0xFF857F79)
 
-    fun page(pureBlack: Boolean): Color = LookTheme.background ?: Color.Black
+    fun page(pureBlack: Boolean): Color =
+        LookTheme.background ?: if (pureBlack) Color.Black else Color(0xFF0B0B0C)
 }
 
 val SearchCollapseEasing = CubicBezierEasing(0.57f, 0.53f, 0f, 1f)

@@ -105,6 +105,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.NavController
@@ -1349,7 +1350,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                val backgroundColor = Color.Black
+                val backgroundColor = CrescentTheme.colors.bgBase
                 CompositionLocalProvider(
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp
                 ) {
@@ -1971,13 +1972,8 @@ fun HomeScreen(
 
                         Text(
                             text = stringResource(R.string.home),
-                            style = TextStyle(
-                                fontFamily = InterFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 32.sp,
-                                letterSpacing = (-0.06).em,
-                            ),
-                            color = com.mochyy.mochymusic.ui.theme.LookTheme.ink ?: Color.White,
+                            style = CrescentTheme.type.display.copy(letterSpacing = (-0.3).sp),
+                            color = CrescentTheme.colors.labelPrimary,
                             maxLines = 1,
                             modifier = Modifier.graphicsLayer {
                                 val p = topBarProgressState.value

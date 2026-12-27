@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,9 +57,10 @@ import androidx.media3.common.Player
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.FlagshipTransportLayout
-import com.mochyy.mochymusic.ui.component.HapticCue
-import com.mochyy.mochymusic.ui.component.LocalMochyHaptics
+import com.mochyy.mochymusic.ui.component.crescent.LocalYumeHaptics
+import com.mochyy.mochymusic.ui.component.crescent.YumeHapticAction
 import com.mochyy.mochymusic.ui.component.tapOrHold
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.player.HoldFastFactor
 import com.mochyy.mochymusic.ui.player.HoldSlowFactor
 import com.mochyy.mochymusic.ui.player.HoldSpeed
@@ -265,12 +267,14 @@ private fun PlayButton(
     circleSize: Dp = 0.dp,
     touch: Dp = ButtonTouch,
 ) {
-    val haptics = LocalMochyHaptics.current
+    val haptics = LocalYumeHaptics.current
+    val colors = CrescentTheme.colors
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
     val glyph = rememberPlayGlyph(playing)
     val description = stringResource(if (playing) R.string.flagship_pause else R.string.flagship_play)
-    val glyphColor = if (circle) Color.Black else Color.White
+    // Over artwork the player controls stay monochrome: white circle with dark ink glyph.
+    val glyphColor = if (circle) colors.accentInk else colors.onMediaPrimary
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -281,7 +285,7 @@ private fun PlayButton(
                 scaleY = s
             }
             .clickable(interactionSource = source, indication = RemoteFocus) {
-                haptics.play(if (playing && !ended) HapticCue.PAUSE else HapticCue.PLAY)
+                haptics.perform(if (playing && !ended) YumeHapticAction.Pause else YumeHapticAction.Play)
                 onClick()
             }
             .semantics {
@@ -303,7 +307,7 @@ private fun PlayButton(
                                 scaleY = 0.85f + 0.15f * s
                             }
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(colors.onMediaPrimary)
                     } else Modifier
                 ),
         ) {
@@ -341,7 +345,8 @@ private fun SkipButton(
     touch: Dp = ButtonTouch,
 ) {
     val scope = rememberCoroutineScope()
-    val haptics = LocalMochyHaptics.current
+    val haptics = LocalYumeHaptics.current
+    val colors = CrescentTheme.colors
     val cycle = remember { SkipCycleState() }
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
@@ -372,7 +377,7 @@ private fun SkipButton(
             .tapOrHold(
                 enabled = enabled,
                 onTap = {
-                    haptics.play(HapticCue.SKIP)
+                    haptics.perform(YumeHapticAction.Skip)
                     scope.launch { cycle.step() }
                     onClick()
                 },
@@ -394,14 +399,13 @@ private fun SkipButton(
         Spacer(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), Color.White, backwards) },
+                .drawBehind { drawSkipGlyph(shapes, cycle.phase(), unit.toPx(), colors.onMediaPrimary, backwards) },
         )
         if (showBadge) {
             Text(
                 text = holdLabel,
-                color = Color.Black,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
+                style = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.Bold),
+                color = colors.accentInk,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .graphicsLayer {
@@ -413,7 +417,7 @@ private fun SkipButton(
                         translationY = -(4.dp.toPx() + 12.dp.toPx() * b)
                     }
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.92f))
+                    .background(colors.onMediaPrimary.copy(alpha = 0.92f))
                     .padding(horizontal = 9.dp, vertical = 2.dp),
             )
         }
@@ -430,7 +434,7 @@ private fun TenSecondsButton(
     touch: Dp = 56.dp,
 ) {
     val scope = rememberCoroutineScope()
-    val haptics = LocalMochyHaptics.current
+    val haptics = LocalYumeHaptics.current
     val spin = remember { Animatable(0f) }
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
@@ -444,7 +448,7 @@ private fun TenSecondsButton(
                 scaleY = s
             }
             .clickable(interactionSource = source, indication = RemoteFocus) {
-                haptics.play(HapticCue.SKIP)
+                haptics.perform(YumeHapticAction.Skip)
                 onClick()
                 scope.launch {
                     spin.animateTo(1f, tween(durationMillis = 120, easing = FastOutSlowInEasing))
@@ -480,7 +484,8 @@ private fun QueueButton(
     description: String,
     touch: Dp = 56.dp,
 ) {
-    val haptics = LocalMochyHaptics.current
+    val haptics = LocalYumeHaptics.current
+    val colors = CrescentTheme.colors
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
     val lit by animateFloatAsState(
@@ -498,7 +503,7 @@ private fun QueueButton(
                 scaleY = s
             }
             .clickable(interactionSource = source, indication = RemoteFocus) {
-                haptics.play(HapticCue.TAP)
+                haptics.perform(YumeHapticAction.Selection)
                 onClick()
             }
             .semantics {
@@ -507,7 +512,7 @@ private fun QueueButton(
             },
     ) {
         QueueIcon(iconSize)
-        ActiveDot(lit = { lit }, offsetY = iconSize.height / 2 + 5.dp)
+        ActiveDot(lit = { lit }, offsetY = iconSize.height / 2 + 5.dp, color = colors.accent)
     }
 }
 
@@ -520,7 +525,8 @@ private fun RepeatButton(
     touch: Dp = 56.dp,
 ) {
     val scope = rememberCoroutineScope()
-    val haptics = LocalMochyHaptics.current
+    val haptics = LocalYumeHaptics.current
+    val colors = CrescentTheme.colors
     val spin = remember { Animatable(0f) }
     val source = remember { MutableInteractionSource() }
     val press = pressScale(source)
@@ -546,7 +552,9 @@ private fun RepeatButton(
                 scaleY = s
             }
             .clickable(interactionSource = source, indication = RemoteFocus) {
-                haptics.play(if (repeatMode == Player.REPEAT_MODE_ONE) HapticCue.TOGGLE_OFF else HapticCue.TOGGLE_ON)
+                haptics.perform(
+                    if (repeatMode == Player.REPEAT_MODE_ONE) YumeHapticAction.ToggleOff else YumeHapticAction.ToggleOn,
+                )
                 onClick()
                 scope.launch {
                     spin.animateTo(1f, tween(durationMillis = 120, easing = FastOutSlowInEasing))
@@ -559,14 +567,18 @@ private fun RepeatButton(
             },
     ) {
         Box(contentAlignment = Alignment.Center) {
-            RepeatIcon(iconSize, spin = { spin.value * 28f })
+            RepeatIcon(
+                size = iconSize,
+                tint = lerp(colors.onMediaPrimary, colors.accent, lit.coerceIn(0f, 1f)),
+                spin = { spin.value * 28f },
+            )
             if (showOne) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .offset(x = 4.dp, y = 4.dp)
-                        .size(13.dp)
+                        .size(16.dp)
                         .graphicsLayer {
                             val s = oneState.value.coerceIn(0f, 1.2f)
                             alpha = s.coerceIn(0f, 1f)
@@ -574,25 +586,23 @@ private fun RepeatButton(
                             scaleY = s
                         }
                         .clip(CircleShape)
-                        .background(Color.White),
+                        .background(colors.accent),
                 ) {
                     Text(
                         text = "1",
-                        color = Color.Black,
-                        fontSize = 8.sp,
-                        lineHeight = 8.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = CrescentTheme.type.label,
+                        color = colors.accentInk,
                         textAlign = TextAlign.Center,
                     )
                 }
             }
         }
-        ActiveDot(lit = { lit }, offsetY = iconSize.height / 2 + 6.dp)
+        ActiveDot(lit = { lit }, offsetY = iconSize.height / 2 + 6.dp, color = colors.accent)
     }
 }
 
 @Composable
-private fun ActiveDot(lit: () -> Float, offsetY: Dp) {
+private fun ActiveDot(lit: () -> Float, offsetY: Dp, color: Color) {
     Box(
         modifier = Modifier
             .offset(y = offsetY)
@@ -603,7 +613,7 @@ private fun ActiveDot(lit: () -> Float, offsetY: Dp) {
                 scaleX = a
                 scaleY = a
             }
-            .background(Color.White, CircleShape),
+            .background(color, CircleShape),
     )
 }
 
@@ -617,11 +627,15 @@ private fun QueueIcon(size: DpSize) {
 }
 
 @Composable
-private fun RepeatIcon(size: DpSize, spin: () -> Float = { 0f }) {
+private fun RepeatIcon(
+    size: DpSize,
+    tint: Color = CrescentTheme.colors.onMediaPrimary,
+    spin: () -> Float = { 0f },
+) {
     Image(
         painter = painterResource(R.drawable.repeat),
         contentDescription = null,
-        colorFilter = ColorFilter.tint(Color.White),
+        colorFilter = ColorFilter.tint(tint),
         modifier = Modifier
             .size(size)
             .graphicsLayer { rotationZ = spin() },

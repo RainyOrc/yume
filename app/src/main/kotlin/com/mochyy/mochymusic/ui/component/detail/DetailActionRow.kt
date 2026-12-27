@@ -54,8 +54,8 @@ fun DetailActionRow(
                 .height(48.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.colors.accent,
+                contentColor = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.colors.accentInk,
             ),
         ) {
             Icon(
@@ -66,7 +66,7 @@ fun DetailActionRow(
             androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                style = MaterialTheme.typography.labelLarge,
+                style = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.type.subhead,
             )
         }
 
@@ -91,11 +91,14 @@ fun DetailActionRow(
                 Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> Surface(
                     onClick = secondaryAction.onClick,
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.colors.surface2,
                     modifier = Modifier.size(48.dp),
                 ) {
                     androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(14.dp)) {
-                        CircularProgressIndicator(strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            color = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.colors.labelSecondary,
+                        )
                     }
                 }
                 else -> DetailCircleButton(
@@ -115,12 +118,12 @@ fun DetailCircleButton(
     icon: Int,
     contentDescription: String?,
     onClick: () -> Unit,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    tint: Color = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.colors.labelPrimary,
 ) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme.colors.surface2,
         modifier = Modifier.size(48.dp),
     ) {
         androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(12.dp)) {

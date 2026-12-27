@@ -87,6 +87,7 @@ import com.mochyy.mochymusic.constants.PlayerSwipeDownAnywhereKey
 import com.mochyy.mochymusic.constants.PlayerSwipeUpFollowsKey
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
@@ -203,7 +204,7 @@ fun CustomisationScreen(navController: NavController) {
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black),
+                .background(CrescentTheme.colors.bgBase),
         ) {
             LazyColumn(
                 state = listState,
@@ -229,7 +230,7 @@ fun CustomisationScreen(navController: NavController) {
                             Text(
                                 text = stringResource(R.string.customise_title),
                                 style = PageTitleStyle.copy(fontSize = 26.sp, lineHeight = 30.sp),
-                                color = Color.White,
+                                color = CrescentTheme.colors.labelPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -243,7 +244,7 @@ fun CustomisationScreen(navController: NavController) {
                         Column(Modifier.fillMaxWidth()) {
                             LabBackButton(onBack = { navController.navigateUp() })
                             Spacer(Modifier.height(14.dp))
-                            Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = Color.White)
+                            Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = CrescentTheme.colors.labelPrimary)
                             Spacer(Modifier.height(16.dp))
                             SubSettingsSearchBar(query = query, onQueryChange = { query = it })
                             Spacer(Modifier.height(18.dp))

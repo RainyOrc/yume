@@ -72,6 +72,7 @@ import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberPreference
 
 // wait for an actual search before loading the catalog, then resolve the labels off the keyboard frame
@@ -85,13 +86,17 @@ internal fun rememberSettingsSearch(query: String): List<SettingsEntry> {
     }.value
 }
 
-internal val BubbleColor = Color(0xFF1C1C1E)
-private val SelectedBubbleColor = Color(0xFF3A3A3E)
+// Crescent tokens keep module looks winning: CrescentTheme resolves LookTheme overrides first.
+internal val BubbleColor: Color
+    @Composable get() = CrescentTheme.colors.surface1
+private val SelectedBubbleColor: Color
+    @Composable get() = CrescentTheme.colors.surface3
 
 // the header holds the mochy mark with the big "Settings" under it, taller than search's title-only header
 private val SettingsTitleBlockHeight = 88.dp
 private val SettingsMarkSize = 32.dp
-internal val IconBgColor = Color(0xFF333338)
+internal val IconBgColor: Color
+    @Composable get() = CrescentTheme.colors.surface3
 private val SearchResultShape = RoundedCornerShape(20.dp)
 private val CategoryBubbleShape = RoundedCornerShape(22.dp)
 
@@ -201,7 +206,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (customBg) Color.Transparent else Color.Black),
+            .background(if (customBg) Color.Transparent else CrescentTheme.colors.bgBase),
     ) {
         Box(
             modifier = Modifier
@@ -223,9 +228,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                             item(key = "steered_empty") {
                                 Text(
                                     text = stringResource(R.string.settings_nothing_matches, query.text),
-                                    fontFamily = InterFontFamily,
-                                    fontSize = 15.sp,
-                                    color = Color.White.copy(alpha = 0.6f),
+                                    style = CrescentTheme.type.footnote,
+                                    color = CrescentTheme.colors.labelSecondary,
                                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                                 )
                             }
@@ -261,7 +265,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                             Icon(
                                                 painter = painterResource(section.iconRes),
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = CrescentTheme.colors.labelPrimary,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -269,16 +273,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                         Column {
                                             Text(
                                                 text = item.title,
-                                                fontFamily = InterFontFamily,
-                                                fontWeight = FontWeight.SemiBold,
-                                                fontSize = 16.sp,
-                                                color = Color.White
+                                                style = CrescentTheme.type.headline,
+                                                color = CrescentTheme.colors.labelPrimary,
                                             )
                                             Text(
                                                 text = section.title,
-                                                fontFamily = InterFontFamily,
-                                                fontSize = 12.sp,
-                                                color = Color.White.copy(alpha = 0.55f)
+                                                style = CrescentTheme.type.caption,
+                                                color = CrescentTheme.colors.labelSecondary,
                                             )
                                         }
                                     }
@@ -289,9 +290,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         item(key = "search_empty") {
                             Text(
                                 text = stringResource(R.string.settings_nothing_matches, query.text),
-                                fontFamily = InterFontFamily,
-                                fontSize = 15.sp,
-                                color = Color.White.copy(alpha = 0.6f),
+                                style = CrescentTheme.type.footnote,
+                                color = CrescentTheme.colors.labelSecondary,
                                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                             )
                         }
@@ -327,7 +327,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                         Icon(
                                             painter = painterResource(R.drawable.settings),
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = CrescentTheme.colors.labelPrimary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -335,16 +335,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                     Column {
                                         Text(
                                             text = (entry.titleRes ?: LocalizedSettingsTitles[entry.title])?.let { stringResource(it) } ?: entry.title,
-                                            fontFamily = InterFontFamily,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 16.sp,
-                                            color = Color.White
+                                            style = CrescentTheme.type.headline,
+                                            color = CrescentTheme.colors.labelPrimary,
                                         )
                                         Text(
                                             text = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let { stringResource(it) } ?: entry.page,
-                                            fontFamily = InterFontFamily,
-                                            fontSize = 12.sp,
-                                            color = Color.White.copy(alpha = 0.55f)
+                                            style = CrescentTheme.type.caption,
+                                            color = CrescentTheme.colors.labelSecondary,
                                         )
                                     }
                                 }
@@ -396,8 +393,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 20.dp)
-                                        .height(0.8.dp)
-                                        .background(Color.White.copy(alpha = 0.1f))
+                                        .height(0.5.dp)
+                                        .background(CrescentTheme.colors.separator)
                                 )
 
                                 Spacer(modifier = Modifier.height(18.dp))
@@ -517,16 +514,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                     Icon(
                         painter = painterResource(R.drawable.ic_mochy_mark),
                         contentDescription = stringResource(R.string.app_name),
-                        tint = Color.White,
+                        tint = CrescentTheme.colors.labelPrimary,
                         modifier = Modifier.size(SettingsMarkSize),
                     )
                     Text(
                         text = stringResource(R.string.settings),
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
-                        color = Color.White,
+                        style = CrescentTheme.type.display,
+                        color = CrescentTheme.colors.labelPrimary,
                         maxLines = 1,
                     )
                 }
@@ -605,17 +599,15 @@ internal fun CategoryBubble(
                 Icon(
                     painter = painterResource(iconRes),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = CrescentTheme.colors.labelPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = title,
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
-                color = Color.White,
+                style = CrescentTheme.type.headline,
+                color = CrescentTheme.colors.labelPrimary,
             )
         }
     }

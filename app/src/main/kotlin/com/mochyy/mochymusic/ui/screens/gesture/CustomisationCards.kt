@@ -64,9 +64,11 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.PlayerStyle
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSlider
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -216,23 +218,28 @@ internal fun CustomiseSliderCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(SliderCardShape)
-            .background(LabColors.Card)
+            .clip(CrescentTheme.shapes.card)
+            .background(CrescentTheme.colors.surface1)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .padding(start = CardTextInset, end = CardTextInset, top = 16.dp, bottom = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(text = title, style = SliderTitleStyle, color = Color.White, modifier = Modifier.weight(1f))
-            if (valueText != null) Text(text = valueText, style = SliderTitleStyle, color = Color.White.copy(alpha = 0.7f))
+            Text(text = title, style = SliderTitleStyle, color = CrescentTheme.colors.labelPrimary, modifier = Modifier.weight(1f))
+            if (valueText != null) Text(text = valueText, style = SliderTitleStyle, color = CrescentTheme.colors.labelSecondary)
         }
         Spacer(Modifier.height(4.dp))
-        BareSlider(fraction = fraction, onFractionChange = onFractionChange, enabled = enabled)
+        CrescentSlider(
+            value = fraction.coerceIn(0f, 1f),
+            onValueChange = { onFractionChange(it.coerceIn(0f, 1f)) },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+        )
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(startLabel, style = SmallLabelStyle, color = Color.White.copy(alpha = 0.5f))
-            Text(endLabel, style = SmallLabelStyle, color = Color.White.copy(alpha = 0.5f))
+            Text(startLabel, style = SmallLabelStyle, color = CrescentTheme.colors.labelSecondary)
+            Text(endLabel, style = SmallLabelStyle, color = CrescentTheme.colors.labelSecondary)
         }
     }
 }
@@ -276,47 +283,6 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
         )
         path.lineTo(x + arcR + tail, y)
         drawPath(path = path, color = Color.White, style = stroke)
-    }
-}
-
-// a bare line like the mock: the bright part is how far along it is, tap or drag anywhere on it
-@Composable
-private fun BareSlider(fraction: Float, onFractionChange: (Float) -> Unit, enabled: Boolean) {
-    var widthPx by remember { mutableFloatStateOf(1f) }
-    val shown = fraction.coerceIn(0f, 1f)
-    val currentShown by androidx.compose.runtime.rememberUpdatedState(shown)
-    val currentOnChange by androidx.compose.runtime.rememberUpdatedState(onFractionChange)
-
-    fun updateFromX(x: Float) {
-        currentOnChange((x / widthPx).coerceIn(0f, 1f))
-    }
-
-    // the finger's own spot, so a slider that snaps to steps still moves when each move is smaller than a step
-    var dragX by remember { mutableFloatStateOf(0f) }
-    val dragState = rememberDraggableState { delta ->
-        dragX += delta
-        updateFromX(dragX)
-    }
-
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(20.dp)
-            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
-            .pointerInput(enabled) { if (enabled) detectTapGestures { offset -> updateFromX(offset.x) } }
-            .draggable(
-                state = dragState,
-                orientation = Orientation.Horizontal,
-                enabled = enabled,
-                onDragStarted = { dragX = currentShown * widthPx },
-            ),
-    ) {
-        val y = size.height / 2f
-        val stroke = 3.dp.toPx()
-        val start = stroke / 2f
-        val end = size.width - stroke / 2f
-        drawLine(Color.White.copy(alpha = 0.2f), Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
-        drawLine(Color.White, Offset(start, y), Offset(start + (end - start) * shown, y), stroke, StrokeCap.Round)
     }
 }
 
