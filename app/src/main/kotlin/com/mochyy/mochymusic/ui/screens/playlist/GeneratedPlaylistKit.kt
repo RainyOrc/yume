@@ -102,6 +102,10 @@ fun GeneratedPlaylistPage(
         contentPadding = contentPadding,
         modeBar = modeBar,
         overlay = overlay,
+        // Crescent collapsed bar: page title plus the page's own play/pause action
+        collapsedTitle = title,
+        collapsedPlaying = { isPlaying },
+        onCollapsedPlayClick = onPlayClick,
     ) {
         item(key = "generated_header", contentType = "header") {
             PlaylistHeader(

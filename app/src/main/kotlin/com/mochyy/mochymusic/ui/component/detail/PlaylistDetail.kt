@@ -6,6 +6,7 @@ import com.mochyy.mochymusic.ui.component.selectableSong
 import com.mochyy.mochymusic.ui.component.songRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
@@ -303,6 +304,10 @@ fun PlaylistDetailScaffold(
     cover: (@Composable (Modifier) -> Unit)? = null,
     /** the theme colour for a drawn [cover], which has no picture to sample one from */
     coverThemeColor: Color? = null,
+    // collapsed top bar: the page title fades in beside the back pill once the header scrolls away, with an optional play/pause circle before the dots; playing is read lazily so only the bar follows playback changes
+    collapsedTitle: String? = null,
+    collapsedPlaying: () -> Boolean = { false },
+    onCollapsedPlayClick: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     // a bar that replaces the top bar sits over the list and there's no cover band to push the first rows down, so the list starts below the bar's measured height and from the top when it opens
@@ -523,6 +528,9 @@ fun PlaylistDetailScaffold(
                 onMiniCoverClick = { scope.launch { lazyListState.animateScrollToItem(0) } },
                 roundCapsule = effectiveRoundCapsule,
                 mode = modeBar,
+                collapsedTitle = collapsedTitle,
+                collapsedPlaying = collapsedPlaying,
+                onCollapsedPlayClick = onCollapsedPlayClick,
             )
         }
 
@@ -736,6 +744,9 @@ internal fun PlaylistTopBar(
     onMiniCoverClick: () -> Unit,
     roundCapsule: Boolean = false,
     mode: PlaylistModeBar? = null,
+    collapsedTitle: String? = null,
+    collapsedPlaying: () -> Boolean = { false },
+    onCollapsedPlayClick: (() -> Unit)? = null,
 ) {
     val showChrome by remember { derivedStateOf { morph() > 0.01f } }
     val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
@@ -805,13 +816,16 @@ internal fun PlaylistTopBar(
                     onMoreClick = onMoreClick,
                     onMiniCoverClick = onMiniCoverClick,
                     roundCapsule = roundCapsule,
+                    collapsedTitle = collapsedTitle,
+                    collapsedPlaying = collapsedPlaying,
+                    onCollapsedPlayClick = onCollapsedPlayClick,
                 )
             }
         }
     }
 }
 
-/** back (with the mini cover once collapsed) on the left, the dots on the right */
+/** back (with the mini cover once collapsed) on the left, the collapsed title and compact play in the middle, the dots on the right */
 @Composable
 private fun PlaylistNormalBarRow(
     modifier: Modifier,
@@ -825,7 +839,11 @@ private fun PlaylistNormalBarRow(
     onMoreClick: (() -> Unit)?,
     onMiniCoverClick: () -> Unit,
     roundCapsule: Boolean,
+    collapsedTitle: String? = null,
+    collapsedPlaying: () -> Boolean = { false },
+    onCollapsedPlayClick: (() -> Unit)? = null,
 ) {
+    val collapsed by remember { derivedStateOf { morph() > 0.55f } }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
@@ -841,7 +859,54 @@ private fun PlaylistNormalBarRow(
             onMiniCoverClick = onMiniCoverClick,
             round = roundCapsule,
         )
-        Spacer(Modifier.weight(1f))
+        // Crescent collapsed bar: the title fades in beside the back pill, then the compact 32dp play circle sits before the dots
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp, end = 8.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            AnimatedVisibility(
+                visible = collapsed && collapsedTitle != null,
+                enter = fadeIn(tween(120)),
+                exit = fadeOut(tween(120)),
+            ) {
+                Text(
+                    text = collapsedTitle.orEmpty(),
+                    style = CrescentTheme.type.headline,
+                    color = LookTheme.ink ?: Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onCollapsedPlayClick != null) {
+            val crescent = CrescentTheme.colors
+            AnimatedVisibility(
+                visible = collapsed,
+                enter = fadeIn(tween(120)),
+                exit = fadeOut(tween(120)),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(crescent.accent)
+                            .clickable(onClick = onCollapsedPlayClick),
+                    ) {
+                        Icon(
+                            painter = painterResource(if (collapsedPlaying()) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play),
+                            contentDescription = stringResource(if (collapsedPlaying()) R.string.pause else R.string.play),
+                            tint = crescent.accentInk,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+            }
+        }
         if (onMoreClick != null) {
             val btnBorder = LookTheme.border
             val btnInk = LookTheme.ink ?: Color.White
@@ -1304,6 +1369,48 @@ internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
                 indication = RemoteFocus,
             ) { expanded = !expanded },
     )
+}
+
+// Crescent "About album" card: the story sits in its own surface block under the tracklist, four lines and a tap opens the rest in place
+@Composable
+internal fun PlaylistAboutCard(title: String, text: String, modifier: Modifier = Modifier) {
+    var expanded by remember(text) { mutableStateOf(false) }
+    var overflows by remember(text) { mutableStateOf(false) }
+    val crescent = CrescentTheme.colors
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(crescent.surface1)
+            .then(
+                if (overflows || expanded) {
+                    Modifier.clickable(
+                        interactionSource = null,
+                        indication = RemoteFocus,
+                    ) { expanded = !expanded }
+                } else {
+                    Modifier
+                }
+            )
+            .padding(16.dp),
+    ) {
+        Text(
+            text = title,
+            style = CrescentTheme.type.headline,
+            color = crescent.labelPrimary,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = text,
+            style = CrescentTheme.type.callout,
+            color = crescent.labelSecondary,
+            maxLines = if (expanded) Int.MAX_VALUE else 4,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
+            modifier = Modifier.animateContentSize(spring(dampingRatio = 0.9f, stiffness = 420f)),
+        )
+    }
 }
 
 // play and pause swap with a pop once toggled, skipping dual animatedcontent trees on the first mount frame

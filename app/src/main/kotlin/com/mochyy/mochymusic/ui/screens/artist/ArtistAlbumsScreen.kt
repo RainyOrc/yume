@@ -97,6 +97,8 @@ fun ArtistAlbumsScreen(
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
+        // Crescent collapsed bar: the albums page title only, it has no play-all queue of its own
+        collapsedTitle = if (name.isNotBlank()) stringResource(R.string.sweep_ui1_artist_albums_title, name) else stringResource(R.string.artist_albums),
         overlay = {
             if (indexed != null && rows.size >= 12) {
                 LibraryIndexRail(

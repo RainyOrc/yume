@@ -661,6 +661,24 @@ fun LocalPlaylistScreen(
         },
         // songs carried here from somewhere else drop anywhere on the page
         modifier = Modifier.playlistDrop(playlist, wholePage = true),
+        // Crescent collapsed bar: playlist name plus a compact play/pause, playback state read lazily so only the bar follows it
+        collapsedTitle = playlist?.playlist?.name,
+        collapsedPlaying = {
+            val current = playlist
+            current != null && queueTitleState.value == current.playlist.name && isPlayingState.value &&
+                (!mixItEnabled || activePlaylistIdState.value == current.id)
+        },
+        onCollapsedPlayClick = playlist?.let { current ->
+            {
+                val isThisQueue = queueTitleState.value == current.playlist.name &&
+                    (!mixItEnabled || activePlaylistIdState.value == current.id)
+                if (isThisQueue && (!mixItEnabled || queueMatchesPlaylistOrder(playerConnection, songs))) {
+                    playerConnection.togglePlayPause()
+                } else {
+                    play(songs)
+                }
+            }
+        },
     ) {
         val currentPlaylist = playlist
         if (currentPlaylist == null) {

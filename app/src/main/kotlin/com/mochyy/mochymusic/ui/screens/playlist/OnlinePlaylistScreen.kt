@@ -270,6 +270,28 @@ fun OnlinePlaylistScreen(
                 onClose = onExitSelectionMode,
             )
         } else null,
+        // Crescent collapsed bar: playlist title plus a compact play/pause, queue state read lazily so only the bar follows it
+        collapsedTitle = playlist?.title,
+        collapsedPlaying = {
+            val current = playlist
+            current != null && queueTitleState.value == current.title && isPlayingState.value
+        },
+        onCollapsedPlayClick = playlist?.let { current ->
+            {
+                if (queueTitleState.value == current.title) {
+                    playerConnection.togglePlayPause()
+                } else {
+                    playerConnection.playQueue(
+                        YouTubePlaylistQueue(
+                            playlistId = current.id,
+                            playlistTitle = current.title,
+                            initialSongs = songs,
+                            initialContinuation = viewModel.continuation
+                        )
+                    )
+                }
+            }
+        },
         overlay = {
             SnackbarHost(
                 hostState = snackbarHostState,

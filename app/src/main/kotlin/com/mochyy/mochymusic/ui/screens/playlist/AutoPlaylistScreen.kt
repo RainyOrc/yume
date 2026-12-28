@@ -421,6 +421,16 @@ fun AutoPlaylistScreen(
                 onClose = onExitSelectionMode,
             )
         } else null,
+        // Crescent collapsed bar: page title plus a compact play/pause, queue state read lazily so only the bar follows it
+        collapsedTitle = playlist,
+        collapsedPlaying = { queueTitleState.value == playlist && isPlayingState.value },
+        onCollapsedPlayClick = {
+            if (queueTitleState.value == playlist) {
+                playerConnection.togglePlayPause()
+            } else {
+                songs?.takeIf { it.isNotEmpty() }?.let { playAll(it) }
+            }
+        },
         overlay = {
             if (tracksReady) {
                 DraggableScrollbar(

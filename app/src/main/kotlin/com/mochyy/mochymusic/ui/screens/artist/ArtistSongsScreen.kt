@@ -92,6 +92,10 @@ fun ArtistSongsScreen(
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
+        // Crescent collapsed bar: artist title plus a compact play/pause for this queue
+        collapsedTitle = title,
+        collapsedPlaying = { isThisQueue && isPlaying },
+        onCollapsedPlayClick = { if (isThisQueue) playerConnection.togglePlayPause() else play() },
     ) {
         item(key = "header", contentType = "header") {
             PlaylistHeader(

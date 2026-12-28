@@ -71,6 +71,7 @@ import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.SongSwipeBox
 import com.mochyy.mochymusic.ui.component.detail.CreatorUi
 import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
+import com.mochyy.mochymusic.ui.component.detail.PlaylistAboutCard
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
@@ -266,6 +267,19 @@ fun AlbumScreen(
                 onClose = onExitSelectionMode,
             )
         } else null,
+        // Crescent collapsed bar: album title plus a compact play/pause once the header scrolls out
+        collapsedTitle = album?.album?.title,
+        collapsedPlaying = { mediaMetadataState.value?.album?.id == album?.album?.id && isPlayingState.value },
+        onCollapsedPlayClick = if (album != null) {
+            {
+                val isThisAlbum = mediaMetadataState.value?.album?.id == album.album.id
+                when {
+                    isThisAlbum && isPlayingState.value -> playerConnection.player.pause()
+                    isThisAlbum -> playerConnection.player.play()
+                    else -> play()
+                }
+            }
+        } else null,
     ) {
         if (album == null || album.songs.isEmpty()) {
             item(key = "loading_header") {
@@ -284,7 +298,6 @@ fun AlbumScreen(
                 onSearchClick = { isSearching = true },
                 title = album.album.title,
                 creators = album.artists.map { CreatorUi(name = it.name, avatarUrl = it.thumbnailUrl, artistId = it.id) },
-                description = description?.takeIf { it.isNotBlank() },
                 stats = albumStats(
                     year = album.album.year,
                     songCountText = pluralStringResource(R.plurals.n_song, filteredSongs.size, filteredSongs.size),
@@ -386,6 +399,20 @@ fun AlbumScreen(
                 Spacer(Modifier.height(50.dp))
             }
             return@PlaylistDetailScaffold
+        }
+
+        // Crescent "About album" card: the description moves out of the header into its own surface block under the tracklist
+        item(key = "about_album") {
+            val about = description
+            if (!about.isNullOrBlank()) {
+                PlaylistAboutCard(
+                    title = stringResource(R.string.about_album),
+                    text = about,
+                    modifier = Modifier
+                        .padding(start = PlaylistInset, end = PlaylistInset, top = 16.dp, bottom = 4.dp)
+                        .revealOnAppear(key = "about_album", seenState = revealSeen),
+                )
+            }
         }
 
         item(key = "end_of_line") {

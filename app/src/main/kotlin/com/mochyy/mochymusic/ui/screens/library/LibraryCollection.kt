@@ -260,6 +260,12 @@ fun <T> LibraryCollectionPage(
         showCover = false,
         roundCapsule = true,
         headerHeight = playlistCompactHeaderHeight(),
+        // Crescent collapsed bar: page title plus a compact play/pause, playback state read lazily so only the bar follows it
+        collapsedTitle = title,
+        collapsedPlaying = { queueTitle.value == title && isPlaying.value },
+        onCollapsedPlayClick = {
+            if (queueTitle.value == title) playerConnection?.togglePlayPause() else shown?.let { onPlay(it.ordered, false) }
+        },
         overlay = {
             if (shown != null && shown.sections.size > 1 && query.text.isBlank()) {
                 LibraryIndexRail(

@@ -233,6 +233,12 @@ fun ArtistItemsScreen(
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
         contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
+        // Crescent collapsed bar: only the songs page has a title and play-all of its own
+        collapsedTitle = if (kind == ItemsKind.Songs) heading else null,
+        collapsedPlaying = { isThisQueue && isPlaying },
+        onCollapsedPlayClick = if (kind == ItemsKind.Songs) {
+            { if (isThisQueue) playerConnection.togglePlayPause() else playSongs() }
+        } else null,
         overlay = {
             if (indexed != null && rows.size >= 12) {
                 LibraryIndexRail(
