@@ -1552,10 +1552,10 @@ fun <T : Enum<T>> PlaylistSortControl(
                 .padding(vertical = 4.dp)
         ) {
             val sortInk = LookTheme.ink ?: Color.White
-            val sortMuted = LookTheme.muted ?: Color.White.copy(alpha = 0.72f)
+            val sortMuted = LookTheme.muted ?: CrescentTheme.colors.onMediaSecondary
             Text(
                 text = label(current).lowercase(),
-                style = PlaylistStatsStyle.copy(fontSize = 12.sp),
+                style = CrescentTheme.type.footnote,
                 color = sortMuted,
             )
             com.mochyy.mochymusic.ui.component.LookChevronIcon(
@@ -1644,6 +1644,10 @@ fun PlaylistTrackRow(
     val pick = if (metadata != null) Modifier.selectableSong(songId, song = metadata)
         else Modifier.songRow(songId, title, subtitle, thumbnailUrl)
     val trackHaptics = com.mochyy.mochymusic.ui.component.LocalMochyHaptics.current
+    // Crescent track row: rowTitle for the song, footnote secondary for the artist, the playing song's title in the accent colour
+    val crescent = CrescentTheme.colors
+    val titleInk = if (isActive) LookTheme.accent ?: crescent.accent else LookTheme.ink ?: crescent.onMediaPrimary
+    val secondaryInk = LookTheme.muted ?: crescent.onMediaSecondary
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
     Row(
@@ -1689,13 +1693,13 @@ fun PlaylistTrackRow(
             com.mochyy.mochymusic.ui.component.TitleWithMarks(
                 text = title,
                 songId = songId,
-                style = TrackTitleStyle,
-                color = Color.White.copy(alpha = if (isActive) 1f else 0.94f),
+                style = CrescentTheme.type.rowTitle,
+                color = titleInk,
             )
             Text(
                 text = subtitle,
-                style = TrackSubtitleStyle,
-                color = Color.White.copy(alpha = 0.55f),
+                style = CrescentTheme.type.footnote,
+                color = secondaryInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1714,7 +1718,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(if (liked) R.drawable.favorite else R.drawable.favorite_border),
                     contentDescription = stringResource(if (liked) R.string.action_remove_like else R.string.action_like),
-                    tint = if (liked) MaterialTheme.colorScheme.error else Color.White.copy(alpha = 0.65f),
+                    tint = if (liked) MaterialTheme.colorScheme.error else secondaryInk,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -1735,7 +1739,7 @@ fun PlaylistTrackRow(
                 Icon(
                     painter = painterResource(R.drawable.more_horiz),
                     contentDescription = stringResource(R.string.more_options),
-                    tint = Color.White.copy(alpha = 0.78f),
+                    tint = secondaryInk,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -1787,14 +1791,14 @@ fun PlaylistEndOfLine(
             Text(
                 text = pluralStringResource(R.plurals.pc_detail_songs, songCount, songCount).uppercase(),
                 style = ReceiptSmallStyle,
-                color = Color.White.copy(alpha = 0.6f),
+                color = CrescentTheme.colors.onMediaSecondary,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = stringResource(R.string.pc_detail_end_of_line),
                 style = ReceiptCenterStyle,
-                color = Color.White.copy(alpha = 0.78f),
+                color = CrescentTheme.colors.onMediaPrimary,
                 maxLines = 1,
                 textAlign = TextAlign.Center,
             )
@@ -1802,7 +1806,7 @@ fun PlaylistEndOfLine(
             Text(
                 text = pluralStringResource(R.plurals.pc_detail_minutes, minutes, minutes).uppercase(),
                 style = ReceiptSmallStyle,
-                color = Color.White.copy(alpha = 0.6f),
+                color = CrescentTheme.colors.onMediaSecondary,
                 maxLines = 1,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f),
@@ -1845,13 +1849,19 @@ fun PlaylistSectionTitle(
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
+        // Crescent section header after the list: title3 with a secondary chevron, theme ink and muted win through LookTheme
+        Text(
+            text = title,
+            style = CrescentTheme.type.title3,
+            color = LookTheme.ink ?: CrescentTheme.colors.onMediaPrimary,
+            maxLines = 1,
+        )
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.6f),
+                tint = LookTheme.muted ?: CrescentTheme.colors.onMediaSecondary,
                 modifier = Modifier.size(18.dp),
             )
         }
