@@ -10,13 +10,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,15 +36,12 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -83,14 +80,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.BlurDirection
@@ -576,34 +570,27 @@ fun SearchSectionHeader(
     ruleAbove: Boolean = true,
     ruleBelow: Boolean = false,
 ) {
+    val crescent = CrescentTheme.colors
+    val hairline = Modifier
+        .fillMaxWidth()
+        .height(0.5.dp)
+        .background(crescent.separator)
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = SearchHorizontalPadding)) {
         if (ruleAbove) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(SearchColors.Divider)
-            )
+            Box(modifier = hairline)
             Spacer(modifier = Modifier.height(18.dp))
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = if (large) 22.sp else 18.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            color = SearchColors.Primary,
+            // Crescent section header: title3 20sp W600 for full sections, headline 17sp for compact ones
+            style = if (large) CrescentTheme.type.title3 else CrescentTheme.type.headline,
+            color = crescent.labelPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(modifier = Modifier.height(if (ruleBelow) 12.dp else 16.dp))
         if (ruleBelow) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(SearchColors.Divider)
-            )
+            Box(modifier = hairline)
             Spacer(modifier = Modifier.height(14.dp))
         }
     }
@@ -617,152 +604,71 @@ fun MoodTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tint = remember(stripeColor) { moodTint(stripeColor) }
-
-    var textRightPx by remember(title) { mutableFloatStateOf(0f) }
-
-    val tileStart = remember(tint) { blendOver(tint.copy(alpha = 0.55f), SearchColors.Tile) }
-    val tileEnd = remember(tint) { blendOver(tint.copy(alpha = 0.16f), SearchColors.Tile) }
-    val tileBrush = remember(tileStart, tileEnd) {
-        Brush.horizontalGradient(colors = listOf(tileStart, tileEnd))
-    }
+    val crescent = CrescentTheme.colors
+    val cardShape = RoundedCornerShape(16.dp)
+    // Crescent browse card: 16:9 on a neutral gradient pulled from the mood colour, the chart cover sits
+    // behind a charcoal veil so purple and blue never read through, and the title sits bottom-left in headline white
+    val tint = remember(stripeColor) { neutralMoodTint(stripeColor) }
+    val tintTop = remember(tint, crescent.surface3) { blendOver(tint.copy(alpha = 0.55f), crescent.surface3) }
+    val tintBottom = remember(tint, crescent.surface1) { blendOver(tint.copy(alpha = 0.20f), crescent.surface1) }
+    val cover = covers.firstOrNull { !it.isNullOrBlank() }
 
     Box(
         modifier = modifier
-            .height(76.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(brush = tileBrush)
+            .aspectRatio(16f / 9f)
+            .clip(cardShape)
+            .background(Brush.verticalGradient(listOf(tintTop, tintBottom)))
             .clickable(onClick = onClick),
     ) {
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 2.dp)
-                .size(width = 84.dp, height = 76.dp),
-        ) {
-
-            LayeredCover(
-                url = covers.getOrNull(1),
-                rotation = -24f,
-                offsetX = (-2).dp,
-                offsetY = 2.dp,
-                size = 44.dp,
-                alpha = 1f,
-            )
-            LayeredCover(
-                url = covers.getOrNull(0),
-                rotation = -6f,
-                offsetX = 28.dp,
-                offsetY = 13.dp,
-                size = 48.dp,
-                alpha = 1f,
-            )
-        }
-
-        // match the horizontal tile gradient across the full width with a smootherstep ramp anchored to the text edge, avoiding an offscreen render target and Mach bands over bright covers
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawWithCache {
-                    val w = size.width
-                    val coverLeftPx = w - 92.5.dp.toPx()
-                    val textEndPx = 14.dp.toPx() + textRightPx
-                    val overlaps = w > 1f && textRightPx > 0f && textEndPx > coverLeftPx - 4.dp.toPx()
-                    if (!overlaps) {
-                        onDrawBehind {}
-                    } else {
-                        val solidEndPx = (textEndPx - 22.dp.toPx()).coerceIn(
-                            0f,
-                            (w - 84.dp.toPx()).coerceAtLeast(0f),
-                        )
-                        val maxFadePx = (w - 14.dp.toPx()).coerceAtLeast(solidEndPx)
-                        val fadeEndPx = (solidEndPx + 70.dp.toPx()).coerceAtMost(maxFadePx)
-                        val spanPx = (fadeEndPx - solidEndPx).coerceAtLeast(1f)
-                        val stops = Array(9) { i ->
-                            if (i == 0) {
-                                0f to tileStart
-                            } else {
-                                val u = (i - 1) / 7f
-                                val eased = u * u * u * (u * (6f * u - 15f) + 10f)
-                                val pos = ((solidEndPx + spanPx * u) / w).coerceIn(0f, 1f)
-                                pos to blendOver(tileEnd.copy(alpha = pos), tileStart).copy(alpha = 1f - eased)
-                            }
-                        }
-                        val veil = Brush.horizontalGradient(*stops)
-                        onDrawBehind { drawRect(brush = veil) }
-                    }
-                },
-        )
-
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 17.sp,
-            ),
-            color = SearchColors.Primary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            onTextLayout = { result ->
-                val maxLineRight = (0 until result.lineCount).maxOfOrNull { result.getLineRight(it) } ?: 0f
-                if (maxLineRight != textRightPx) textRightPx = maxLineRight
-            },
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 14.dp, end = 70.dp),
-        )
-    }
-}
-
-@Composable
-private fun BoxScope.LayeredCover(
-    url: String?,
-    rotation: Float,
-    offsetX: Dp,
-    offsetY: Dp,
-    size: Dp,
-    alpha: Float,
-) {
-    val density = LocalDensity.current
-    Box(
-        modifier = Modifier
-            .align(Alignment.CenterStart)
-            .size(size)
-            .graphicsLayer {
-                rotationZ = rotation
-                translationX = with(density) { offsetX.toPx() }
-                translationY = with(density) { offsetY.toPx() }
-                this.alpha = alpha
-
-                shape = LayeredCoverShape
-                clip = true
-            }
-            .background(SearchColors.TileHigh),
-    ) {
-        if (url != null) {
+        if (cover != null) {
             AsyncImage(
-
-                model = url.resize(128, 128),
+                model = cover.resize(256, 256),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.lookCover().fillMaxSize(),
+                modifier = Modifier
+                    .matchParentSize()
+                    .graphicsLayer { alpha = 0.38f },
             )
         }
+        // neutral veil: keeps the card dark and warm, and the title legible over any cover
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to crescent.surface2.copy(alpha = 0.30f),
+                        0.55f to crescent.surface1.copy(alpha = 0.68f),
+                        1.0f to crescent.bgBase.copy(alpha = 0.94f),
+                    )
+                ),
+        )
+        Text(
+            text = title,
+            style = CrescentTheme.type.headline,
+            color = crescent.onMediaPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        )
     }
 }
 
-private val LayeredCoverShape = RoundedCornerShape(8.dp)
-
-private fun moodTint(stripeColor: Long): Color {
+// Crescent: pulls a chart stripe colour toward a warm neutral (only 18% of the original hue survives)
+// so mood cards never turn purple-blue; moods still differ slightly in lightness.
+private fun neutralMoodTint(stripeColor: Long): Color {
     val argb = stripeColor.toInt()
-    val r = ((argb shr 16) and 0xFF)
-    val g = ((argb shr 8) and 0xFF)
-    val b = (argb and 0xFF)
-    if (r == 0 && g == 0 && b == 0) return Color(0xFF3A3A44)
-    val lift = { c: Int -> (c + (170 - c) * 0.45f).toInt().coerceIn(40, 220) }
-    return Color(lift(r), lift(g), lift(b))
+    val r = ((argb shr 16) and 0xFF) / 255f
+    val g = ((argb shr 8) and 0xFF) / 255f
+    val b = (argb and 0xFF) / 255f
+    val lum = 0.299f * r + 0.587f * g + 0.114f * b
+    return Color(
+        red = (lum * 0.82f + r * 0.18f).coerceIn(0.10f, 0.60f),
+        green = (lum * 0.82f + g * 0.18f + 0.02f).coerceIn(0.10f, 0.60f),
+        blue = (lum * 0.82f + b * 0.18f - 0.01f).coerceIn(0.10f, 0.60f),
+        alpha = 1f,
+    )
 }
 
 @Composable
@@ -779,7 +685,10 @@ fun SearchCategoryRow(
     var initialized by remember(categories) { mutableStateOf(false) }
     val density = LocalDensity.current
     val horizontalPaddingPx = with(density) { SearchHorizontalPadding.toPx() }
-    val tileColor = SearchColors.Tile
+    val crescent = CrescentTheme.colors
+    // Crescent chips: unselected tracks sit on fill.subtle, the selected chip is the peach accent with accent.ink text
+    val tileColor = crescent.fillSubtle
+    val pillColor = crescent.accent
 
     val targetBounds = chipBounds[selectedIndex]
     LaunchedEffect(selectedIndex, targetBounds) {
@@ -829,7 +738,7 @@ fun SearchCategoryRow(
                 val w = pillW.value
                 if (w > 1f) {
                     drawRoundRect(
-                        color = Color.White,
+                        color = pillColor,
                         topLeft = Offset(pillX.value, 0f),
                         size = Size(w, size.height),
                         cornerRadius = radius,
@@ -842,7 +751,7 @@ fun SearchCategoryRow(
         categories.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             val labelColor by animateColorAsState(
-                targetValue = if (selected) Color.Black else SearchColors.Primary,
+                targetValue = if (selected) crescent.accentInk else crescent.labelPrimary,
                 animationSpec = tween(220),
                 label = "categoryLabelColor_$index",
             )
@@ -863,10 +772,7 @@ fun SearchCategoryRow(
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                    ),
+                    style = CrescentTheme.type.subhead,
                     color = labelColor,
                     maxLines = 1,
                 )
@@ -944,29 +850,31 @@ fun SearchSimpleRow(
     pill: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val crescent = CrescentTheme.colors
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = SearchHorizontalPadding, vertical = 4.dp)
             .clip(RoundedCornerShape(if (pill) 14.dp else 0.dp))
-            .then(if (pill) Modifier.background(SearchColors.Tile) else Modifier)
+            .then(if (pill) Modifier.background(crescent.surface2) else Modifier)
             .clickable(onClick = onClick)
             .padding(horizontal = if (pill) 16.dp else 0.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingIcon != null) {
+            // Crescent recent-search row: clock 20dp in label.tertiary, rowTitle text
             Icon(
                 painter = painterResource(leadingIcon),
                 contentDescription = null,
-                tint = SearchColors.Secondary,
+                tint = crescent.labelTertiary,
                 modifier = Modifier.size(20.dp),
             )
             Spacer(modifier = Modifier.width(14.dp))
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-            color = SearchColors.Primary,
+            style = CrescentTheme.type.rowTitle,
+            color = crescent.labelPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
