@@ -53,7 +53,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -61,7 +60,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,6 +92,7 @@ import com.mochyy.mochymusic.ui.component.revealOnAppear
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.glassRoot
 import com.mochyy.mochymusic.ui.screens.profiles.rememberProfilePopupAnchor
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.MoodAndGenresViewModel
 import com.mochyy.mochymusic.viewmodels.coverKey
@@ -887,13 +886,15 @@ private fun TopMatchSongPill(
     song: SongItem,
     onClick: () -> Unit,
 ) {
+    val crescent = CrescentTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = SearchHorizontalPadding, vertical = 5.dp)
-            .clip(com.mochyy.mochymusic.ui.theme.RoundedCornerShape(18.dp))
-            .background(SearchColors.Tile)
-            .searchCardBorder(18.dp)
+            // Crescent top-match card: surface.2, radius 16dp
+            .clip(com.mochyy.mochymusic.ui.theme.RoundedCornerShape(16.dp))
+            .background(crescent.surface2)
+            .searchCardBorder(16.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -908,19 +909,15 @@ private fun TopMatchSongPill(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = song.title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.2).sp,
-                ),
-                color = SearchColors.Primary,
+                style = CrescentTheme.type.rowTitle,
+                color = crescent.labelPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = song.artists.joinToString { it.name },
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
-                color = SearchColors.Secondary,
+                style = CrescentTheme.type.footnote,
+                color = crescent.labelSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -930,13 +927,13 @@ private fun TopMatchSongPill(
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.12f)),
+                .background(crescent.fillMedium),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
-                tint = Color.White,
+                tint = crescent.labelPrimary,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -959,6 +956,7 @@ private fun SuggestionResultRow(
         is ArtistItem -> artistLabel
         is PlaylistItem -> playlistLabel + (item.author?.name?.let { " • $it" } ?: "")
     }
+    val crescent = CrescentTheme.colors
 
     Row(
         modifier = Modifier
@@ -967,9 +965,10 @@ private fun SuggestionResultRow(
             .padding(horizontal = SearchHorizontalPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Crescent result row: 48dp cover, rowTitle + footnote secondary
         SearchArtwork(
             url = item.thumbnail,
-            size = 44.dp,
+            size = 48.dp,
             circle = item is ArtistItem,
             sharedElementKey = com.mochyy.mochymusic.ui.component.coverTransitionKey(item),
         )
@@ -977,18 +976,15 @@ private fun SuggestionResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                color = SearchColors.Primary,
+                style = CrescentTheme.type.rowTitle,
+                color = crescent.labelPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = SearchColors.Secondary,
+                style = CrescentTheme.type.footnote,
+                color = crescent.labelSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
