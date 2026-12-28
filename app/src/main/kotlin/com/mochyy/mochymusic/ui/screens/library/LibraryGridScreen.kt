@@ -33,22 +33,18 @@ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.BoneColor
-import com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.HomeCardSpacing
 import com.mochyy.mochymusic.ui.component.containerTransformSource
-import com.mochyy.mochymusic.ui.component.detail.TrackSubtitleStyle
-import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.ui.component.GlassState
-import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
 import com.mochyy.mochymusic.ui.screens.search.rememberCollapseProgress
 
@@ -134,10 +130,12 @@ fun LibraryGridScreen(
     }
 }
 
-// a tile in home's card language, the same 20dp corner as every cover card, the soft press highlight instead of a square ripple and the cards' type
+// a tile in the library grid: the soft press highlight instead of a square ripple, and the Crescent grid tokens (12dp cover corner, footnote title, caption subtitle)
 @Composable
 private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(HomeCardCornerRadius)
+    val crescent = CrescentTheme.colors
+    val tileCorner = 12.dp
+    val shape = RoundedCornerShape(tileCorner)
     Column(
         modifier = modifier.clickable(
             interactionSource = null,
@@ -152,7 +150,7 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
                 .aspectRatio(1f)
                 .containerTransformSource(
                     key = entry.sharedElementKey,
-                    cornerRadius = HomeCardCornerRadius,
+                    cornerRadius = tileCorner,
                     coverUrl = entry.thumbnailUrl,
                 )
                 .clip(shape)
@@ -169,7 +167,7 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
                 Icon(
                     painter = painterResource(R.drawable.music_note),
                     contentDescription = null,
-                    tint = SearchColors.Secondary,
+                    tint = crescent.labelTertiary,
                     modifier = Modifier.fillMaxSize(0.3f),
                 )
             }
@@ -177,16 +175,16 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = entry.title,
-            style = TrackTitleStyle,
-            color = Color.White.copy(alpha = 0.92f),
+            style = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.Medium),
+            color = crescent.labelPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (!entry.subtitle.isNullOrBlank()) {
             Text(
                 text = entry.subtitle,
-                style = TrackSubtitleStyle,
-                color = Color.White.copy(alpha = 0.5f),
+                style = CrescentTheme.type.caption,
+                color = crescent.labelSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

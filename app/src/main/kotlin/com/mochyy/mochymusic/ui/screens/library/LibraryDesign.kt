@@ -78,12 +78,13 @@ val LibraryTitleBlockHeight: Dp = SearchTitleBlockHeight + 16.dp
 
 @Composable
 fun LibraryRule(modifier: Modifier = Modifier) {
+    // Crescent hairline: 0.5dp separator token instead of the old 1dp divider
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = SearchHorizontalPadding)
-            .height(1.dp)
-            .background(SearchColors.Divider),
+            .height(0.5.dp)
+            .background(CrescentTheme.colors.separator),
     )
 }
 
