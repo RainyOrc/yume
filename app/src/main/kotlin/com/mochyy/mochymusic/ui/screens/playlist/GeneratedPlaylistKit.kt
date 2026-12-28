@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,13 +54,14 @@ import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
-import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
 import com.mochyy.mochymusic.ui.component.detail.SectionTitleStyle
 import com.mochyy.mochymusic.ui.component.detail.playlistCompactHeaderHeight
 import com.mochyy.mochymusic.ui.screens.search.SearchFieldHeight
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.crescent.YumeIcons
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlinx.coroutines.launch
 
 // the frame every generated page sits in, rows fills the list under the header and the header with its search capsule stays put while you type so the field never loses focus
@@ -217,15 +220,28 @@ fun GeneratedGroupHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** what a search that matches nothing says */
+/** what a search that matches nothing says: the cream crescent mark over a centred headline, as in the other Crescent no-results states */
 @Composable
 fun GeneratedNoResults(query: String, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.platform_generated_empty, query),
-        style = PlaylistStatsStyle.copy(fontSize = 13.sp),
-        color = Color.White.copy(alpha = 0.6f),
-        modifier = modifier.padding(horizontal = PlaylistInset, vertical = 24.dp),
-    )
+    val colors = CrescentTheme.colors
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth().padding(horizontal = PlaylistInset, vertical = 32.dp),
+    ) {
+        Icon(
+            imageVector = YumeIcons.crescent,
+            contentDescription = null,
+            tint = colors.brandCream,
+            modifier = Modifier.size(40.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.platform_generated_empty, query),
+            style = CrescentTheme.type.headline,
+            color = colors.labelPrimary,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 /** "21 songs · 1h 23m" */

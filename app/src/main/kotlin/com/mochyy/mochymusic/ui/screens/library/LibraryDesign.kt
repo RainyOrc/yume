@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -69,6 +70,7 @@ import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.resize
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.ui.component.crescent.YumeIcons
 import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 
 /** Title + subtitle block height, for the collapsing header on Library screens. */
@@ -249,17 +251,25 @@ private fun LibraryCount(count: Int) {
     )
 }
 
-/** Centred placeholder for a screen or section with nothing in it. */
+/** Centred placeholder for a screen or section with nothing in it: the cream crescent mark over a headline, as in the other Crescent empty states. */
 @Composable
 fun LibraryEmptyState(modifier: Modifier = Modifier, text: String = stringResource(R.string.lib_nothing_to_show)) {
-    Box(
-        modifier = modifier.fillMaxWidth().padding(vertical = 56.dp, horizontal = SearchHorizontalPadding),
-        contentAlignment = Alignment.Center,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = SearchHorizontalPadding),
     ) {
+        Icon(
+            imageVector = YumeIcons.crescent,
+            contentDescription = null,
+            tint = CrescentTheme.colors.brandCream,
+            modifier = Modifier.size(40.dp),
+        )
+        Spacer(Modifier.height(16.dp))
         Text(
             text = text,
-            style = CrescentTheme.type.footnote,
-            color = CrescentTheme.colors.labelSecondary,
+            style = CrescentTheme.type.headline,
+            color = CrescentTheme.colors.labelPrimary,
+            textAlign = TextAlign.Center,
         )
     }
 }
