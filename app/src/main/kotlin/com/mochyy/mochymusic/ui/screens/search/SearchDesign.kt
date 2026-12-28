@@ -74,6 +74,8 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.runtime.mutableStateMapOf
 import com.mochyy.mochymusic.ui.component.RevealSeenState
+import com.mochyy.mochymusic.ui.component.crescent.YumeIcons
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.MochyMotion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -108,7 +110,8 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 
 val SearchHorizontalPadding = 24.dp
 
-val SearchFieldHeight = 48.dp
+// Crescent search capsule: 40dp tall (the top bar geometry everywhere is derived from this)
+val SearchFieldHeight = 40.dp
 
 val AvatarSize = 36.dp
 
@@ -333,18 +336,15 @@ fun SearchGlassTopBar(
                         Column(verticalArrangement = Arrangement.Center) {
                             Text(
                                 text = effectiveTitle,
-                                style = MaterialTheme.typography.displaySmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 34.sp,
-                                ),
-                                color = SearchColors.Primary,
+                                style = CrescentTheme.type.display,
+                                color = CrescentTheme.colors.labelPrimary,
                                 maxLines = 1,
                             )
                             if (subtitle != null) {
                                 Text(
                                     text = subtitle,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                                    color = SearchColors.Secondary,
+                                    style = CrescentTheme.type.caption,
+                                    color = CrescentTheme.colors.labelSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -485,8 +485,10 @@ fun SearchField(
     }
 
     val fieldShape = RoundedCornerShape(50)
+    val crescent = CrescentTheme.colors
+    // Crescent capsule: surface.2 fill with a hairline separator, one step lighter while the field has focus
     val pillBackground by animateColorAsState(
-        targetValue = if (focused) SearchColors.FieldFocused else SearchColors.Field,
+        targetValue = if (focused) crescent.surface3 else crescent.surface2,
         animationSpec = tween(220),
         label = "searchPillBackground",
     )
@@ -496,6 +498,7 @@ fun SearchField(
             .height(SearchFieldHeight)
             .clip(fieldShape)
             .background(pillBackground)
+            .border(0.5.dp, crescent.separatorStrong, fieldShape)
             .then(
                 if (readOnlyClick != null) {
                     Modifier.clickable(
@@ -513,13 +516,22 @@ fun SearchField(
         if (leading != null) {
             leading()
             Spacer(modifier = Modifier.width(10.dp))
+        } else {
+            // Crescent: glass magnifier 20dp in label.tertiary when the field is at rest
+            Icon(
+                imageVector = YumeIcons.search,
+                contentDescription = null,
+                tint = crescent.labelTertiary,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
         }
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.text.isEmpty()) {
                 Text(
                     text = placeholder,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
-                    color = SearchColors.Placeholder,
+                    style = CrescentTheme.type.body,
+                    color = crescent.labelTertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -529,10 +541,8 @@ fun SearchField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
-                    textStyle = LocalTextStyle.current.merge(
-                        TextStyle(color = SearchColors.Primary, fontSize = 15.sp)
-                    ),
-                    cursorBrush = SolidColor(SearchColors.Primary),
+                    textStyle = CrescentTheme.type.body.copy(color = crescent.labelPrimary),
+                    cursorBrush = SolidColor(crescent.labelPrimary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { onSearch(value.text) }),
                     modifier = Modifier

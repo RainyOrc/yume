@@ -133,7 +133,7 @@ fun GeneratedPlaylistPage(
     }
 }
 
-// the library's search capsule, 48dp with fully round ends, frosted white instead of the library's near black since these pages sit on a colour rather than on black
+// the library's search capsule, 40dp (SearchFieldHeight) with fully round ends, frosted white instead of the library's near black since these pages sit on a colour rather than on black
 @Composable
 fun GeneratedSearchCapsule(
     query: TextFieldValue,
