@@ -839,6 +839,7 @@ fun LocalPlaylistScreen(
                     PlaylistTrackRow(
                         thumbnailUrl = song.song.song.thumbnailUrl,
                         songId = song.song.id,
+                        trackNumber = index + 1,
                         title = song.song.song.title,
                         subtitle = "$baseSubtitle$bpmSuffix",
                         isActive = active,

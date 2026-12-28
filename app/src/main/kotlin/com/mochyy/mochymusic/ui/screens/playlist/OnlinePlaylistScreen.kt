@@ -391,6 +391,7 @@ fun OnlinePlaylistScreen(
                 PlaylistTrackRow(
                     thumbnailUrl = songItem.thumbnail,
                     songId = songItem.id,
+                    trackNumber = position + 1,
                     metadata = { songItem.toMediaMetadata() },
                     title = songItem.title,
                     subtitle = subtitle,

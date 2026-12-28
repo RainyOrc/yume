@@ -886,6 +886,7 @@ private fun LazyListScope.librarySection(
         PlaylistTrackRow(
             thumbnailUrl = song.song.thumbnailUrl,
             songId = song.id,
+            trackNumber = index + 1,
             title = song.song.title,
             subtitle = listOfNotNull(
                 song.album?.title,

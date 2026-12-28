@@ -231,6 +231,7 @@ fun CachePlaylistScreen(
                 PlaylistTrackRow(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
+                    trackNumber = position + 1,
                     title = song.song.title,
                     subtitle = "${song.artists.joinToString { it.name }} • ${makeTimeString(song.song.duration * 1000L)}",
                     isActive = active,

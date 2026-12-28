@@ -299,6 +299,7 @@ fun ArtistItemsScreen(
                     PlaylistTrackRow(
                         thumbnailUrl = song.thumbnail,
                         songId = song.id,
+                        trackNumber = position + 1,
                     metadata = { song.toMediaMetadata() },
                         title = song.title,
                         subtitle = listOfNotNull(

@@ -347,6 +347,7 @@ fun AlbumScreen(
                 PlaylistTrackRow(
                     thumbnailUrl = song.song.thumbnailUrl,
                     songId = song.id,
+                    trackNumber = position + 1,
                     title = song.song.title,
                     subtitle = subtitle,
                     isActive = active,

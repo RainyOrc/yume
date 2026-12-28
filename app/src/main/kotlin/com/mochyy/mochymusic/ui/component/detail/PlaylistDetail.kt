@@ -139,6 +139,7 @@ import com.mochyy.mochymusic.ui.component.GlassPillBackground
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeCardCornerRadius
 import com.mochyy.mochymusic.ui.component.ItemThumbnail
+import com.mochyy.mochymusic.ui.component.PlayingIndicator
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.RoundedHighlight
 import com.mochyy.mochymusic.ui.component.ScrollAwayCover
@@ -1738,6 +1739,8 @@ fun PlaylistTrackRow(
     /** Optional like action; hidden when a selection-mode trailing control is present. */
     liked: Boolean? = null,
     onLikeClick: (() -> Unit)? = null,
+    /** Crescent tracklist: 1-based position in the 28dp leading slot instead of the cover; the playing song swaps it for three accent bars */
+    trackNumber: Int? = null,
 ) {
     // only allocate selection animatable and coroutine scope once a row is actually selected
     var everSelected by remember { mutableStateOf(selected) }
@@ -1755,6 +1758,9 @@ fun PlaylistTrackRow(
     val crescent = CrescentTheme.colors
     val titleInk = if (isActive) LookTheme.accent ?: crescent.accent else LookTheme.ink ?: crescent.onMediaPrimary
     val secondaryInk = LookTheme.muted ?: crescent.onMediaSecondary
+    val accentInk = LookTheme.accent ?: crescent.accent
+    val numberInk = if (isActive) accentInk else LookTheme.muted ?: crescent.onMediaTertiary
+    val separatorInk = crescent.separator
     // Keep album rows as compact as the other tracks while giving the heart a 48dp tap target.
     val verticalPadding = if (trailing == null && liked != null && onLikeClick != null) 5.dp else 9.dp
     Row(
@@ -1775,27 +1781,69 @@ fun PlaylistTrackRow(
                     onLongClick()
                 },
             )
+            // Crescent tracklist: 56dp rows with a hairline under each one, inset to the title at 68dp on the left and 20dp on the right
+            .then(if (trackNumber != null) Modifier.heightIn(min = 56.dp) else Modifier)
+            .then(
+                if (trackNumber != null) {
+                    Modifier.drawBehind {
+                        val hairline = 0.5.dp.toPx()
+                        val y = size.height - hairline / 2f
+                        drawLine(
+                            color = separatorInk,
+                            start = Offset(68.dp.toPx(), y),
+                            end = Offset(size.width - 20.dp.toPx(), y),
+                            strokeWidth = hairline,
+                        )
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .padding(start = PlaylistInset, end = 24.dp, top = verticalPadding, bottom = verticalPadding)
     ) {
-        Box(
-            modifier = Modifier
-                .size(39.dp)
-                .then(coverModifier)
-                .background(BoneColor, coverShape)
-        ) {
-            ItemThumbnail(
-                thumbnailUrl = thumbnailUrl,
-                isActive = isActive,
-                isPlaying = isPlaying,
-                shape = coverShape,
-                imageSizePx = 256,
-                modifier = Modifier.fillMaxSize(),
-            )
+        if (trackNumber != null) {
+            Box(
+                contentAlignment = Alignment.CenterStart,
+                modifier = Modifier.width(28.dp),
+            ) {
+                if (isActive && isPlaying) {
+                    PlayingIndicator(
+                        color = accentInk,
+                        bars = 3,
+                        barWidth = 3.dp,
+                        spacing = 2.dp,
+                        modifier = Modifier.height(16.dp),
+                    )
+                } else {
+                    Text(
+                        text = trackNumber.toString(),
+                        style = CrescentTheme.type.timecode,
+                        color = numberInk,
+                        maxLines = 1,
+                    )
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(39.dp)
+                    .then(coverModifier)
+                    .background(BoneColor, coverShape)
+            ) {
+                ItemThumbnail(
+                    thumbnailUrl = thumbnailUrl,
+                    isActive = isActive,
+                    isPlaying = isPlaying,
+                    shape = coverShape,
+                    imageSizePx = 256,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 11.dp)
+                .padding(start = if (trackNumber != null) 20.dp else 11.dp, end = 11.dp)
         ) {
             com.mochyy.mochymusic.ui.component.TitleWithMarks(
                 text = title,
