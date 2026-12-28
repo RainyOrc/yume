@@ -84,9 +84,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.eq.audio.AudioTap
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultPlayerSeekBarSlider
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.reveal
 import com.mochyy.mochymusic.ui.theme.CircleShape
@@ -224,25 +225,22 @@ fun LabToggleRow(
             Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
+            // Crescent toggle row: rowTitle label, footnote subtitle, token inks with a tertiary ink when disabled
             Text(
                 text = title,
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = if (enabled) LabColors.Primary else LabColors.Faint,
+                style = CrescentTheme.type.rowTitle,
+                color = if (enabled) CrescentTheme.colors.labelPrimary else CrescentTheme.colors.labelTertiary,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
-                    lineHeight = 15.sp,
-                    color = if (enabled) LabColors.Secondary else LabColors.Faint,
+                    style = CrescentTheme.type.footnote,
+                    color = if (enabled) CrescentTheme.colors.labelSecondary else CrescentTheme.colors.labelTertiary,
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Spacer(Modifier.width(8.dp))
+        CrescentSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 

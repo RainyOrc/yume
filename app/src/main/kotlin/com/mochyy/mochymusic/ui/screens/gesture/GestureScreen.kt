@@ -42,20 +42,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
@@ -80,13 +76,10 @@ import com.mochyy.mochymusic.ui.component.SongSwipeAction
 import com.mochyy.mochymusic.ui.component.bleedHorizontally
 import com.mochyy.mochymusic.ui.screens.audiolab.LabBackButton
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.constants.PlayerSwipeDownAnywhereKey
 import com.mochyy.mochymusic.constants.PlayerSwipeUpFollowsKey
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -119,11 +112,6 @@ private val CardPadding = 20.dp
 // past this the page stops widening, so a tablet reads like a wide phone; landscape spreads into two columns
 private val PageMaxWidth = 680.dp
 private val LandscapePageMaxWidth = 1080.dp
-
-private val PageTitleStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp, letterSpacing = (-0.04).em),
-)
-private val PageTitleStyle: TextStyle get() = PageTitleStyleCache.current()
 
 @Composable
 fun GestureScreen(navController: NavController) = CustomisationScreen(navController)
@@ -229,7 +217,7 @@ fun CustomisationScreen(navController: NavController) {
                             LabBackButton(onBack = { navController.navigateUp() })
                             Text(
                                 text = stringResource(R.string.customise_title),
-                                style = PageTitleStyle.copy(fontSize = 26.sp, lineHeight = 30.sp),
+                                style = CrescentTheme.type.title2,
                                 color = CrescentTheme.colors.labelPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -244,7 +232,8 @@ fun CustomisationScreen(navController: NavController) {
                         Column(Modifier.fillMaxWidth()) {
                             LabBackButton(onBack = { navController.navigateUp() })
                             Spacer(Modifier.height(14.dp))
-                            Text(text = stringResource(R.string.customise_title), style = PageTitleStyle, color = CrescentTheme.colors.labelPrimary)
+                            // Crescent large title: display token, the same 34sp bold heading the other screens use
+                            Text(text = stringResource(R.string.customise_title), style = CrescentTheme.type.display, color = CrescentTheme.colors.labelPrimary)
                             Spacer(Modifier.height(16.dp))
                             SubSettingsSearchBar(query = query, onQueryChange = { query = it })
                             Spacer(Modifier.height(18.dp))
@@ -256,9 +245,8 @@ fun CustomisationScreen(navController: NavController) {
                     item(key = "customise_empty") {
                         Text(
                             text = stringResource(R.string.customise_nothing_matches, query),
-                            fontFamily = InterFontFamily,
-                            fontSize = 15.sp,
-                            color = Color.White.copy(alpha = 0.6f),
+                            style = CrescentTheme.type.callout,
+                            color = CrescentTheme.colors.labelSecondary,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
                         )
                     }
@@ -389,13 +377,8 @@ private fun GestureSection() {
     Column {
         Text(
             text = stringResource(R.string.customise_gesture),
-            style = TextStyle(
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                letterSpacing = (-0.05).em,
-            ),
-            color = Color.White,
+            style = CrescentTheme.type.title3,
+            color = CrescentTheme.colors.labelPrimary,
         )
         Spacer(Modifier.height(14.dp))
         SwipeCard(
@@ -426,6 +409,7 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
     val settingsScroll = LocalSettingsScroll.current
     val density = LocalDensity.current
     val placement = remember { SettingsPlacement() }
+    val accent = CrescentTheme.colors.accent
     LaunchedEffect(keys) {
         // watched, not keyed on: clearing the request restarted the effect and cut it off before it scrolled
         snapshotFlow { SettingsHighlight.pending }.filter { it in keys }.collect {
@@ -446,7 +430,7 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
             val a = flash.value
             if (a > 0f) {
                 drawRoundRect(
-                    color = Color.White.copy(alpha = 0.9f * a),
+                    color = accent.copy(alpha = 0.9f * a),
                     cornerRadius = CornerRadius(22.dp.toPx()),
                     style = Stroke(width = 2.dp.toPx()),
                 )
@@ -456,9 +440,10 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
 
 @Composable
 private fun SectionRule() {
+    // Crescent hairline: 0.5dp token separator between sections
     HorizontalDivider(
-        thickness = 1.dp,
-        color = Color.White.copy(alpha = 0.1f),
+        thickness = 0.5.dp,
+        color = CrescentTheme.colors.separator,
         modifier = Modifier.padding(top = 18.dp, bottom = 20.dp),
     )
 }
@@ -475,18 +460,13 @@ private fun SwipeCard(
     LabCard(padding = CardPadding) {
         Text(
             title,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            letterSpacing = (-0.02).em,
-            color = LabColors.Primary,
+            style = CrescentTheme.type.title3,
+            color = CrescentTheme.colors.labelPrimary,
         )
         Text(
             subtitle,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            color = LabColors.Secondary,
+            style = CrescentTheme.type.footnote,
+            color = CrescentTheme.colors.labelSecondary,
             modifier = Modifier.padding(top = 2.dp),
         )
         Spacer(Modifier.height(20.dp))
@@ -511,8 +491,8 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(LabColors.Row)
+            .clip(CrescentTheme.shapes.capsule)
+            .background(CrescentTheme.colors.surface2)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
     ) {
@@ -520,11 +500,8 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
         Crossfade(targetState = action, animationSpec = tween(180), modifier = Modifier.weight(1f), label = "swipeAction") { shown ->
             Text(
                 stringResource(shown.title),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                letterSpacing = (-0.01).em,
-                color = LabColors.Primary,
+                style = CrescentTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                color = CrescentTheme.colors.labelPrimary,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -534,7 +511,7 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
         Icon(
             painter = painterResource(R.drawable.expand_more),
             contentDescription = null,
-            tint = LabColors.Secondary,
+            tint = CrescentTheme.colors.labelSecondary,
             modifier = Modifier.size(20.dp),
         )
     }
@@ -583,18 +560,13 @@ private fun PlayerGestureCard() {
     LabCard(padding = CardPadding) {
         Text(
             stringResource(R.string.customise_player_gestures),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            letterSpacing = (-0.02).em,
-            color = LabColors.Primary,
+            style = CrescentTheme.type.title3,
+            color = CrescentTheme.colors.labelPrimary,
         )
         Text(
             stringResource(R.string.customise_player_gestures_desc),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            color = LabColors.Secondary,
+            style = CrescentTheme.type.footnote,
+            color = CrescentTheme.colors.labelSecondary,
             modifier = Modifier.padding(top = 2.dp),
         )
         Spacer(Modifier.height(14.dp))
