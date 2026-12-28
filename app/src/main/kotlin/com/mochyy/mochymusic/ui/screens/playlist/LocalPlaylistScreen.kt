@@ -139,6 +139,7 @@ import com.mochyy.mochymusic.ui.component.detail.FeaturedArtistsRow
 import com.mochyy.mochymusic.ui.component.detail.PlaylistDetailScaffold
 import com.mochyy.mochymusic.ui.component.detail.PlaylistEndOfLine
 import com.mochyy.mochymusic.ui.component.detail.PlaylistHeader
+import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSearchBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistModeBar
 import com.mochyy.mochymusic.ui.component.detail.PlaylistSectionTitle
@@ -945,7 +946,7 @@ fun LocalPlaylistScreen(
                                 startInLibrary = songs.isEmpty(),
                             )
                         })
-                        .padding(start = 36.dp, end = 24.dp, top = 9.dp, bottom = 9.dp)
+                        .padding(start = PlaylistInset, end = 24.dp, top = 9.dp, bottom = 9.dp)
                         .animateItem(),
                 ) {
                     Box(
@@ -1004,7 +1005,7 @@ fun LocalPlaylistScreen(
                         PlaylistSectionTitle(title = stringResource(R.string.playlist_related))
                         Spacer(Modifier.height(9.dp))
                         LazyRow(
-                            contentPadding = PaddingValues(horizontal = 36.dp),
+                            contentPadding = PaddingValues(horizontal = PlaylistInset),
                             horizontalArrangement = Arrangement.spacedBy(15.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {

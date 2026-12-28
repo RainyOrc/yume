@@ -52,13 +52,12 @@ import com.mochyy.mochymusic.ui.component.containerTransformSource
 import com.mochyy.mochymusic.ui.component.detail.PillContent
 import com.mochyy.mochymusic.ui.component.detail.PillFill
 import com.mochyy.mochymusic.ui.component.detail.PlaylistInset
-import com.mochyy.mochymusic.ui.component.detail.PlaylistStatsStyle
-import com.mochyy.mochymusic.ui.component.detail.PlaylistTitleStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackSubtitleStyle
 import com.mochyy.mochymusic.ui.component.detail.TrackTitleStyle
 import com.mochyy.mochymusic.ui.component.detail.playlistCoverHeight
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.ArtistPageCache
@@ -93,11 +92,11 @@ internal fun ArtistSubpageHeader(
             .fillMaxWidth()
             .heightIn(min = playlistCoverHeight() * 0.975f),
     ) {
-        Column(modifier = Modifier.padding(start = PlaylistInset + 1.dp, end = PlaylistInset - 4.dp, bottom = 16.dp)) {
+        Column(modifier = Modifier.padding(start = PlaylistInset, end = PlaylistInset, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
-                    style = PlaylistTitleStyle,
+                    style = CrescentTheme.type.title1,
                     color = Color.White,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -113,9 +112,9 @@ internal fun ArtistSubpageHeader(
             if (!subtitle.isNullOrBlank()) {
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = subtitle,
-                    style = PlaylistStatsStyle,
-                    color = Color.White.copy(alpha = 0.62f),
+                    text = subtitle.uppercase(),
+                    style = CrescentTheme.type.label,
+                    color = CrescentTheme.colors.onMediaSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

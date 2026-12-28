@@ -761,7 +761,8 @@ internal fun ArtistTopBar(
                 .stableStatusBarsPadding()
                 .padding(top = 6.dp)
                 .height(47.dp)
-                .padding(start = 26.dp, end = 28.dp)
+                // Crescent gutter: the back circle sits a hair left of the 20dp text column, the avatar lines up on the right
+                .padding(start = 16.dp, end = 20.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,

@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -153,6 +155,7 @@ import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.modules.skin.ThemeDetailLayout
 import com.mochyy.mochymusic.ui.component.LookDropdownMenu
 import com.mochyy.mochymusic.ui.theme.LookTheme
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.lookFill
 import com.mochyy.mochymusic.ui.theme.rememberCoverThemeColor
 import com.mochyy.mochymusic.ui.theme.squarable
@@ -170,8 +173,8 @@ import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import com.mochyy.mochymusic.ui.utils.stableStatusBarsPadding
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
-// geometry and type from the figma playlist frames, internal so the album, artist and generated pages lien up on the same inset and type
-internal val PlaylistInset = 36.dp
+// Crescent detail gutter: 20dp like Home and Settings, shared by the album, artist and generated pages so they line up on the same inset
+internal val PlaylistInset = 20.dp
 internal val PlaylistTracking = (-0.06).em
 internal val PillContent = Color(0xFF2F2F2F)
 internal val PillFill = Color.White.copy(alpha = 0.64f)
@@ -741,7 +744,8 @@ internal fun PlaylistTopBar(
         .stableStatusBarsPadding()
         .padding(top = 6.dp)
         .height(47.dp)
-        .padding(start = 26.dp, end = 30.dp)
+        // Crescent gutter: the expanded back circle sits a hair left of the 20dp text column, the collapsed pill lands on it
+        .padding(start = 16.dp, end = 20.dp)
 
     Box(modifier = Modifier.fillMaxWidth()) {
         if (showChrome) {
@@ -894,7 +898,8 @@ private fun BackPill(
     Box(
         modifier = Modifier
             .size(width = 99.dp, height = 47.dp)
-            .graphicsLayer { translationX = with(density) { 10.dp.toPx() } * morph() }
+            // 16dp bar start + 4dp slide = the 20dp gutter, so the collapsed pill lines up with the header text
+            .graphicsLayer { translationX = with(density) { 4.dp.toPx() } * morph() }
     ) {
         // keep the glass layer at one fixed size and clip its growing capsule outline in graphicsLayer so collapsing never allocates dozens of blur render targets
         val animatedPillShape = remember(round, morph) {
@@ -1046,6 +1051,7 @@ private fun BoxScope.BackPillGlass(glassState: GlassState, tint: State<Color>) {
 }
 
 // title, creator, a stats line, then play, shuffle and add to library, an albums description takes the line under the creator, compact is for pages with no cover and below can hang a search capsule
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlaylistHeader(
     title: String,
@@ -1074,13 +1080,16 @@ fun PlaylistHeader(
     val useTerminal = !sideBySide && LookTheme.detailLayout == ThemeDetailLayout.Terminal
     val useMinimal = compact || LookTheme.detailLayout == ThemeDetailLayout.Compact || (!sideBySide && !useTerminal && playlistStyle == PlaylistStyle.MINIMAL)
     val useClassic = !sideBySide && !compact && !useTerminal && !useMinimal && playlistStyle == PlaylistStyle.CLASSIC
-    val titleInk = LookTheme.ink ?: Color.White
-    val statsInk = LookTheme.muted ?: Color.White.copy(alpha = 0.62f)
+    val crescent = CrescentTheme.colors
+    val titleInk = LookTheme.ink ?: crescent.onMediaPrimary
+    val statsInk = LookTheme.muted ?: crescent.onMediaSecondary
+    // the editorial type label reads in the accent colour, a theme's own accent or ink wins through LookTheme
+    val labelInk = LookTheme.accent ?: crescent.accent
 
     val body: @Composable () -> Unit = {
         Column(
             modifier = Modifier.padding(
-                start = PlaylistInset + 1.dp,
+                start = PlaylistInset,
                 end = PlaylistInset,
                 bottom = 14.dp,
             )
@@ -1154,36 +1163,42 @@ fun PlaylistHeader(
                         }
                     }
                 }
+                // Crescent editorial header: uppercase meta label in accent, then title1, headline creators and the footnote description
+                if (stats.isNotEmpty()) {
+                    Text(
+                        text = stats.uppercase(),
+                        style = CrescentTheme.type.label,
+                        color = labelInk,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
                 Text(
                     text = title,
-                    style = if (useMinimal) PlaylistCompactTitleStyle else PlaylistTitleStyle,
+                    style = CrescentTheme.type.title1,
                     color = titleInk,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (creators.isNotEmpty()) {
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(4.dp))
                     CreatorRow(creators, onCreatorClick)
                 }
                 if (!description.isNullOrBlank()) {
-                    Spacer(Modifier.height(5.dp))
+                    Spacer(Modifier.height(6.dp))
                     PlaylistDescription(description)
                 }
-                if (stats.isNotEmpty()) {
-                    Spacer(Modifier.height(if (description.isNullOrBlank()) 3.dp else 6.dp))
-                    Text(
-                        text = stats,
-                        style = PlaylistStatsStyle,
-                        color = statsInk,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(18.dp))
+            // Crescent action row: accent Play pill and glass circles; the trailing control rides at the far end and wraps under on narrow screens instead of squeezing the buttons
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 PlayPill(isPlaying = isPlaying, onClick = onPlayClick)
-                Spacer(Modifier.width(9.dp))
                 CircleAction(
                     icon = R.drawable.shuffle,
                     contentDescription = stringResource(R.string.shuffle),
@@ -1191,7 +1206,6 @@ fun PlaylistHeader(
                     spinOnClick = true,
                 )
                 if (onSearchClick != null) {
-                    Spacer(Modifier.width(4.dp))
                     CircleAction(
                         icon = R.drawable.search_outline,
                         contentDescription = stringResource(R.string.search_this_list),
@@ -1199,7 +1213,6 @@ fun PlaylistHeader(
                     )
                 }
                 if (isSaved != null) {
-                    Spacer(Modifier.width(4.dp))
                     CircleAction(
                         icon = if (isSaved) R.drawable.library_add_check else R.drawable.library_add,
                         contentDescription = stringResource(if (isSaved) R.string.pc_in_library else R.string.add_to_library),
@@ -1275,11 +1288,12 @@ internal val PlaylistCompactTitleStyle: TextStyle get() = PlaylistCompactTitleSt
 internal fun PlaylistDescription(text: String, modifier: Modifier = Modifier) {
     var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
+    val descriptionInk = LookTheme.muted ?: CrescentTheme.colors.onMediaSecondary
     Text(
         text = text,
-        style = PlaylistStatsStyle.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
-        color = Color.White.copy(alpha = 0.74f),
-        maxLines = if (expanded) Int.MAX_VALUE else 2,
+        style = CrescentTheme.type.footnote,
+        color = descriptionInk,
+        maxLines = if (expanded) Int.MAX_VALUE else 3,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
         modifier = modifier
@@ -1298,7 +1312,9 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
     val haptics = com.mochyy.mochymusic.ui.component.LocalMochyHaptics.current
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(50)
-    val contentTint = if (LookTheme.pureOutline) LookTheme.ink ?: Color.White else PillContent
+    val crescent = CrescentTheme.colors
+    // Crescent primary action: 44dp accent pill with accent ink; outline themes still draw their own surface and line through lookFill
+    val contentTint = if (LookTheme.pureOutline) LookTheme.ink ?: Color.White else crescent.accentInk
     val initialPlaying = remember { isPlaying }
     var everToggled by remember { mutableStateOf(false) }
     if (isPlaying != initialPlaying && !everToggled) everToggled = true
@@ -1306,15 +1322,15 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .pressBounce(interaction)
-            .height(33.dp)
+            .height(44.dp)
             .clip(shape)
-            .lookFill(PillFill, shape)
+            .lookFill(crescent.accent, shape)
             .clickable(interactionSource = interaction, indication = RemoteFocus) {
                 haptics.play(if (isPlaying) com.mochyy.mochymusic.ui.component.HapticCue.PAUSE else com.mochyy.mochymusic.ui.component.HapticCue.PLAY)
                 onClick()
             }
             .then(if (everToggled) Modifier.animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f)) else Modifier)
-            .padding(start = 21.dp, end = 17.dp)
+            .padding(start = 20.dp, end = 17.dp)
     ) {
         if (everToggled) {
             AnimatedContent(
@@ -1326,7 +1342,7 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
                     painter = painterResource(if (playing) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play),
                     contentDescription = null,
                     tint = contentTint,
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
             Spacer(Modifier.width(9.dp))
@@ -1337,7 +1353,7 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
             ) { playing ->
                 Text(
                     text = stringResource(if (playing) R.string.pause else R.string.play),
-                    style = PillLabelStyle,
+                    style = CrescentTheme.type.headline,
                     color = contentTint,
                 )
             }
@@ -1346,12 +1362,12 @@ internal fun PlayPill(isPlaying: Boolean, onClick: () -> Unit) {
                 painter = painterResource(if (isPlaying) R.drawable.ic_untitled_pause else R.drawable.ic_untitled_play),
                 contentDescription = null,
                 tint = contentTint,
-                modifier = Modifier.size(15.dp),
+                modifier = Modifier.size(16.dp),
             )
             Spacer(Modifier.width(9.dp))
             Text(
                 text = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                style = PillLabelStyle,
+                style = CrescentTheme.type.headline,
                 color = contentTint,
             )
         }
@@ -1371,14 +1387,16 @@ internal fun CircleAction(
     val interaction = remember { MutableInteractionSource() }
     val spin = if (spinOnClick) remember { Animatable(0f) } else null
     val scope = if (spinOnClick) rememberCoroutineScope() else null
-    val contentTint = if (LookTheme.pureOutline) LookTheme.ink ?: Color.White else PillContent
+    val crescent = CrescentTheme.colors
+    // Crescent secondary action: 44dp glass circle on the regular fill token; outline themes keep lookFill's surface and line
+    val contentTint = if (LookTheme.pureOutline) LookTheme.ink ?: Color.White else crescent.labelPrimary
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .pressBounce(interaction)
-            .size(33.dp)
+            .size(44.dp)
             .clip(CircleShape)
-            .lookFill(PillFill, CircleShape)
+            .lookFill(crescent.fillMedium, CircleShape)
             .clickable(interactionSource = interaction, indication = RemoteFocus) {
                 haptics.play(if (spin != null) com.mochyy.mochymusic.ui.component.HapticCue.CONFIRM else com.mochyy.mochymusic.ui.component.HapticCue.TAP)
                 if (spin != null && scope != null) {
@@ -1401,7 +1419,7 @@ internal fun CircleAction(
                     contentDescription = contentDescription,
                     tint = contentTint,
                     modifier = Modifier
-                        .size(17.dp)
+                        .size(18.dp)
                         .then(if (spin != null) Modifier.graphicsLayer { rotationZ = spin.value * 360f } else Modifier),
                 )
             }
@@ -1411,7 +1429,7 @@ internal fun CircleAction(
                 contentDescription = contentDescription,
                 tint = contentTint,
                 modifier = Modifier
-                    .size(17.dp)
+                    .size(18.dp)
                     .then(if (spin != null) Modifier.graphicsLayer { rotationZ = spin.value * 360f } else Modifier),
             )
         }
@@ -1436,6 +1454,9 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
     val shown = creators.take(3)
     val avatar = 16.dp
     val step = 11.dp
+    val crescent = CrescentTheme.colors
+    // Crescent artist line: headline in the accent colour when the creator is a link, secondary otherwise
+    val creatorInk = if (onClick != null) LookTheme.accent ?: crescent.accent else LookTheme.muted ?: crescent.onMediaSecondary
     Row(
         verticalAlignment = Alignment.CenterVertically,
         // the lead creator opens; an album by several artists leads with the first of them
@@ -1470,8 +1491,8 @@ private fun CreatorRow(creators: List<CreatorUi>, onClick: ((CreatorUi) -> Unit)
                     creators.size - 2,
                 )
             },
-            style = PlaylistCreatorStyle,
-            color = Color.White.copy(alpha = 0.88f),
+            style = CrescentTheme.type.headline,
+            color = creatorInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

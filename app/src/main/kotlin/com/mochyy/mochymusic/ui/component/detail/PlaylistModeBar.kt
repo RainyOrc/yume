@@ -99,7 +99,8 @@ internal fun PlaylistModeBarRow(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         when (mode) {
             is PlaylistModeBar.Select -> {
-                SelectTitle(count = mode.count, modifier = Modifier.padding(start = 10.dp))
+                // 16dp bar start + 4dp = the 20dp gutter, so the title lines up with the header text
+                SelectTitle(count = mode.count, modifier = Modifier.padding(start = 4.dp))
                 Spacer(Modifier.weight(1f))
                 SelectAllPill(allSelected = mode.allSelected, onClick = mode.onToggleAll)
                 Spacer(Modifier.width(8.dp))
