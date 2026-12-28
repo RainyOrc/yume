@@ -31,11 +31,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.screens.search.SearchColors
 import com.mochyy.mochymusic.ui.screens.search.SearchHorizontalPadding
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.LibraryShelfKind
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 
@@ -49,9 +48,13 @@ enum class LibraryTab(val labelRes: Int, val shelf: LibraryShelfKind? = null) {
     Imported(R.string.library_tab_imported),
 }
 
-internal val ChipTrack = Color(0xFF161618)
-internal val Chip = Color(0xFF232326)
-internal val ChipSelected = Color(0xFF3D3D41)
+// Crescent segmented track: surface.2 capsule, unselected chips stay transparent, the picked thumb is surface.4
+internal val ChipTrack: Color
+    @Composable get() = CrescentTheme.colors.surface2
+internal val Chip: Color
+    @Composable get() = Color.Transparent
+internal val ChipSelected: Color
+    @Composable get() = CrescentTheme.colors.surface4
 
 private val ChipTrackPadding = 3.dp
 private val ChipGap = 4.dp
@@ -120,6 +123,7 @@ fun LibraryTabChips(
 @Composable
 private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (LibraryTab) -> Unit) {
     val haptics = com.mochyy.mochymusic.ui.component.LocalMochyHaptics.current
+    val crescent = CrescentTheme.colors
     val background by animateColorAsState(
         targetValue = if (isSelected) ChipSelected else Chip,
         animationSpec = tween(220),
@@ -139,14 +143,17 @@ private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (Libr
                     onSelect(tab)
                 },
             )
-            .heightIn(min = 28.dp)
+            .heightIn(min = 30.dp)
             .padding(horizontal = 14.dp, vertical = 5.dp),
     ) {
         Text(
             text = stringResource(tab.labelRes),
-            color = if (isSelected) SearchColors.Primary else SearchColors.Primary.copy(alpha = 0.72f),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
+            // Crescent segmented label: subhead 14sp, picked one W600 primary, the rest secondary
+            style = CrescentTheme.type.subhead.copy(
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+            color = if (isSelected) crescent.labelPrimary else crescent.labelSecondary,
+            maxLines = 1,
         )
     }
 }
@@ -154,12 +161,11 @@ private fun LibraryTabChip(tab: LibraryTab, isSelected: Boolean, onSelect: (Libr
 /** "ALL MUSIC", "PLAYLISTS": a small caps label over a group of cards. */
 @Composable
 fun LibraryCapsLabel(text: String, modifier: Modifier = Modifier) {
+    // Crescent caps section label: label 11sp, secondary
     Text(
         text = text.uppercase(),
-        color = SearchColors.Primary,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.4.sp,
+        style = CrescentTheme.type.label,
+        color = CrescentTheme.colors.labelSecondary,
         modifier = modifier.padding(horizontal = SearchHorizontalPadding),
     )
 }
@@ -167,21 +173,21 @@ fun LibraryCapsLabel(text: String, modifier: Modifier = Modifier) {
 /** The small centred pill at the bottom of a tab that opens its Manage sheet. */
 @Composable
 fun LibraryManagePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val crescent = CrescentTheme.colors
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .clip(RoundedCornerShape(percent = 50))
-                .background(Color(0xFF2E2E31))
+                .background(crescent.surface2)
                 .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = 30.dp)
+                .heightIn(min = 32.dp)
                 .padding(horizontal = 18.dp, vertical = 6.dp),
         ) {
             Text(
                 text = text,
-                color = SearchColors.Primary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = CrescentTheme.type.subhead,
+                color = crescent.labelPrimary,
             )
         }
     }
