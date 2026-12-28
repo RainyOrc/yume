@@ -826,6 +826,24 @@ internal fun PlaylistTopBar(
     }
 }
 
+// the collapsed bar's title fades in on its own, declared outside the bar's Row so the layout DSL marker never hides the top-level AnimatedVisibility
+@Composable
+private fun CollapsedBarTitle(visible: Boolean, title: String?) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(120)),
+        exit = fadeOut(tween(120)),
+    ) {
+        Text(
+            text = title.orEmpty(),
+            style = CrescentTheme.type.headline,
+            color = LookTheme.ink ?: Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /** back (with the mini cover once collapsed) on the left, the collapsed title and compact play in the middle, the dots on the right */
 @Composable
 private fun PlaylistNormalBarRow(
@@ -867,19 +885,10 @@ private fun PlaylistNormalBarRow(
                 .padding(start = 10.dp, end = 8.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            AnimatedVisibility(
+            CollapsedBarTitle(
                 visible = collapsed && collapsedTitle != null,
-                enter = fadeIn(tween(120)),
-                exit = fadeOut(tween(120)),
-            ) {
-                Text(
-                    text = collapsedTitle.orEmpty(),
-                    style = CrescentTheme.type.headline,
-                    color = LookTheme.ink ?: Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+                title = collapsedTitle,
+            )
         }
         if (onCollapsedPlayClick != null) {
             val crescent = CrescentTheme.colors
