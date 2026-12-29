@@ -20,13 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.mochyy.mochymusic.module.monochrome.MonochromeModule
@@ -46,8 +44,7 @@ import com.mochyy.mochymusic.ui.component.SheetOptionRow
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 import com.mochyy.mochymusic.ui.screens.settings.ChoiceMark
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.StackIconView
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 
 internal data class AddableProvider(
@@ -153,7 +150,7 @@ private fun ProviderQualitySheetBody(
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .clip(RoundedCornerShape(18.dp)),
+                .clip(CrescentTheme.shapes.card),
             contentAlignment = Alignment.Center,
         ) {
             StackIconView(row.icon, row.name, size = 64)
@@ -161,16 +158,13 @@ private fun ProviderQualitySheetBody(
         Spacer(Modifier.height(2.dp))
         Text(
             text = row.name,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            color = Color.White,
+            style = CrescentTheme.type.title3,
+            color = CrescentTheme.colors.labelPrimary,
             textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(if (slot == Slot.Download) R.string.aq_sheet_download_sub else R.string.aq_sheet_stream_sub),
-            fontFamily = InterFontFamily,
-            fontSize = 13.sp,
+            style = CrescentTheme.type.footnote,
             color = MutedText,
             textAlign = TextAlign.Center,
         )
@@ -214,7 +208,7 @@ private fun ProviderQualitySheetBody(
                     Icon(
                         painter = painterResource(R.drawable.navigate_next),
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.45f),
+                        tint = CrescentTheme.colors.labelTertiary,
                         modifier = Modifier.size(18.dp),
                     )
                 },
@@ -229,10 +223,7 @@ private fun ProviderQualitySheetBody(
 private fun FormatValue(tags: List<String>) {
     Text(
         text = tags.joinToString(" · "),
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        letterSpacing = 0.3.sp,
+        style = CrescentTheme.type.label,
         color = MutedText,
         maxLines = 1,
     )
@@ -262,8 +253,7 @@ internal fun PopupSheetState.showAddProviderSheet(
             if (candidates.isEmpty()) {
                 Text(
                     text = stringResource(R.string.aq_add_provider_empty),
-                    fontFamily = InterFontFamily,
-                    fontSize = 13.sp,
+                    style = CrescentTheme.type.footnote,
                     color = MutedText,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                 )
@@ -277,7 +267,7 @@ internal fun PopupSheetState.showAddProviderSheet(
                             Icon(
                                 painter = painterResource(R.drawable.add),
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.70f),
+                                tint = CrescentTheme.colors.labelSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
                         },
@@ -297,7 +287,7 @@ internal fun PopupSheetState.showAddProviderSheet(
                     Icon(
                         painter = painterResource(R.drawable.navigate_next),
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.45f),
+                        tint = CrescentTheme.colors.labelTertiary,
                         modifier = Modifier.size(18.dp),
                     )
                 },

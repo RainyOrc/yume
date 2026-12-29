@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -64,7 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AudioQuality
@@ -80,20 +80,15 @@ import com.mochyy.mochymusic.ui.component.HapticCue
 import com.mochyy.mochymusic.ui.component.LocalMochyHaptics
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.StackIconView
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val BoardSurface = Color(0xFF111113)
-private val BoardDot = Color.White.copy(alpha = 0.065f)
-private val ProviderCardSurface = Color(0xFF1D1D20)
-private val ProviderCardLifted = Color(0xFF27272B)
-private val StepCircleBg = Color(0xFF28282C)
-private val DeleteTrayBg = Color(0xFF3E181B)
-private val DeleteIconTint = Color(0xFFFF6961)
-internal val MutedText = Color.White.copy(alpha = 0.54f)
+internal val MutedText: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = CrescentTheme.colors.labelSecondary
 
 @Composable
 internal fun ProviderOrderBoard(
@@ -108,6 +103,8 @@ internal fun ProviderOrderBoard(
 ) {
     val haptics = LocalMochyHaptics.current
     val density = LocalDensity.current
+    val colors = CrescentTheme.colors
+    val shapes = CrescentTheme.shapes
     val fontExtra = 18.dp * (density.fontScale - 1f).coerceAtLeast(0f)
     val badgeSize = 26.dp
     val badgeToCardGap = 10.dp
@@ -166,8 +163,8 @@ internal fun ProviderOrderBoard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .boardDots()
+            .clip(shapes.artwork)
+            .boardDots(surface = colors.bgBase, dot = colors.separator)
             .padding(16.dp),
     ) {
         if (items.isEmpty()) {
@@ -175,14 +172,13 @@ internal fun ProviderOrderBoard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(104.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(shapes.card)
                     .clickable(onClick = onEmptyClick),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(R.string.aq_empty_order),
-                    fontFamily = InterFontFamily,
-                    fontSize = 13.sp,
+                    style = CrescentTheme.type.footnote,
                     color = MutedText,
                     textAlign = TextAlign.Center,
                 )
@@ -197,7 +193,7 @@ internal fun ProviderOrderBoard(
                         // the line that strings the numbers together, behind the cards
                         val lineEnd = (items.size - 1) * slotPx + badgeRowPx + 10.dp.toPx()
                         drawLine(
-                            color = Color.White.copy(alpha = 0.14f),
+                            color = colors.separatorStrong,
                             start = Offset(badgeCenterX, badgeRadiusPx),
                             end = Offset(badgeCenterX, lineEnd.coerceAtMost(size.height)),
                             strokeWidth = 1.8.dp.toPx(),
@@ -212,7 +208,7 @@ internal fun ProviderOrderBoard(
                             .offset { IntOffset(0, (slotIndex * slotPx).roundToInt()) }
                             .size(badgeSize)
                             .clip(CircleShape)
-                            .background(StepCircleBg),
+                            .background(colors.surface3),
                         contentAlignment = Alignment.Center,
                     ) {
                         AnimatedContent(
@@ -226,10 +222,8 @@ internal fun ProviderOrderBoard(
                         ) { n ->
                             Text(
                                 text = "$n",
-                                fontFamily = InterFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = Color.White,
+                                style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.Bold),
+                                color = colors.labelPrimary,
                             )
                         }
                     }
@@ -312,6 +306,8 @@ private fun SwipeableProviderCard(
     val haptics = LocalMochyHaptics.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val colors = CrescentTheme.colors
+    val cardShape = CrescentTheme.shapes.hero
     val deleteThresholdPx = with(density) { 88.dp.toPx() }
     val maxSwipePx = with(density) { 140.dp.toPx() }
     val swipeX = remember { Animatable(0f) }
@@ -325,7 +321,7 @@ private fun SwipeableProviderCard(
     }
 
     val cardBg by animateColorAsState(
-        targetValue = if (lifted > 0.2f) ProviderCardLifted else ProviderCardSurface,
+        targetValue = if (lifted > 0.2f) colors.surface3 else colors.surface2,
         animationSpec = tween(160),
         label = "cardBg",
     )
@@ -339,7 +335,7 @@ private fun SwipeableProviderCard(
                 scaleX = 1f + 0.025f * lifted
                 scaleY = 1f + 0.025f * lifted
                 shadowElevation = 22f * lifted
-                shape = RoundedCornerShape(22.dp)
+                shape = cardShape
                 clip = true
             }
             // the swipe sits on the box that stays put, so the card sliding under the finger doesn't feed back into the drag
@@ -375,7 +371,7 @@ private fun SwipeableProviderCard(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(DeleteTrayBg.copy(alpha = reveal))
+                    .background(colors.danger.copy(alpha = 0.24f * reveal))
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
@@ -384,7 +380,7 @@ private fun SwipeableProviderCard(
                 Icon(
                     painter = painterResource(R.drawable.delete),
                     contentDescription = stringResource(R.string.aq_remove_from_order),
-                    tint = DeleteIconTint.copy(alpha = reveal),
+                    tint = colors.danger.copy(alpha = reveal),
                     modifier = Modifier
                         .size(20.dp)
                         .graphicsLayer {
@@ -395,10 +391,8 @@ private fun SwipeableProviderCard(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.aq_remove_from_order),
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    color = DeleteIconTint.copy(alpha = reveal),
+                    style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.danger.copy(alpha = reveal),
                 )
             }
         }
@@ -407,7 +401,7 @@ private fun SwipeableProviderCard(
             modifier = Modifier
                 .fillMaxSize()
                 .offset { IntOffset(swipeX.value.roundToInt(), 0) }
-                .clip(RoundedCornerShape(22.dp))
+                .clip(cardShape)
                 .background(cardBg)
                 .clickable(onClick = onOpenQuality)
                 .padding(horizontal = 16.dp),
@@ -424,10 +418,8 @@ private fun SwipeableProviderCard(
             ) {
                 Text(
                     text = row.name,
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = Color.White,
+                    style = CrescentTheme.type.headline,
+                    color = colors.labelPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -452,7 +444,7 @@ private fun SwipeableProviderCard(
                 Icon(
                     painter = painterResource(R.drawable.settings),
                     contentDescription = stringResource(R.string.aq_module_settings, row.name),
-                    tint = Color.White.copy(alpha = 0.68f),
+                    tint = colors.labelSecondary,
                     modifier = Modifier.size(22.dp),
                 )
             }
@@ -462,18 +454,17 @@ private fun SwipeableProviderCard(
 
 @Composable
 private fun FormatChip(label: String) {
+    val colors = CrescentTheme.colors
+    val shapes = CrescentTheme.shapes
     Box(
         modifier = Modifier
-            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(5.dp))
+            .border(1.dp, colors.separatorStrong, shapes.controlS)
             .padding(horizontal = 6.dp, vertical = 2.dp),
     ) {
         Text(
             text = label,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 9.sp,
-            letterSpacing = 0.4.sp,
-            color = Color.White.copy(alpha = 0.64f),
+            style = CrescentTheme.type.tabLabel,
+            color = colors.labelSecondary,
             maxLines = 1,
         )
     }
@@ -533,16 +524,16 @@ internal fun formatTags(id: String, slot: Slot, picked: String?, pickedLabel: St
 }
 
 // the board's dots: one small tile repeated by a shader, so dragging a card never draws hundreds of circles again
-private fun Modifier.boardDots(): Modifier = drawWithCache {
+private fun Modifier.boardDots(surface: Color, dot: Color): Modifier = drawWithCache {
     val step = 18.dp.toPx().roundToInt().coerceAtLeast(6)
     val bitmap = android.graphics.Bitmap.createBitmap(step, step, android.graphics.Bitmap.Config.ARGB_8888)
     android.graphics.Canvas(bitmap).drawCircle(
         step / 2f, step / 2f, 1.4.dp.toPx(),
-        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = BoardDot.toArgb() },
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = dot.toArgb() },
     )
     val brush = ShaderBrush(android.graphics.BitmapShader(bitmap, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT))
     onDrawBehind {
-        drawRect(BoardSurface)
+        drawRect(surface)
         drawRect(brush)
     }
 }
