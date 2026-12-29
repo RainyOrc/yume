@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.SignalPathKey
@@ -25,7 +24,7 @@ import com.mochyy.mochymusic.ui.player.info.describeSignal
 import com.mochyy.mochymusic.ui.player.info.findSignal
 import com.mochyy.mochymusic.ui.player.info.rememberPassFacts
 import com.mochyy.mochymusic.ui.player.info.rememberStatsInput
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberPreference
 
 /** the signal path switch on dac's stuff, with the playing song's integrity check right under it while it's on */
@@ -41,10 +40,8 @@ internal fun SignalPathCard(service: MusicService?) {
         )
         Text(
             text = stringResource(R.string.signal_path_option_desc),
-            fontFamily = InterFontFamily,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-            color = LabColors.Secondary,
+            style = CrescentTheme.type.footnote,
+            color = CrescentTheme.colors.labelSecondary,
             modifier = Modifier.padding(horizontal = 6.dp),
         )
         LabCollapsible(on && service != null) {
@@ -64,10 +61,8 @@ private fun LiveIntegrity(service: MusicService) {
         if (input == null) {
             Text(
                 text = stringResource(R.string.signal_path_idle),
-                fontFamily = InterFontFamily,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                color = LabColors.Secondary,
+                style = CrescentTheme.type.footnote,
+                color = CrescentTheme.colors.labelSecondary,
             )
             return@LabPanel
         }
@@ -76,9 +71,10 @@ private fun LiveIntegrity(service: MusicService) {
         val context = LocalContext.current
         val verdict = remember(input, pass, levels) { findSignal(input, pass, levels) }
         val checks = remember(verdict, input) { describeSignal(context, verdict, input) }
+        val colors = CrescentTheme.colors
         // its own column, so the panel's row spacing doesn't pull the score and its bar apart
         Column {
-            SignalIntegrityContent(verdict.score, checks, ink = LabColors.Primary, muted = LabColors.Secondary)
+            SignalIntegrityContent(verdict.score, checks, ink = colors.labelPrimary, muted = colors.labelSecondary)
         }
     }
 }

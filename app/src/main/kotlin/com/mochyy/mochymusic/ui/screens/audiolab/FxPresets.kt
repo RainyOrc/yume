@@ -20,19 +20,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 
 @Composable
@@ -55,11 +51,8 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
     Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.fx_presets),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            letterSpacing = (-0.02).em,
-            color = Color.White,
+            style = CrescentTheme.type.title3,
+            color = CrescentTheme.colors.labelPrimary,
             modifier = Modifier.weight(1f),
         )
         pickedId?.let { id -> LabTextAction(stringResource(R.string.edit), R.drawable.edit) { edit(id) } }
@@ -85,15 +78,15 @@ private fun AddPresetButton(onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(38.dp)
+            .size(34.dp)
             .clip(CircleShape)
-            .background(LabColors.Chip)
+            .background(CrescentTheme.colors.fillSubtle)
             .clickable(remember { MutableInteractionSource() }, RemoteFocus, role = Role.Button, onClick = onClick),
     ) {
         Icon(
             painterResource(R.drawable.add),
             contentDescription = stringResource(R.string.preset_sheet_new),
-            tint = Color.White,
+            tint = CrescentTheme.colors.labelPrimary,
             modifier = Modifier.size(18.dp),
         )
     }

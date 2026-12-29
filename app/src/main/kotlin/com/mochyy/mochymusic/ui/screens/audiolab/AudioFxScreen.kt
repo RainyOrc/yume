@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
@@ -50,8 +49,7 @@ import com.mochyy.mochymusic.eq.MinSpeed
 import com.mochyy.mochymusic.eq.ReverbPresets
 import com.mochyy.mochymusic.eq.audio.SpatialMode
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlinx.coroutines.Dispatchers
@@ -182,7 +180,8 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                     { v -> viewModel.updateLoudness { it.copy(compression = (v * 100).roundToInt() / 100f) } }, 0f..1f)
                 Text(
                     stringResource(R.string.fx_compression_note),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -201,8 +200,8 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                 LabPanel {
                     Text(
                         stringResource(R.string.fx_replaygain),
-                        fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.3.sp,
-                        color = LabColors.Secondary,
+                        style = CrescentTheme.type.label,
+                        color = CrescentTheme.colors.labelSecondary,
                     )
                     LabChips(
                         chips = listOf(LabChip("track", stringResource(R.string.fx_rg_track)), LabChip("album", stringResource(R.string.fx_rg_album))),
@@ -217,7 +216,8 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                         { v -> viewModel.updateNormalize { it.copy(preampDb = (v * 2).roundToInt() / 2f) } }, -6f..6f)
                     Text(
                         stringResource(R.string.fx_replaygain_note),
-                        fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                        style = CrescentTheme.type.footnote,
+                        color = CrescentTheme.colors.labelSecondary,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
@@ -282,7 +282,8 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
                         { v -> viewModel.updateSpatial { it.copy(amount = v) } }, 0f..1f)
                     Text(
                         stringResource(R.string.fx_speakers_note),
-                        fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                        style = CrescentTheme.type.footnote,
+                        color = CrescentTheme.colors.labelSecondary,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
@@ -292,7 +293,8 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
             {
                 Text(
                     stringResource(R.string.stage_spatial_note),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 )
             }
@@ -339,7 +341,8 @@ private fun AtmosCard(viewModel: AudioLabViewModel) {
         footer = {
             Text(
                 stringResource(R.string.atmos_streaming_note),
-                fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                style = CrescentTheme.type.footnote,
+                color = CrescentTheme.colors.labelSecondary,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
             )
             device?.let { support ->
@@ -377,9 +380,16 @@ private fun spatializerState(context: Context): Int = runCatching {
 @Composable
 private fun SupportPill(label: String, value: String) {
     Column {
-        Text(label.uppercase(), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
-            letterSpacing = 1.sp, color = LabColors.Faint)
-        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = LabColors.Secondary)
+        Text(
+            label.uppercase(),
+            style = CrescentTheme.type.label,
+            color = CrescentTheme.colors.labelTertiary,
+        )
+        Text(
+            value,
+            style = CrescentTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+            color = CrescentTheme.colors.labelSecondary,
+        )
     }
 }
 
@@ -424,16 +434,22 @@ private fun SpeedCard(viewModel: AudioLabViewModel) {
         header = {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.fx_speed_title), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White)
+                    Text(
+                        stringResource(R.string.fx_speed_title),
+                        style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+                        color = CrescentTheme.colors.labelPrimary,
+                    )
                     Text(
                         stringResource(if (playback.preservePitch) R.string.fx_pitch_stays else R.string.fx_pitch_follows),
-                        fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary,
+                        style = CrescentTheme.type.footnote,
+                        color = CrescentTheme.colors.labelSecondary,
                     )
                 }
                 StepButton("−") { viewModel.updatePlayback { it.copy(speed = ((it.speed - 0.05f) * 100).roundToInt() / 100f) } }
                 Text(
                     String.format("%.2f×", playback.speed),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White,
+                    style = CrescentTheme.type.headline.copy(fontWeight = FontWeight.Bold),
+                    color = CrescentTheme.colors.labelPrimary,
                     modifier = Modifier.padding(horizontal = 10.dp),
                 )
                 StepButton("+") { viewModel.updatePlayback { it.copy(speed = ((it.speed + 0.05f) * 100).roundToInt() / 100f) } }
@@ -507,10 +523,18 @@ private const val SpeedAnchorHoldMs = 900L
 @Composable
 private fun StepButton(label: String, onClick: () -> Unit) {
     Box(
-        modifier = Modifier.size(32.dp).clip(CircleShape).background(LabColors.Row).clickable(onClick = onClick),
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(CrescentTheme.colors.surface2)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+        Text(
+            label,
+            style = CrescentTheme.type.headline.copy(fontWeight = FontWeight.Bold),
+            color = CrescentTheme.colors.labelPrimary,
+        )
     }
 }
 
@@ -549,7 +573,8 @@ private fun VolumeCard(viewModel: AudioLabViewModel) {
                     { v -> viewModel.updateVolume { it.copy(limit = (v * 100).roundToInt() / 100f) } }, 0.2f..1f)
                 Text(
                     stringResource(R.string.fx_volume_note),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = LabColors.Secondary,
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }

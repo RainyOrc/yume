@@ -2,15 +2,12 @@ package com.mochyy.mochymusic.ui.screens.audiolab
 
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -23,26 +20,22 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.EightDSettings
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.component.damageBoundary
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlinx.coroutines.flow.first
 import kotlin.math.PI
@@ -67,18 +60,14 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.eight_d_title),
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
-                    color = LabColors.Primary,
+                    style = CrescentTheme.type.headline,
+                    color = CrescentTheme.colors.labelPrimary,
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
                     stringResource(R.string.eight_d_description),
-                    fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    color = LabColors.Secondary,
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                 )
             }
             IconButton(
@@ -88,11 +77,11 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
                 Icon(
                     painter = painterResource(R.drawable.refresh),
                     contentDescription = stringResource(R.string.eight_d_reset),
-                    tint = LabColors.Secondary,
+                    tint = CrescentTheme.colors.labelSecondary,
                     modifier = Modifier.size(20.dp),
                 )
             }
-            AppSwitch(
+            CrescentSwitch(
                 checked = enabled,
                 onCheckedChange = { on -> viewModel.updateEightD { it.copy(enabled = on) } },
             )
@@ -101,27 +90,28 @@ internal fun EightDAudioCard(viewModel: AudioLabViewModel) {
         Spacer(Modifier.height(12.dp))
         OrbitIndicator(settings)
         Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilterChip(
-                selected = settings.matches(Chill),
-                onClick = { viewModel.updateEightD { Chill } },
-                label = { Text(stringResource(R.string.eight_d_preset_chill), maxLines = 1) },
-            )
-            FilterChip(
-                selected = settings.matches(Balanced),
-                onClick = { viewModel.updateEightD { Balanced } },
-                label = { Text(stringResource(R.string.eight_d_preset_balanced), maxLines = 1) },
-            )
-            FilterChip(
-                selected = settings.matches(Extreme),
-                onClick = { viewModel.updateEightD { Extreme } },
-                label = { Text(stringResource(R.string.eight_d_preset_extreme), maxLines = 1) },
-            )
-        }
+        LabChips(
+            chips = listOf(
+                LabChip("chill", stringResource(R.string.eight_d_preset_chill)),
+                LabChip("balanced", stringResource(R.string.eight_d_preset_balanced)),
+                LabChip("extreme", stringResource(R.string.eight_d_preset_extreme)),
+            ),
+            selectedKey = when {
+                settings.matches(Chill) -> "chill"
+                settings.matches(Balanced) -> "balanced"
+                settings.matches(Extreme) -> "extreme"
+                else -> null
+            },
+            onSelect = { key ->
+                viewModel.updateEightD {
+                    when (key) {
+                        "chill" -> Chill
+                        "balanced" -> Balanced
+                        else -> Extreme
+                    }
+                }
+            },
+        )
         Spacer(Modifier.height(4.dp))
         LabPanel {
             LabSlider(
@@ -190,10 +180,12 @@ private fun OrbitIndicator(settings: EightDSettings) {
     }
 
     // the angle is only read in draw, so the turning dot repaints this box and never recomposes the card
+    val colors = CrescentTheme.colors
+    val line = colors.separatorStrong
+    val ink = colors.labelPrimary
     Canvas(Modifier.fillMaxWidth().height(148.dp).damageBoundary()) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val radius = minOf(size.width * 0.34f, size.height * 0.43f)
-        val line = LabColors.StageLine
         repeat(3) { index ->
             drawCircle(
                 color = line,
@@ -212,20 +204,20 @@ private fun OrbitIndicator(settings: EightDSettings) {
             center.y + sin(radians) * orbitRadius,
         )
         drawLine(
-            color = Color.White.copy(alpha = if (settings.enabled) 0.32f else 0.12f),
+            color = ink.copy(alpha = if (settings.enabled) 0.32f else 0.12f),
             start = center,
             end = source,
             strokeWidth = 1.dp.toPx(),
         )
         drawCircle(
-            color = Color.White.copy(alpha = if (settings.enabled) 1f else 0.35f),
+            color = ink.copy(alpha = if (settings.enabled) 1f else 0.35f),
             radius = 5.dp.toPx(),
             center = source,
         )
 
         val headsetRadius = radius * 0.22f
         drawArc(
-            color = Color.White,
+            color = ink,
             startAngle = 200f,
             sweepAngle = 140f,
             useCenter = false,
@@ -234,12 +226,12 @@ private fun OrbitIndicator(settings: EightDSettings) {
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
         )
         drawRoundRect(
-            color = Color.White,
+            color = ink,
             topLeft = Offset(center.x - headsetRadius, center.y - 2.dp.toPx()),
             size = Size(5.dp.toPx(), 13.dp.toPx()),
         )
         drawRoundRect(
-            color = Color.White,
+            color = ink,
             topLeft = Offset(center.x + headsetRadius - 5.dp.toPx(), center.y - 2.dp.toPx()),
             size = Size(5.dp.toPx(), 13.dp.toPx()),
         )

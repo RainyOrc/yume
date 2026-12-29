@@ -16,17 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.update.SheetPrimaryButton
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 
 // asked right when passthrough goes on while something still changes the sound, so nobody has to find the card further down to learn why nothing happened
 fun PopupSheetState.showPassBlockersOffer(blockers: Set<PassBlocker>, onTurnOff: () -> Unit) {
@@ -55,23 +53,24 @@ private fun PassBlockersOfferContent(blockers: Set<PassBlocker>) {
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.audiopass_offer_title),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp,
-            letterSpacing = (-0.6).sp, color = Color.White,
+            style = CrescentTheme.type.title2,
+            color = CrescentTheme.colors.labelPrimary,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.audiopass_offer_body),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 19.sp,
-            color = LabColors.Secondary,
+            style = CrescentTheme.type.subhead,
+            color = CrescentTheme.colors.labelSecondary,
         )
         Spacer(Modifier.height(14.dp))
         PassBlocker.entries.filter { it in blockers }.forEach { blocker ->
             Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(Color.White))
+                Box(Modifier.size(6.dp).clip(CircleShape).background(CrescentTheme.colors.labelPrimary))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(blocker.label),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White,
+                    style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+                    color = CrescentTheme.colors.labelPrimary,
                 )
             }
         }
