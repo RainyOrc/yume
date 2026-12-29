@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -32,20 +31,16 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.data.FilterType
 import com.mochyy.mochymusic.eq.data.ParametricEQBand
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSectionLabel
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.frequencyLabel
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -61,7 +56,8 @@ fun EqBandsSection(
         Spacer(Modifier.height(10.dp))
         Text(
             stringResource(R.string.eqx_bands_hint),
-            fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Faint,
+            style = CrescentTheme.type.footnote,
+            color = CrescentTheme.colors.labelSecondary,
             modifier = Modifier.padding(horizontal = 6.dp),
         )
     }
@@ -81,16 +77,18 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
     val currentOnGain by rememberUpdatedState(onGain)
     var active by remember { mutableIntStateOf(-1) }
 
-    val valueStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = LabColors.Secondary)
-    val freqStyle = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = LabColors.Faint)
+    val colors = CrescentTheme.colors
+    val cardShape = CrescentTheme.shapes.card
+    val valueStyle = CrescentTheme.type.label.copy(fontWeight = FontWeight.SemiBold, color = colors.labelSecondary)
+    val freqStyle = CrescentTheme.type.label.copy(fontWeight = FontWeight.SemiBold, color = colors.labelTertiary)
 
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(280.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp))
+            .clip(cardShape)
+            .background(colors.bgBase)
+            .border(1.dp, colors.separator, cardShape)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -149,7 +147,7 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
         val zero = y(0.0)
 
         drawLine(
-            Color.White.copy(alpha = 0.14f), Offset(10.dp.toPx(), zero), Offset(size.width - 10.dp.toPx(), zero),
+            colors.separatorStrong, Offset(10.dp.toPx(), zero), Offset(size.width - 10.dp.toPx(), zero),
             1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())),
         )
 
@@ -170,7 +168,7 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
                     )
                 }
             }
-            drawPath(path, Color.White.copy(alpha = 0.28f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(path, colors.labelTertiary.copy(alpha = 0.55f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
         }
 
         val trackWidth = 4.dp.toPx()
@@ -178,9 +176,9 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
             val node = nodes[i]
             val cx = colWidth * (c + 0.5f)
             val isActive = c == active
-            val color = if (node.enabled) LabColors.node(i) else LabColors.Faint
+            val color = if (node.enabled) colors.accent else colors.labelTertiary
             drawRoundRect(
-                Color.White.copy(alpha = 0.08f),
+                colors.separator,
                 Offset(cx - trackWidth / 2, top), Size(trackWidth, bottom - top), CornerRadius(trackWidth / 2),
             )
             val gy = y(node.gain)
@@ -191,13 +189,13 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
             val thumbW = (if (isActive) 28.dp else 24.dp).toPx()
             val thumbH = (if (isActive) 14.dp else 12.dp).toPx()
             drawRoundRect(
-                Color.White,
+                colors.labelPrimary,
                 Offset(cx - thumbW / 2, gy - thumbH / 2), Size(thumbW, thumbH), CornerRadius(thumbH / 2),
             )
             val value = measurer.measure(
                 (if (node.gain > 0) "+" else "") + (if (node.gain == node.gain.roundToInt().toDouble()) node.gain.roundToInt().toString()
                 else String.format("%.1f", node.gain)),
-                if (isActive) valueStyle.copy(color = Color.White) else valueStyle,
+                if (isActive) valueStyle.copy(color = colors.labelPrimary) else valueStyle,
             )
             drawText(value, topLeft = Offset(cx - value.size.width / 2f, top - value.size.height - 8.dp.toPx()))
             val freq = measurer.measure(frequencyLabel(node.frequency).removeSuffix("Hz"), freqStyle)
