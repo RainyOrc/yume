@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.constants.HomeStyle
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.PlaylistStyle
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.squarable
 
 internal val PreviewWidth = 133.dp
@@ -58,6 +58,15 @@ internal fun PreviewFrame(
     floating: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val footColor = CrescentTheme.colors.surface1
+    val sinkingFoot = Modifier.drawWithCache {
+        val top = size.height * 0.72f
+        val foot = Brush.verticalGradient(0f to Color.Transparent, 1f to footColor, startY = top, endY = size.height)
+        onDrawWithContent {
+            drawContent()
+            drawRect(foot, topLeft = Offset(0f, top))
+        }
+    }
     Box(
         modifier = modifier
             .padding(top = top, end = 18.dp, bottom = if (floating) 18.dp else 0.dp)
@@ -65,21 +74,12 @@ internal fun PreviewFrame(
             .fillMaxHeight()
             .clip(if (floating) FloatingFrameShape else FrameShape)
             .background(FrameFill)
-            .then(if (floating) Modifier else SinkingFoot),
+            .then(if (floating) Modifier else sinkingFoot),
         content = content,
     )
 }
 
 private val FloatingFrameShape by squarable { RoundedCornerShape(15.dp) }
-
-private val SinkingFoot = Modifier.drawWithCache {
-    val top = size.height * 0.72f
-    val foot = Brush.verticalGradient(0f to Color.Transparent, 1f to LabColors.Card, startY = top, endY = size.height)
-    onDrawWithContent {
-        drawContent()
-        drawRect(foot, topLeft = Offset(0f, top))
-    }
-}
 
 @Composable
 internal fun PlaylistStylePreview(style: PlaylistStyle, coverRadius: Dp) {

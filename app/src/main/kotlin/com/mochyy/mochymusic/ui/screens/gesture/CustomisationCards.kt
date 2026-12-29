@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,7 +59,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.PlayerStyle
@@ -99,20 +99,14 @@ private val SwatchHeight = 135.dp
 private val ArcGap = 19.dp
 private val ArcTail = 12.dp
 
-private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 14.sp, letterSpacing = (-0.03).em),
-)
-internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
+internal val CardLabelStyle: TextStyle
+    @Composable @ReadOnlyComposable get() = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold)
 
-private val SmallLabelStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = (-0.01).em),
-)
-internal val SmallLabelStyle: TextStyle get() = SmallLabelStyleCache.current()
+internal val SmallLabelStyle: TextStyle
+    @Composable @ReadOnlyComposable get() = CrescentTheme.type.tabLabel
 
-private val CaptionStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
-    TextStyle(fontWeight = FontWeight.Medium, fontSize = 10.sp, letterSpacing = (-0.01).em),
-)
-internal val CaptionStyle: TextStyle get() = CaptionStyleCache.current()
+internal val CaptionStyle: TextStyle
+    @Composable @ReadOnlyComposable get() = CrescentTheme.type.caption
 
 // the card and slider that set how round covers are across the app
 @Composable
@@ -236,10 +230,8 @@ internal fun CustomiseSliderCard(
     }
 }
 
-private val SliderTitleStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = (-0.03).em),
-)
-private val SliderTitleStyle: TextStyle get() = SliderTitleStyleCache.current()
+private val SliderTitleStyle: TextStyle
+    @Composable @ReadOnlyComposable get() = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.Bold)
 
 // the big cover corner tucked into the card's top right, with the white arc hugging its bend
 @Composable

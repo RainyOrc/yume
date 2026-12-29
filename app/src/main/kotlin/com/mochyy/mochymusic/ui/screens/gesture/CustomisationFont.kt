@@ -40,27 +40,22 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberOnScreen
 import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.AppFonts
@@ -69,6 +64,7 @@ import com.mochyy.mochymusic.ui.theme.BundledInter
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.FontRole
 import com.mochyy.mochymusic.ui.theme.RoleFontConfig
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.AppMotion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -77,8 +73,6 @@ import kotlinx.coroutines.launch
 internal const val FontHighlightKey = "Font"
 
 private const val SpecimenStepMs = 1800L
-private val ChevronFill = Color.White.copy(alpha = 0.08f)
-private val SecondaryInk = Color.White.copy(alpha = 0.55f)
 
 private data class SpecimenLook(
     val family: FontFamily,
@@ -171,6 +165,7 @@ internal fun rememberFontSectionState(): FontSectionState {
 @Composable
 internal fun FontSection(state: FontSectionState) {
     val sheets = LocalMenuState.current
+    val colors = CrescentTheme.colors
     val fontState = AppFonts.state
     val interaction = remember { MutableInteractionSource() }
     val globalName = remember(fontState.config.global.fontId, fontState.options) {
@@ -190,7 +185,7 @@ internal fun FontSection(state: FontSectionState) {
             .fillMaxWidth()
             .pressBounce(interaction, pressedScale = 0.98f)
             .clip(CardShape)
-            .background(LabColors.Card)
+            .background(colors.surface1)
             .clickable(
                 interactionSource = interaction,
                 indication = RemoteFocus,
@@ -204,16 +199,16 @@ internal fun FontSection(state: FontSectionState) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.customise_font_open_customizer),
-                style = CardLabelStyle.copy(fontSize = 16.sp, lineHeight = 20.sp),
-                color = Color.White,
+                style = CrescentTheme.type.headline,
+                color = colors.labelPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(5.dp))
             Text(
                 text = summaryText,
-                style = CaptionStyle.copy(fontSize = 12.sp),
-                color = SecondaryInk,
+                style = CrescentTheme.type.caption,
+                color = colors.labelSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -224,12 +219,12 @@ internal fun FontSection(state: FontSectionState) {
             modifier = Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(ChevronFill),
+                .background(colors.fillSubtle),
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.8f),
+                tint = colors.labelSecondary,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -260,6 +255,8 @@ private fun AnimatedFontSpecimen(customFamily: FontFamily?) {
     }
 
     val current = specimens[step % specimens.size]
+    val specimenBase = CrescentTheme.type.editorial
+    val specimenColor = CrescentTheme.colors.labelPrimary
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
@@ -279,14 +276,11 @@ private fun AnimatedFontSpecimen(customFamily: FontFamily?) {
         ) { look ->
             Text(
                 text = "Aa",
-                style = TextStyle(
+                style = specimenBase.copy(
                     fontFamily = look.family,
                     fontWeight = look.weight,
                     fontStyle = look.style,
-                    fontSize = 52.sp,
-                    lineHeight = 56.sp,
-                    letterSpacing = (-0.04).em,
-                    color = Color.White,
+                    color = specimenColor,
                 ),
                 maxLines = 1,
                 softWrap = false,

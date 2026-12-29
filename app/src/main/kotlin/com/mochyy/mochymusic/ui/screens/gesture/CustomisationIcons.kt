@@ -62,9 +62,9 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.player.findActivity
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.utils.AppIcon
 import com.mochyy.mochymusic.utils.AppIconColor
@@ -77,8 +77,6 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 private val TileSize = 66.dp
 // close to a launcher's squircle, so the tile reads as the icon it will be
 private val TileShape by squarable { RoundedCornerShape(TileSize * 0.27f) }
-private val TileRing = Color.White.copy(alpha = 0.12f)
-private val TileRingPicked = Color.White.copy(alpha = 0.9f)
 
 // the custom colours sit in two rows of six, which fit across any phone
 private val SwatchSize = 30.dp
@@ -87,6 +85,7 @@ private const val SwatchesPerRow = 6
 @Composable
 internal fun IconsSection() {
     val context = LocalContext.current
+    val colors = CrescentTheme.colors
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var picked by remember { mutableStateOf(AppIcons.current(context)) }
@@ -113,7 +112,7 @@ internal fun IconsSection() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(CardShape)
-            .background(LabColors.Card)
+            .background(colors.surface1)
             .padding(top = CardTextInset, bottom = 20.dp),
     ) {
         PickedIcon(icon = picked, painter = pickedPainter, expanded = expanded, onToggle = { expanded = !expanded })
@@ -138,7 +137,7 @@ internal fun IconsSection() {
                 Text(
                     text = stringResource(R.string.customise_icons_caption),
                     style = CaptionStyle,
-                    color = Color.White.copy(alpha = 0.45f),
+                    color = colors.labelTertiary,
                     modifier = Modifier.padding(start = CardTextInset, end = CardTextInset, top = 16.dp),
                 )
             }
@@ -156,6 +155,7 @@ private fun rememberIconArt(): Map<Int, Painter> {
 // the icon in use with its name and family, and the chevron that opens every other choice
 @Composable
 private fun PickedIcon(icon: AppIcon, painter: Painter, expanded: Boolean, onToggle: () -> Unit) {
+    val colors = CrescentTheme.colors
     val turn = animateFloatAsState(if (expanded) 180f else 0f, tween(260), label = "iconsChevron")
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -167,7 +167,7 @@ private fun PickedIcon(icon: AppIcon, painter: Painter, expanded: Boolean, onTog
         Text(
             text = stringResource(R.string.customise_icons),
             style = CardLabelStyle,
-            color = Color.White.copy(alpha = 0.9f),
+            color = colors.labelPrimary.copy(alpha = 0.9f),
         )
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -177,7 +177,7 @@ private fun PickedIcon(icon: AppIcon, painter: Painter, expanded: Boolean, onTog
                 Text(
                     text = stringResource(icon.label),
                     style = CardLabelStyle,
-                    color = Color.White,
+                    color = colors.labelPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -185,7 +185,7 @@ private fun PickedIcon(icon: AppIcon, painter: Painter, expanded: Boolean, onTog
                 Text(
                     text = stringResource(icon.family.title),
                     style = CaptionStyle,
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = colors.labelSecondary,
                 )
             }
             Box(
@@ -194,12 +194,12 @@ private fun PickedIcon(icon: AppIcon, painter: Painter, expanded: Boolean, onTog
                     .size(34.dp)
                     .pressBounce(interaction, pressedScale = 0.9f)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.08f)),
+                    .background(colors.fillSubtle),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.expand_more),
                     contentDescription = stringResource(if (expanded) R.string.customise_icons_show_less else R.string.customise_icons_show_all),
-                    tint = Color.White.copy(alpha = 0.8f),
+                    tint = colors.labelSecondary,
                     modifier = Modifier
                         .size(22.dp)
                         .graphicsLayer { rotationZ = turn.value },
@@ -224,7 +224,7 @@ private fun FamilyIcons(
     Text(
         text = stringResource(family.title),
         style = CaptionStyle,
-        color = Color.White.copy(alpha = 0.5f),
+        color = CrescentTheme.colors.labelTertiary,
         modifier = Modifier.padding(horizontal = CardTextInset),
     )
     Spacer(Modifier.height(10.dp))
@@ -279,7 +279,12 @@ private fun IconTile(icon: AppIcon, art: Map<Int, Painter>, picked: Boolean, onC
 // draws the launcher icon preview with its adaptive crop and animated ring
 @Composable
 private fun IconArt(icon: AppIcon, painter: Painter, picked: Boolean, modifier: Modifier = Modifier) {
-    val ring by animateColorAsState(if (picked) TileRingPicked else TileRing, tween(220), label = "iconRing")
+    val ink = CrescentTheme.colors.labelPrimary
+    val ring by animateColorAsState(
+        if (picked) ink.copy(alpha = 0.9f) else ink.copy(alpha = 0.12f),
+        tween(220),
+        label = "iconRing",
+    )
     // a custom tile fades between colours as they're picked; a see-through one has nothing behind its art
     val fill by animateColorAsState(icon.background?.let { colorResource(it) } ?: Color.Transparent, tween(220), label = "iconFill")
     Box(
@@ -301,10 +306,11 @@ private fun IconArt(icon: AppIcon, painter: Painter, picked: Boolean, modifier: 
 
 @Composable
 private fun TileLabel(text: String, picked: Boolean) {
+    val colors = CrescentTheme.colors
     Text(
         text = text,
         style = CaptionStyle,
-        color = Color.White.copy(alpha = if (picked) 0.95f else 0.6f),
+        color = if (picked) colors.labelPrimary else colors.labelSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -313,12 +319,13 @@ private fun TileLabel(text: String, picked: Boolean) {
 // the pill under a custom tile that opens and closes its family's colours, filled while they're open
 @Composable
 private fun CustomizeButton(open: Boolean, onClick: () -> Unit) {
-    val fill by animateColorAsState(if (open) Color.White.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.1f), tween(220), label = "customizeFill")
+    val colors = CrescentTheme.colors
+    val fill by animateColorAsState(if (open) colors.labelPrimary.copy(alpha = 0.9f) else colors.fillSubtle, tween(220), label = "customizeFill")
     val interaction = remember { MutableInteractionSource() }
     Text(
         text = stringResource(R.string.app_icon_customize),
         style = CaptionStyle,
-        color = if (open) Color.Black else Color.White.copy(alpha = 0.85f),
+        color = if (open) colors.bgBase else colors.labelPrimary,
         maxLines = 1,
         modifier = Modifier
             .pressBounce(interaction, pressedScale = 0.92f)
@@ -348,7 +355,12 @@ private fun ColorSwatches(selected: AppIconColor, onPick: (AppIconColor) -> Unit
 
 @Composable
 private fun Swatch(color: AppIconColor, selected: Boolean, onClick: () -> Unit) {
-    val ring by animateColorAsState(if (selected) TileRingPicked else TileRing, tween(220), label = "swatchRing")
+    val ink = CrescentTheme.colors.labelPrimary
+    val ring by animateColorAsState(
+        if (selected) ink.copy(alpha = 0.9f) else ink.copy(alpha = 0.12f),
+        tween(220),
+        label = "swatchRing",
+    )
     val name = stringResource(color.label)
     val interaction = remember { MutableInteractionSource() }
     Box(

@@ -26,9 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.constants.ElementBlurKey
@@ -51,6 +48,7 @@ import com.mochyy.mochymusic.constants.HighPerformanceModeKey
 import com.mochyy.mochymusic.constants.LiquidGlassPerformanceKey
 import com.mochyy.mochymusic.constants.PerformanceRefreshRateKey
 import com.mochyy.mochymusic.ui.component.LiquidGlassMode
+import com.mochyy.mochymusic.ui.component.crescent.CrescentDialog
 import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.performance.DefaultPerformanceRefreshRate
 import com.mochyy.mochymusic.ui.performance.resolvePerformanceRefreshRate
@@ -123,7 +121,7 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                     } else {
                         stringResource(R.string.high_performance_subtitle)
                     },
-                    style = CaptionStyle.copy(fontSize = 11.sp, lineHeight = 15.sp),
+                    style = CrescentTheme.type.footnote,
                     color = colors.labelSecondary,
                 )
             }
@@ -168,7 +166,7 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                         ) {
                             Text(
                                 text = "$rate Hz",
-                                style = CaptionStyle.copy(fontSize = 12.sp),
+                                style = CrescentTheme.type.caption,
                                 color = if (selected) colors.accentInk else colors.labelSecondary,
                             )
                         }
@@ -179,58 +177,40 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
     }
 
     if (showWarning) {
-        AlertDialog(
+        CrescentDialog(
             onDismissRequest = { showWarning = false },
-            title = { Text(stringResource(R.string.high_performance_before_enabling)) },
-            text = { Text(stringResource(R.string.high_performance_battery_warning)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showWarning = false
-                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.fromParts("package", context.packageName, null)
-                        }
-                        val settingsIntent = intent.takeIf {
-                            it.resolveActivity(context.packageManager) != null
-                        } ?: Intent(Settings.ACTION_SETTINGS)
-                        batterySettingsLauncher.launch(settingsIntent)
-                    },
-                ) {
-                    Text(stringResource(R.string.open_battery_settings))
+            title = stringResource(R.string.high_performance_before_enabling),
+            message = stringResource(R.string.high_performance_battery_warning),
+            confirmLabel = stringResource(R.string.open_battery_settings),
+            onConfirm = {
+                showWarning = false
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
                 }
+                val settingsIntent = intent.takeIf {
+                    it.resolveActivity(context.packageManager) != null
+                } ?: Intent(Settings.ACTION_SETTINGS)
+                batterySettingsLauncher.launch(settingsIntent)
             },
-            dismissButton = {
-                TextButton(onClick = { showWarning = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
+            dismissLabel = stringResource(R.string.cancel),
         )
     }
 
     if (showConfirmation) {
-        AlertDialog(
+        CrescentDialog(
             onDismissRequest = { showConfirmation = false },
-            title = { Text(stringResource(R.string.enable_high_performance_title)) },
-            text = { Text(stringResource(R.string.enable_high_performance_confirmation)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showConfirmation = false
-                        onHighPerformanceMode(true)
-                        onAnimations(true)
-                        onElementBlur(true)
-                        onDisableBlur(false)
-                        onGlassPerformance(LiquidGlassMode.FULL)
-                    },
-                ) {
-                    Text(stringResource(R.string.enable))
-                }
+            title = stringResource(R.string.enable_high_performance_title),
+            message = stringResource(R.string.enable_high_performance_confirmation),
+            confirmLabel = stringResource(R.string.enable),
+            onConfirm = {
+                showConfirmation = false
+                onHighPerformanceMode(true)
+                onAnimations(true)
+                onElementBlur(true)
+                onDisableBlur(false)
+                onGlassPerformance(LiquidGlassMode.FULL)
             },
-            dismissButton = {
-                TextButton(onClick = { showConfirmation = false }) {
-                    Text(stringResource(R.string.not_yet))
-                }
-            },
+            dismissLabel = stringResource(R.string.not_yet),
         )
     }
 }
