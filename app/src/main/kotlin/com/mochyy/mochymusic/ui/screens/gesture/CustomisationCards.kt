@@ -66,8 +66,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.mochyy.mochymusic.ui.component.crescent.CrescentSlider
 import com.mochyy.mochymusic.ui.component.pressBounce
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentRadius
 import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.launch
@@ -85,8 +85,8 @@ internal const val MaxCoverRadius = 45f
 // how round covers are until someone changes it, and where the reset puts them back
 internal const val DefaultCoverRadius = 25f
 
-internal val CardShape by squarable { RoundedCornerShape(22.dp) }
-internal val SliderCardShape by squarable { RoundedCornerShape(20.dp) }
+internal val CardShape by squarable { RoundedCornerShape(CrescentRadius.card) }
+internal val SliderCardShape by squarable { RoundedCornerShape(CrescentRadius.card) }
 private val RoundingCardHeight = 186.dp
 internal val StyleCardHeight = 187.dp
 internal val CardTextInset = 22.dp
@@ -94,24 +94,15 @@ internal val CardTextInset = 22.dp
 // the cover corner in the rounding card: flush with its top right, this big
 private val SwatchWidth = 146.dp
 private val SwatchHeight = 135.dp
-private val SwatchColor = Color(0xFFD9D9D9)
 
-// the white arc sits this far off the corner, with straight ends this long
+// the arc sits this far off the corner, with straight ends this long
 private val ArcGap = 19.dp
 private val ArcTail = 12.dp
-
-// the outline round the style that's in use
-private val HighlightColor = Color.White.copy(alpha = 0.9f)
 
 private val CardLabelStyleCache = com.mochyy.mochymusic.ui.theme.subheadingTextStyle(
     TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 14.sp, letterSpacing = (-0.03).em),
 )
 internal val CardLabelStyle: TextStyle get() = CardLabelStyleCache.current()
-
-private val CardValueStyleCache = com.mochyy.mochymusic.ui.theme.headingTextStyle(
-    TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp, letterSpacing = (-0.045).em, color = Color.White),
-)
-internal val CardValueStyle: TextStyle get() = CardValueStyleCache.current()
 
 private val SmallLabelStyleCache = com.mochyy.mochymusic.ui.theme.globalTextStyle(
     TextStyle(fontWeight = FontWeight.Medium, fontSize = 9.sp, letterSpacing = (-0.01).em),
@@ -139,7 +130,7 @@ fun CoverRoundingSection(
                 .fillMaxWidth()
                 .height(RoundingCardHeight)
                 .clip(CardShape)
-                .background(LabColors.Card),
+                .background(CrescentTheme.colors.surface1),
         ) {
             RoundingSwatch(radiusPx = radiusPx, modifier = Modifier.matchParentSize())
             CardTitle(
@@ -149,7 +140,7 @@ fun CoverRoundingSection(
             )
             BasicText(
                 text = "${radiusPx.roundToInt()}px",
-                style = CardValueStyle,
+                style = CrescentTheme.type.display.copy(color = CrescentTheme.colors.labelPrimary),
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(start = CardTextInset, bottom = 24.dp),
@@ -181,13 +172,14 @@ fun CoverRoundingSection(
 @Composable
 internal fun CardTitle(title: String, canReset: Boolean, onReset: (() -> Unit)?) {
     val haptic = LocalHapticFeedback.current
+    val colors = CrescentTheme.colors
     Row(modifier = Modifier.padding(start = CardTextInset, top = CardTextInset)) {
-        Text(text = title, style = CardLabelStyle, color = Color.White.copy(alpha = 0.9f))
+        Text(text = title, style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold), color = colors.labelPrimary)
         if (onReset != null) {
             Icon(
                 painter = painterResource(R.drawable.refresh),
                 contentDescription = stringResource(R.string.customise_reset),
-                tint = Color.White.copy(alpha = if (canReset) 0.8f else 0.25f),
+                tint = colors.labelPrimary.copy(alpha = if (canReset) 0.8f else 0.25f),
                 modifier = Modifier
                     // lifted so the icon sits on the title's first line, not below it
                     .offset(x = 2.dp, y = (-9).dp)
@@ -252,6 +244,9 @@ private val SliderTitleStyle: TextStyle get() = SliderTitleStyleCache.current()
 // the big cover corner tucked into the card's top right, with the white arc hugging its bend
 @Composable
 private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
+    val colors = CrescentTheme.colors
+    val swatch = colors.surface4
+    val arc = colors.labelPrimary
     val path = remember { Path() }
     val strokeWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { 4.5.dp.toPx() }
     val stroke = remember(strokeWidthPx) { Stroke(width = strokeWidthPx, cap = StrokeCap.Round) }
@@ -261,7 +256,7 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
         val bottom = SwatchHeight.toPx()
         // only the bottom left corner shows, the other three run off past the card's edges
         drawRoundRect(
-            color = SwatchColor,
+            color = swatch,
             topLeft = Offset(left, -r),
             size = Size(size.width - left + r, bottom + r),
             cornerRadius = CornerRadius(r, r),
@@ -282,7 +277,7 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
             forceMoveTo = false,
         )
         path.lineTo(x + arcR + tail, y)
-        drawPath(path = path, color = Color.White, style = stroke)
+        drawPath(path = path, color = arc, style = stroke)
     }
 }
 
@@ -349,8 +344,8 @@ fun PlayerStyleCard(
 private fun StyleCaption(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = CaptionStyle,
-        color = Color.White.copy(alpha = 0.45f),
+        style = CrescentTheme.type.caption,
+        color = CrescentTheme.colors.labelSecondary,
         modifier = modifier.padding(top = 10.dp),
     )
 }
@@ -363,8 +358,9 @@ private fun StyleCard(
     onClick: () -> Unit,
     preview: @Composable BoxScope.() -> Unit,
 ) {
+    val colors = CrescentTheme.colors
     val ring = animateColorAsState(
-        targetValue = if (highlighted) HighlightColor else Color.Transparent,
+        targetValue = if (highlighted) colors.labelPrimary.copy(alpha = 0.9f) else Color.Transparent,
         animationSpec = tween(220),
         label = "styleHighlight",
     )
@@ -375,20 +371,20 @@ private fun StyleCard(
             .fillMaxWidth()
             .height(StyleCardHeight)
             .clip(CardShape)
-            .background(LabColors.Card)
+            .background(colors.surface1)
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
     ) {
         PreviewFrame(modifier = Modifier.align(Alignment.BottomEnd), content = preview)
         Text(
             text = category,
-            style = CardLabelStyle,
-            color = Color.White.copy(alpha = 0.9f),
+            style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.labelPrimary.copy(alpha = 0.9f),
             modifier = Modifier.padding(start = CardTextInset, top = CardTextInset),
         )
         // a long name shrinks to fit beside the preview instead of breaking mid-word
         BasicText(
             text = title,
-            style = CardValueStyle,
+            style = CrescentTheme.type.title1.copy(color = colors.labelPrimary),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 32.sp),
             modifier = Modifier
@@ -404,7 +400,7 @@ private fun StyleCard(
                     if (c.alpha > 0.001f) {
                         val sw = 2.dp.toPx()
                         val half = sw / 2f
-                        val r = 22.dp.toPx() - half
+                        val r = CrescentRadius.card.toPx() - half
                         drawRoundRect(
                             color = c,
                             topLeft = Offset(half, half),

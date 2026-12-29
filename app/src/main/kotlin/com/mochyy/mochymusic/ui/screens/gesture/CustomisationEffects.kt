@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -64,12 +63,10 @@ import com.mochyy.mochymusic.constants.PlayerNavBarDefault
 import com.mochyy.mochymusic.constants.PlayerNavBarKey
 import com.mochyy.mochymusic.constants.PlayerStatusBarDefault
 import com.mochyy.mochymusic.constants.PlayerStatusBarKey
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LiquidGlassMode
 import com.mochyy.mochymusic.ui.component.crescent.CrescentSegmented
 import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.component.isLiquidGlassSupported
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.LookTheme
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -148,7 +145,7 @@ internal fun BlurSection(modifier: Modifier = Modifier) {
                         .background(CrescentTheme.colors.surface2)
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                 ) {
-                    Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = Color.White)
+                    Text(stringResource(R.string.appearance_blur_quality), style = PillTextStyle, color = CrescentTheme.colors.labelPrimary)
                     Spacer(Modifier.height(7.dp))
                     MiniSegmented(
                         options = listOf(stringResource(R.string.appearance_low), stringResource(R.string.appearance_high)),
@@ -201,7 +198,7 @@ internal fun ElementBlurSection(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.customise_element_blur_desc),
             style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
+            color = CrescentTheme.colors.labelSecondary,
         )
     }
 }
@@ -231,7 +228,7 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(if (speed == 1f) R.string.customise_animation_follows else R.string.customise_animation_on_top),
                 style = CaptionStyle,
-                color = Color.White.copy(alpha = 0.5f),
+                color = CrescentTheme.colors.labelSecondary,
             )
         }
         Spacer(Modifier.height(11.dp))
@@ -345,7 +342,7 @@ internal fun TopBarSection(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.customise_top_bar_desc),
                 style = CaptionStyle,
-                color = Color.White.copy(alpha = 0.5f),
+                color = CrescentTheme.colors.labelSecondary,
             )
         }
     }
@@ -366,7 +363,7 @@ internal fun BottomBarSection(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.customise_bottom_bar_desc),
             style = CaptionStyle,
-            color = Color.White.copy(alpha = 0.5f),
+            color = CrescentTheme.colors.labelSecondary,
         )
     }
 }
@@ -387,12 +384,13 @@ private fun EffectCard(
     preview: @Composable BoxScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val colors = CrescentTheme.colors
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(StyleCardHeight)
             .clip(CardShape)
-            .background(LabColors.Card),
+            .background(colors.surface1),
     ) {
         PreviewFrame(
             modifier = Modifier.align(Alignment.BottomEnd),
@@ -402,11 +400,11 @@ private fun EffectCard(
             content = preview,
         )
         CardTitle(title = title, canReset = canReset, onReset = onReset)
-        AppSwitch(
+        CrescentSwitch(
             checked = checked,
-            onCheckedChange = if (enabled) onCheckedChange else null,
+            onCheckedChange = onCheckedChange,
             enabled = enabled,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 18.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp),
         )
         Column(
             modifier = Modifier.padding(
@@ -419,7 +417,7 @@ private fun EffectCard(
         if (value != null) {
             BasicText(
                 text = value,
-                style = CardValueStyle,
+                style = CrescentTheme.type.title1.copy(color = colors.labelPrimary),
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(start = CardTextInset, bottom = 24.dp),
@@ -453,7 +451,7 @@ private fun LiquidGlassCard() {
     ) {
         Text(
             text = stringResource(R.string.appearance_liquid_glass_desc),
-            color = Color.White.copy(alpha = 0.65f),
+            color = CrescentTheme.colors.labelSecondary,
             fontSize = 10.sp,
             lineHeight = 13.sp,
             maxLines = 2,
@@ -468,7 +466,7 @@ private fun LiquidGlassCard() {
                 .background(CrescentTheme.colors.surface2)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
-            Text(stringResource(R.string.appearance_liquid_glass_performance), style = PillTextStyle, color = Color.White)
+            Text(stringResource(R.string.appearance_liquid_glass_performance), style = PillTextStyle, color = CrescentTheme.colors.labelPrimary)
             Spacer(Modifier.height(7.dp))
             MiniSegmented(
                 options = listOf(
@@ -490,7 +488,7 @@ private fun LiquidGlassCard() {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(note),
-                color = Color.White.copy(alpha = 0.65f),
+                color = CrescentTheme.colors.labelSecondary,
                 fontSize = 10.sp,
                 lineHeight = 13.sp,
                 maxLines = 2,

@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -51,18 +50,14 @@ import com.mochyy.mochymusic.constants.EnableElementBlurAnimatorKey
 import com.mochyy.mochymusic.constants.HighPerformanceModeKey
 import com.mochyy.mochymusic.constants.LiquidGlassPerformanceKey
 import com.mochyy.mochymusic.constants.PerformanceRefreshRateKey
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LiquidGlassMode
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.performance.DefaultPerformanceRefreshRate
 import com.mochyy.mochymusic.ui.performance.resolvePerformanceRefreshRate
 import com.mochyy.mochymusic.ui.performance.supportedPerformanceRefreshRates
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
-import com.mochyy.mochymusic.ui.theme.squarable
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
-
-private val RefreshRatePillShape by squarable { RoundedCornerShape(14.dp) }
 
 // high performance mode: full animations and blur, and the refresh rate the window asks for while it is on
 @OptIn(ExperimentalLayoutApi::class)
@@ -99,12 +94,13 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
         showConfirmation = true
     }
 
+    val colors = CrescentTheme.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(CardShape)
-                .background(LabColors.Card)
+                .background(colors.surface1)
                 .clickable {
                     if (highPerformanceMode) onHighPerformanceMode(false) else showWarning = true
                 }
@@ -118,7 +114,7 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                 Text(
                     text = stringResource(R.string.high_performance_mode),
                     style = CardLabelStyle,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = colors.labelPrimary,
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -128,15 +124,15 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                         stringResource(R.string.high_performance_subtitle)
                     },
                     style = CaptionStyle.copy(fontSize = 11.sp, lineHeight = 15.sp),
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = colors.labelSecondary,
                 )
             }
-            AppSwitch(
+            CrescentSwitch(
                 checked = highPerformanceMode,
                 onCheckedChange = { enabled ->
                     if (enabled) showWarning = true else onHighPerformanceMode(false)
                 },
-                modifier = Modifier.align(Alignment.TopEnd),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 6.dp),
             )
         }
 
@@ -145,13 +141,13 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(CardShape)
-                    .background(LabColors.Card)
+                    .background(colors.surface1)
                     .padding(horizontal = CardTextInset, vertical = 18.dp),
             ) {
                 Text(
                     text = stringResource(R.string.refresh_rate),
                     style = CardLabelStyle,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = colors.labelPrimary,
                 )
                 Spacer(Modifier.height(12.dp))
                 FlowRow(
@@ -163,8 +159,8 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .clip(RefreshRatePillShape)
-                                .background(if (selected) Color.White else LabColors.Row)
+                                .clip(CrescentTheme.shapes.capsule)
+                                .background(if (selected) colors.accent else colors.fillSubtle)
                                 .clickable(remember { MutableInteractionSource() }, null) {
                                     onPerformanceRefreshRate(rate)
                                 }
@@ -173,7 +169,7 @@ internal fun PerformanceSection(modifier: Modifier = Modifier) {
                             Text(
                                 text = "$rate Hz",
                                 style = CaptionStyle.copy(fontSize = 12.sp),
-                                color = if (selected) Color.Black else Color.White.copy(alpha = 0.85f),
+                                color = if (selected) colors.accentInk else colors.labelSecondary,
                             )
                         }
                     }

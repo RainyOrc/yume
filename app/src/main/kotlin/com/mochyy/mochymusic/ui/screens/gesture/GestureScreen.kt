@@ -431,7 +431,7 @@ private fun Modifier.highlightTarget(keys: List<String>): Modifier {
             if (a > 0f) {
                 drawRoundRect(
                     color = accent.copy(alpha = 0.9f * a),
-                    cornerRadius = CornerRadius(22.dp.toPx()),
+                    cornerRadius = CornerRadius(16.dp.toPx()),
                     style = Stroke(width = 2.dp.toPx()),
                 )
             }
