@@ -41,10 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerConnection
@@ -68,13 +66,12 @@ import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
 import com.mochyy.mochymusic.playback.audio.pass.UsbDriver
 import com.mochyy.mochymusic.playback.audio.pass.usesAAudio
-import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.player.info.FullVolume
 import com.mochyy.mochymusic.ui.player.rememberMusicVolume
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
@@ -234,16 +231,16 @@ private fun StatusCard(shown: Shown, mixerRate: Int?, onPermission: () -> Unit) 
     LabCard(padding = 20.dp) {
         Text(
             stringResource(R.string.audiopass_status_label),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp,
-            letterSpacing = (-0.02).em, color = Color(0xFF8E8E93),
+            style = CrescentTheme.type.title3,
+            color = CrescentTheme.colors.labelSecondary,
         )
         Text(
             stringResource(status),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp,
-            letterSpacing = (-0.03).em, color = Color.White,
+            style = CrescentTheme.type.display,
+            color = CrescentTheme.colors.labelPrimary,
         )
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(LabColors.StageLine))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(CrescentTheme.colors.separator))
         Spacer(Modifier.height(14.dp))
         when (shown) {
             is Shown.Dac -> InfoRows(dacRows(shown.details, mixerRate))
@@ -310,7 +307,7 @@ private fun ColumnScope.BluetoothDetails(state: BluetoothCodecWatcher.State, onP
                 Note(
                     if (better != null) stringResource(R.string.audiopass_bt_better, better, state.codec.name)
                     else stringResource(R.string.audiopass_bt_ldac_low, ldacLabel(ldac!!)),
-                    color = Color.White,
+                    color = CrescentTheme.colors.labelPrimary,
                 )
                 Spacer(Modifier.height(10.dp))
                 val developerOn = remember { developerOptionsOn(context) }
@@ -371,40 +368,52 @@ private fun ldacLabel(quality: LdacQuality): String =
 private fun developerOptionsOn(context: Context): Boolean =
     Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
 
-/** a key and its value per line, in the monospace the mocks use for raw facts */
+/** a key and its value per line, in the compact type the mocks use for raw facts */
 @Composable
 private fun InfoRows(rows: List<Pair<String, String>>) {
+    val colors = CrescentTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         rows.forEach { (key, value) ->
             Row {
                 Text(
                     key.uppercase(),
-                    fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 15.sp, letterSpacing = 0.04.em,
-                    color = LabColors.Faint, modifier = Modifier.width(104.dp),
+                    style = CrescentTheme.type.label,
+                    color = colors.labelTertiary,
+                    modifier = Modifier.width(104.dp),
                 )
-                Text(value, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp, color = Color(0xFFD1D1D6))
+                Text(
+                    value,
+                    style = CrescentTheme.type.caption,
+                    color = colors.labelPrimary,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun Note(text: String, color: Color = LabColors.Secondary) {
-    Text(text, fontFamily = InterFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = color)
+private fun Note(text: String, color: Color? = null) {
+    Text(
+        text,
+        style = CrescentTheme.type.footnote,
+        color = color ?: CrescentTheme.colors.labelSecondary,
+    )
 }
 
 @Composable
 private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val colors = CrescentTheme.colors
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (enabled) Color(0xFF3A3A3F) else LabColors.Chip)
+            .clip(CrescentTheme.shapes.capsule)
+            .background(if (enabled) colors.surface3 else colors.fillSubtle)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         Text(
-            text, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-            color = if (enabled) Color.White else LabColors.Faint,
+            text,
+            style = CrescentTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+            color = if (enabled) colors.labelPrimary else colors.labelTertiary,
         )
     }
 }
@@ -416,14 +425,18 @@ private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Uni
 private fun OptionTile(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
-            .background(LabColors.Card)
+            .clip(CrescentTheme.shapes.card)
+            .background(CrescentTheme.colors.surface1)
             .clickable { onChange(!checked) }
             .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 19.sp, color = Color.White)
+        Text(
+            title,
+            style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+            color = CrescentTheme.colors.labelPrimary,
+        )
         Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
-        AppSwitch(checked = checked, onCheckedChange = onChange)
+        CrescentSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -448,8 +461,8 @@ private fun PassthroughCard(
             LabPanel {
                 Text(
                     stringResource(R.string.audiopass_modes).uppercase(),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.3.sp,
-                    color = LabColors.Secondary,
+                    style = CrescentTheme.type.label,
+                    color = CrescentTheme.colors.labelSecondary,
                 )
                 AudioPassMode.entries.forEach { option ->
                     val available = Build.VERSION.SDK_INT >= option.minSdk
@@ -463,7 +476,7 @@ private fun PassthroughCard(
             }
             statusLine(status)?.let { line ->
                 Spacer(Modifier.height(10.dp))
-                Box(Modifier.padding(horizontal = 6.dp)) { Note(line, color = Color(0xFFD1D1D6)) }
+                Box(Modifier.padding(horizontal = 6.dp)) { Note(line, color = CrescentTheme.colors.labelPrimary) }
                 Spacer(Modifier.height(4.dp))
             }
         }
@@ -523,7 +536,8 @@ private fun DirectUsbCard(
         Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
             Text(
                 stringResource(R.string.audiopass_usb_title),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White,
+                style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+                color = CrescentTheme.colors.labelPrimary,
             )
             Spacer(Modifier.height(4.dp))
             when (permitted) {
@@ -581,7 +595,8 @@ private fun UsbDriverPicker() {
     Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
         Text(
             stringResource(R.string.audiopass_usb_driver),
-            fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White,
+            style = CrescentTheme.type.rowTitle.copy(fontWeight = FontWeight.SemiBold),
+            color = CrescentTheme.colors.labelPrimary,
         )
         Spacer(Modifier.height(8.dp))
         LabSelect(
@@ -625,12 +640,14 @@ internal fun androidName(sdk: Int): String = when (sdk) {
 
 @Composable
 private fun BlockersCard(active: Set<PassBlocker>, lossyToo: Boolean, canRestore: Boolean, onClear: () -> Unit, onRestore: () -> Unit) {
+    val colors = CrescentTheme.colors
     LabCard(padding = 20.dp) {
         Row(verticalAlignment = Alignment.Top) {
             Text(
                 stringResource(if (active.isEmpty()) R.string.audiopass_blockers_clear_title else R.string.audiopass_blockers_title),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 21.sp,
-                color = Color.White, modifier = Modifier.weight(1f),
+                style = CrescentTheme.type.headline,
+                color = colors.labelPrimary,
+                modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(10.dp))
             PillButton(stringResource(R.string.audiopass_blockers_button), enabled = active.isNotEmpty(), onClick = onClear)
@@ -639,12 +656,12 @@ private fun BlockersCard(active: Set<PassBlocker>, lossyToo: Boolean, canRestore
         PassBlocker.entries.forEach { blocker ->
             val on = blocker in active
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(if (on) Color.White else LabColors.Faint))
+                Box(Modifier.size(6.dp).clip(CircleShape).background(if (on) colors.labelPrimary else colors.labelTertiary))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(blocker.label),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
-                    color = if (on) Color.White else LabColors.Faint,
+                    style = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (on) colors.labelPrimary else colors.labelTertiary,
                 )
             }
         }

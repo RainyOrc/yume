@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -42,7 +41,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
@@ -73,13 +71,11 @@ import com.mochyy.mochymusic.ui.screens.settings.matching
 import com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute
 import com.mochyy.mochymusic.ui.screens.settings.switchItem
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.AppManagerViewModel
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
-
-private val PlusButtonBg = Color(0xFF232327)
 
 @Composable
 fun AudioQualityScreen(
@@ -314,18 +310,14 @@ private fun ProviderOrderSection(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = Color.White,
+                    style = CrescentTheme.type.headline,
+                    color = CrescentTheme.colors.labelPrimary,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    color = MutedText,
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -333,14 +325,14 @@ private fun ProviderOrderSection(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(PlusButtonBg)
+                    .background(CrescentTheme.colors.surface2)
                     .clickable(onClick = onAddClick),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.add),
                     contentDescription = stringResource(R.string.aq_add_provider),
-                    tint = Color.White.copy(alpha = 0.90f),
+                    tint = CrescentTheme.colors.labelPrimary,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -370,8 +362,9 @@ internal fun providerLogo(id: String): Int? = when (id) {
 // a provider with no logo of its own (jiosaavn, a module from a link) shows its first letter instead of a blank tile
 @Composable
 internal fun ProviderLogo(logo: Int?, size: Int, name: String? = null) {
+    val colors = CrescentTheme.colors
     Box(
-        modifier = Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.26f).dp)).background(Color(0xFFD9D9D9)),
+        modifier = Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.26f).dp)).background(colors.surface2),
         contentAlignment = Alignment.Center,
     ) {
         if (logo != null) {
@@ -384,10 +377,8 @@ internal fun ProviderLogo(logo: Int?, size: Int, name: String? = null) {
         } else if (name != null) {
             Text(
                 name.take(1).uppercase(),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = (size * 0.44f).sp,
-                color = Color.Black.copy(alpha = 0.7f),
+                style = CrescentTheme.type.headline,
+                color = colors.labelPrimary,
             )
         }
     }
@@ -395,29 +386,38 @@ internal fun ProviderLogo(logo: Int?, size: Int, name: String? = null) {
 
 @Composable
 internal fun QualityRow(title: String, description: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) Color(0xFF2A2A2E) else Color(0xFF111113), tween(200), label = "row")
+    val colors = CrescentTheme.colors
+    val bg by animateColorAsState(if (selected) colors.surface3 else colors.surface1, tween(200), label = "row")
     val alpha by animateFloatAsState(if (enabled) 1f else 0.35f, tween(250), label = "enabled")
     val check by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "check")
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { this.alpha = alpha }
-            .clip(RoundedCornerShape(18.dp))
+            .clip(CrescentTheme.shapes.card)
             .background(bg)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
-            Text(description, fontFamily = InterFontFamily, fontSize = 11.sp, lineHeight = 14.sp, color = LabColors.Secondary)
+            Text(
+                title,
+                style = CrescentTheme.type.subhead.copy(fontWeight = FontWeight.Bold),
+                color = colors.labelPrimary,
+            )
+            Text(
+                description,
+                style = CrescentTheme.type.caption,
+                color = colors.labelSecondary,
+            )
         }
         Spacer(Modifier.width(10.dp))
         Box(
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = check; scaleY = check; this.alpha = check },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.check), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.check), null, tint = colors.accent, modifier = Modifier.size(20.dp))
         }
     }
 }
