@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
@@ -49,8 +48,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
@@ -61,9 +58,8 @@ import com.mochyy.mochymusic.ui.component.hubCard
 import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.appManagerRoute
 import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
-import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentRadius
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
@@ -74,8 +70,6 @@ fun moduleRoute(id: String) = "module/${android.net.Uri.encode(id)}"
 
 /** how to make a module, the guide on mochy's wiki */
 internal const val ModuleDocsUrl = ""
-
-private val HubTileColor = Color(0xFF1A1A1D)
 
 /** the shelves the hub shows, in the mockup's order */
 private val HubShelves = listOf(
@@ -97,7 +91,9 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
     val top = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+    val colors = CrescentTheme.colors
+    val type = CrescentTheme.type
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.bgBase)) {
         val columns = when {
             maxWidth >= 900.dp -> 4
             maxWidth >= 600.dp -> 3
@@ -115,8 +111,8 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             HubBack { navController.navigateUp() }
             Text(
                 stringResource(R.string.module_manager_title),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 46.sp,
-                letterSpacing = (-0.03).em, color = Color.White,
+                style = type.display,
+                color = colors.labelPrimary,
                 modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
             )
             WideHubCard(
@@ -145,14 +141,14 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
             }
             WideHubCard(
                 title = stringResource(R.string.app_nodes),
-                leading = { Icon(painterResource(R.drawable.network_node), null, tint = Color.White, modifier = Modifier.size(34.dp)) },
+                leading = { Icon(painterResource(R.drawable.network_node), null, tint = colors.labelPrimary, modifier = Modifier.size(34.dp)) },
                 onClick = { navController.navigate(appManagerRoute()) },
             )
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center) {
                 Row(
                     Modifier
-                        .clip(CircleShape)
-                        .background(Color(0xFF232327))
+                        .clip(CrescentTheme.shapes.capsule)
+                        .background(colors.surface2)
                         .clickable {
                             overlay.showFindModulesSheet(
                                 viewModel = viewModel,
@@ -163,16 +159,16 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("+", fontFamily = InterFontFamily, fontSize = 16.sp, color = Color.White)
+                    Text("+", style = type.subhead, color = colors.labelPrimary)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.module_manager_add), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
+                    Text(stringResource(R.string.module_manager_add), style = type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.labelPrimary)
                 }
             }
             if (ModuleDocsUrl.isNotBlank()) {
                 Text(
                     stringResource(R.string.module_manager_make_one),
-                    fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF8A8A8E),
-                    modifier = Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable { context.openDevUrl(ModuleDocsUrl) }.padding(10.dp),
+                    style = type.footnote, color = colors.labelSecondary,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).clip(CrescentTheme.shapes.capsule).clickable { context.openDevUrl(ModuleDocsUrl) }.padding(10.dp),
                 )
             }
         }
@@ -181,46 +177,55 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
 
 @Composable
 private fun HubBack(onClick: () -> Unit) {
+    val colors = CrescentTheme.colors
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF1F1F23)).clickable(onClick = onClick),
+        Modifier.size(40.dp).clip(CrescentTheme.shapes.capsule).background(colors.surface2).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.arrow_back_ios), stringResource(R.string.back_content_desc), tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.arrow_back_ios), stringResource(R.string.back_content_desc), tint = colors.labelPrimary, modifier = Modifier.size(18.dp))
     }
 }
 
 @Composable
 private fun WideHubCard(title: String, leading: @Composable () -> Unit, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
+    val colors = CrescentTheme.colors
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 82.dp)
-            .hubCard(interaction, 24.dp, onClick, color = HubTileColor)
+            .hubCard(interaction, CrescentRadius.card, onClick, color = colors.surface1)
             .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(66.dp), contentAlignment = Alignment.Center) { leading() }
         Spacer(Modifier.width(16.dp))
-        Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 23.sp, letterSpacing = (-0.02).em, color = Color.White)
+        Text(title, style = CrescentTheme.type.headline, color = colors.labelPrimary)
     }
 }
 
 @Composable
 private fun ShelfTile(category: ModuleCategory, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
+    val colors = CrescentTheme.colors
+    val type = CrescentTheme.type
     Row(
         modifier
             .heightIn(min = 78.dp)
-            .hubCard(interaction, 22.dp, onClick, color = HubTileColor)
+            .hubCard(interaction, CrescentRadius.card, onClick, color = colors.surface1)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(category.icon(), null, tint = category.tint, modifier = Modifier.size(30.dp))
+        Icon(
+            category.icon(),
+            null,
+            tint = if (category == ModuleCategory.Looks) colors.brandCream else colors.labelPrimary,
+            modifier = Modifier.size(30.dp),
+        )
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(stringResource(category.label), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 18.sp, color = Color.White, maxLines = 2)
-            Text(pluralStringResource(R.plurals.module_manager_count, count, count), fontFamily = InterFontFamily, fontSize = 11.sp, color = Color(0xFF8A8A8E))
+            Text(stringResource(category.label), style = type.rowTitle, color = colors.labelPrimary, maxLines = 2)
+            Text(pluralStringResource(R.plurals.module_manager_count, count, count), style = type.caption, color = colors.labelSecondary)
         }
     }
 }
@@ -236,6 +241,4 @@ private fun ModuleCategory.icon(): Painter = when (this) {
     else -> painterResource(R.drawable.puzzle)
 }
 
-// the looks tile wears the mockup's yellow squiggle, the rest stay white
-private val ModuleCategory.tint: Color
-    get() = if (this == ModuleCategory.Looks) Color(0xFFF2D14B) else Color.White
+// the looks tile keeps the mockup's warm squiggle, the rest stay in the primary ink
