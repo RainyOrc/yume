@@ -51,22 +51,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.audio.AudioTap
 import com.mochyy.mochymusic.eq.audio.ResponseCurve
 import com.mochyy.mochymusic.eq.audio.SpectrumAnalyzer
 import com.mochyy.mochymusic.eq.data.FilterType
 import com.mochyy.mochymusic.eq.data.ParametricEQBand
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSectionLabel
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberLabTime
@@ -74,8 +73,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.rememberOnScreen
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberPicturesHeld
 import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.frequencyLabel
 import com.mochyy.mochymusic.viewmodels.gainLabel
 import kotlin.math.abs
@@ -126,20 +124,22 @@ fun EqGraphSection(
     canAdd: Boolean,
 ) {
     val index = selected.coerceIn(0, (nodes.size - 1).coerceAtLeast(0))
+    val colors = CrescentTheme.colors
     LabSectionLabel(stringResource(R.string.eqx_graph_editor))
     LabCard(padding = 12.dp) {
         val node = nodes.getOrNull(index)
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.eqx_freq_response),
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.2.sp,
-                color = LabColors.Secondary, modifier = Modifier.weight(1f),
+                style = CrescentTheme.type.label,
+                color = colors.labelSecondary,
+                modifier = Modifier.weight(1f),
             )
             if (node != null) {
                 Text(
                     "${frequencyLabel(node.frequency)} ${gainLabel(node.nodeGain())}",
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                    color = LabColors.node(index),
+                    style = CrescentTheme.type.caption,
+                    color = colors.accent,
                 )
             }
         }
@@ -148,7 +148,8 @@ fun EqGraphSection(
         Spacer(Modifier.height(10.dp))
         Text(
             stringResource(R.string.eqx_graph_hint),
-            fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Faint,
+            style = CrescentTheme.type.footnote,
+            color = colors.labelSecondary,
             modifier = Modifier.padding(horizontal = 6.dp),
         )
     }
@@ -157,20 +158,20 @@ fun EqGraphSection(
     // the nodes, by frequency, plus one to add
     val order = nodes.indices.sortedBy { nodes[it].frequency }
     LabChips(
-        chips = order.map { LabChip(it.toString(), frequencyLabel(nodes[it].frequency), LabColors.node(it)) },
+        chips = order.map { LabChip(it.toString(), frequencyLabel(nodes[it].frequency), colors.accent) },
         selectedKey = index.toString(),
         onSelect = { onSelect(it.toInt()) },
         trailing = {
             if (canAdd) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
-                        .background(LabColors.Chip)
+                        .background(colors.fillSubtle)
                         .clickable { onAdd(freeFrequency(nodes), 0.0) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.add), stringResource(R.string.eqx_add_band), tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.add), stringResource(R.string.eqx_add_band), tint = colors.labelPrimary, modifier = Modifier.size(18.dp))
                 }
             }
         },
@@ -180,7 +181,7 @@ fun EqGraphSection(
     val node = nodes.getOrNull(index) ?: return
     NodeDetail(
         node = node,
-        color = LabColors.node(index),
+        color = colors.accent,
         canRemove = nodes.size > 1,
         onUpdate = { onUpdate(index, it) },
         onRemove = { onRemove(index) },
@@ -234,7 +235,9 @@ private fun EqGraph(
     var dragging by remember { mutableIntStateOf(-1) }
     val selectedPulseState = animateFloatAsState(if (dragging >= 0) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "drag")
 
-    val labelStyle = remember { TextStyle(fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Faint) }
+    val colors = CrescentTheme.colors
+    val cardShape = CrescentTheme.shapes.card
+    val labelStyle = CrescentTheme.type.tabLabel.copy(color = colors.labelTertiary)
     val density = androidx.compose.ui.platform.LocalDensity.current
     val nodeStroke = remember(density) { Stroke(width = with(density) { 1.2.dp.toPx() }) }
     val totalStroke = remember(density) { Stroke(width = with(density) { 2.6.dp.toPx() }, cap = StrokeCap.Round, join = StrokeJoin.Round) }
@@ -251,9 +254,9 @@ private fun EqGraph(
         modifier = Modifier
             .fillMaxWidth()
             .height(300.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(18.dp))
+            .clip(cardShape)
+            .background(colors.bgBase)
+            .border(1.dp, colors.separator, cardShape)
             .damageBoundary()
             .trackOnScreen(onScreen)
             .pointerInput(Unit) {
@@ -307,7 +310,7 @@ private fun EqGraph(
             },
     ) {
         val plot = plotOf()
-        drawGrid(plot, measurer, labelStyle)
+        drawGrid(plot, measurer, labelStyle, line = colors.separator, zeroLine = colors.separatorStrong)
 
         // the music, faintly, so you can see what you're shaping
         val t = time.value
@@ -315,13 +318,13 @@ private fun EqGraph(
             lastSpectrumTime[0] = t
             analyzer.update()
         }
-        drawSpectrum(plot, analyzer.levels, scratchSpectrum, scratchSpectrumLine, spectrumStroke)
+        drawSpectrum(plot, analyzer.levels, scratchSpectrum, scratchSpectrumLine, spectrumStroke, colors.labelPrimary)
 
         clipRect(plot.left, plot.top, plot.right, plot.bottom) {
             val zero = plot.y(0.0)
             perNode.forEachIndexed { i, response ->
                 if (!nodes[i].enabled) return@forEachIndexed
-                val color = LabColors.node(i)
+                val color = colors.accent
                 val emphasis = if (i == selected) 1f else 0.55f
                 fillCurvePath(scratchCurve, plot, response)
                 scratchFill.reset()
@@ -336,7 +339,7 @@ private fun EqGraph(
             fillCurvePath(scratchCurve, plot, total)
             drawPath(
                 scratchCurve,
-                Color.White,
+                colors.labelPrimary,
                 style = totalStroke,
             )
         }
@@ -344,15 +347,15 @@ private fun EqGraph(
         val pulse = selectedPulseState.value
         nodes.forEachIndexed { i, n ->
             val center = Offset(plot.x(n.frequency), plot.y(n.nodeGain().coerceIn(-GraphRangeDb, GraphRangeDb)))
-            val color = if (n.enabled) LabColors.node(i) else LabColors.Faint
+            val color = if (n.enabled) colors.accent else colors.labelTertiary
             val isSelected = i == selected
             val r = (if (isSelected) 8.5.dp else 6.5.dp).toPx() + if (isSelected) 3.dp.toPx() * pulse else 0f
             if (isSelected) {
                 drawCircle(color.copy(alpha = 0.18f + 0.1f * pulse), r * 2.1f, center)
             }
-            drawCircle(Color.Black, r + 2.dp.toPx(), center)
+            drawCircle(colors.bgBase, r + 2.dp.toPx(), center)
             drawCircle(color, r, center)
-            if (isSelected) drawCircle(Color.White, r + 2.dp.toPx(), center, style = selectedStroke)
+            if (isSelected) drawCircle(colors.labelPrimary, r + 2.dp.toPx(), center, style = selectedStroke)
         }
     }
 }
@@ -395,10 +398,10 @@ internal fun DrawScope.drawGrid(
     plot: Plot,
     measurer: androidx.compose.ui.text.TextMeasurer,
     style: TextStyle,
+    line: Color,
+    zeroLine: Color,
     yLabels: List<Pair<Double, String>> = DefaultYLabels,
 ) {
-    val line = Color.White.copy(alpha = 0.06f)
-    val zeroLine = Color.White.copy(alpha = 0.16f)
     val strokeW = 1.dp.toPx()
     val pad6 = 6.dp.toPx()
     val pad4 = 4.dp.toPx()
@@ -417,14 +420,13 @@ internal fun DrawScope.drawGrid(
     }
 }
 
-private val SpectrumGradientColors = listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0.01f))
-
 private fun DrawScope.drawSpectrum(
     plot: Plot,
     levels: FloatArray,
     path: Path,
     strokePath: Path,
     stroke: Stroke,
+    ink: Color,
 ) {
     val height = (plot.bottom - plot.top) * 0.55f
     path.reset()
@@ -445,12 +447,12 @@ private fun DrawScope.drawSpectrum(
     drawPath(
         path,
         Brush.verticalGradient(
-            SpectrumGradientColors,
+            listOf(ink.copy(alpha = 0.09f), ink.copy(alpha = 0.01f)),
             startY = plot.bottom - height,
             endY = plot.bottom,
         ),
     )
-    drawPath(strokePath, Color.White.copy(alpha = 0.12f), style = stroke)
+    drawPath(strokePath, ink.copy(alpha = 0.12f), style = stroke)
 }
 
 @Composable
@@ -461,6 +463,8 @@ private fun NodeDetail(
     onUpdate: ((ParametricEQBand) -> ParametricEQBand) -> Unit,
     onRemove: () -> Unit,
 ) {
+    val colors = CrescentTheme.colors
+    val shapes = CrescentTheme.shapes
     LabCard(padding = 18.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(color))
@@ -468,29 +472,31 @@ private fun NodeDetail(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.eqx_node_title, frequencyLabel(node.frequency)),
-                    fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White,
+                    style = CrescentTheme.type.title3,
+                    color = colors.labelPrimary,
                 )
                 Text(
                     "${stringResource(filterTypeRes(node.filterType)).lowercase()} · Q ${String.format("%.1f", node.q)}" +
                         if (node.filterType == FilterType.LPQ || node.filterType == FilterType.HPQ) "" else " · ${gainLabel(node.gain)}",
-                    fontFamily = InterFontFamily, fontSize = 13.sp, color = LabColors.Secondary,
+                    style = CrescentTheme.type.footnote,
+                    color = colors.labelSecondary,
                 )
             }
-            AppSwitch(checked = node.enabled, onCheckedChange = { on -> onUpdate { it.copy(enabled = on) } })
+            CrescentSwitch(checked = node.enabled, onCheckedChange = { on -> onUpdate { it.copy(enabled = on) } })
         }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(FilterType.LSC, FilterType.PK, FilterType.HSC).forEach { type ->
                 val picked = node.filterType == type
-                val bg by animateColorAsState(if (picked) Color(0xFFD1D1D6) else Color.Black, tween(160), label = "type")
-                val fg by animateColorAsState(if (picked) Color.Black else Color.White, tween(160), label = "typeText")
+                val bg by animateColorAsState(if (picked) colors.labelPrimary else colors.surface2, tween(160), label = "type")
+                val fg by animateColorAsState(if (picked) colors.bgBase else colors.labelPrimary, tween(160), label = "typeText")
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(46.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(shapes.control)
                         .background(bg)
-                        .border(1.dp, if (picked) Color.Transparent else LabColors.StageLine, RoundedCornerShape(14.dp))
+                        .border(1.dp, if (picked) Color.Transparent else colors.separator, shapes.control)
                         .clickable {
                             onUpdate {
                                 it.copy(
@@ -501,7 +507,11 @@ private fun NodeDetail(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(filterTypeRes(type)), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = fg)
+                    Text(
+                        stringResource(filterTypeRes(type)),
+                        style = CrescentTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                        color = fg,
+                    )
                 }
             }
         }
@@ -535,13 +545,16 @@ private fun NodeDetail(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(LabColors.Row)
+                    .clip(shapes.control)
+                    .background(colors.surface2)
                     .clickable(onClick = onRemove),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.eqx_remove_node), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                    color = Color(0xFFFF8A80))
+                Text(
+                    stringResource(R.string.eqx_remove_node),
+                    style = CrescentTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.danger,
+                )
             }
         }
     }
