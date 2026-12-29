@@ -21,11 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.stage.StageBox
 import com.mochyy.mochymusic.eq.stage.StageListener
@@ -35,14 +33,12 @@ import com.mochyy.mochymusic.eq.stage.StageSource
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabPanel
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.audiolab.pct
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -77,7 +73,7 @@ private fun SourceChips(stage: State<StageSettings>, selected: Int?, onSelect: (
     val names = StageSource.entries.associateWith { stringResource(sourceName(it)) }
     val labels = labelsOf(objects, names, stringResource(R.string.stage_source_numbered))
     val chips = objects.map { (id, source) -> LabChip(id.toString(), labels.getValue(id), sourceColor(source)) } +
-        LabChip(YouKey, stringResource(R.string.stage_you), Color.White)
+        LabChip(YouKey, stringResource(R.string.stage_you), CrescentTheme.colors.labelPrimary)
     LabChips(
         chips = chips,
         selectedKey = when (selected) {
@@ -136,18 +132,20 @@ private fun ListenerControls(viewModel: AudioLabViewModel, stage: State<StageSet
 /** a small on/off pill, white while on, like the chips */
 @Composable
 internal fun StagePill(label: String, on: Boolean, onClick: () -> Unit) {
-    val background by animateColorAsState(if (on) Color.White else LabColors.Chip, tween(180), label = "pillBg")
-    val foreground by animateColorAsState(if (on) Color.Black else Color.White, tween(180), label = "pillFg")
+    val colors = CrescentTheme.colors
+    val shapes = CrescentTheme.shapes
+    val background by animateColorAsState(if (on) colors.labelPrimary else colors.fillSubtle, tween(180), label = "pillBg")
+    val foreground by animateColorAsState(if (on) colors.bgBase else colors.labelSecondary, tween(180), label = "pillFg")
     Box(
         modifier = Modifier
             .height(34.dp)
-            .clip(RoundedCornerShape(17.dp))
+            .clip(shapes.capsule)
             .background(background)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = foreground)
+        Text(label, style = CrescentTheme.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = foreground)
     }
 }
 

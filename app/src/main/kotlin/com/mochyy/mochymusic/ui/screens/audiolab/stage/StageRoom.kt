@@ -33,31 +33,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.stage.StageSettings
 import com.mochyy.mochymusic.eq.stage.StageSource
 import com.mochyy.mochymusic.ui.component.damageBoundary
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberLabTime
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberOnScreen
 import com.mochyy.mochymusic.ui.screens.audiolab.rememberPicturesHeld
 import com.mochyy.mochymusic.ui.screens.audiolab.trackOnScreen
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlin.math.sqrt
 
 /** where a thing in the room is, in settings terms */
@@ -93,14 +88,16 @@ internal fun StageRoom(
     val currentSelected by rememberUpdatedState(selected)
     val currentOnSelect by rememberUpdatedState(onSelect)
     val currentOnMove by rememberUpdatedState(onMove)
+    val colors = CrescentTheme.colors
+    val roomShape = CrescentTheme.shapes.artwork
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(26.dp))
-            .background(LabColors.Stage)
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(26.dp))
+            .clip(roomShape)
+            .background(colors.bgBase)
+            .border(1.dp, colors.separator, roomShape)
             .damageBoundary(),
     ) {
         Canvas(
@@ -186,7 +183,7 @@ internal fun StageRoom(
             val s = stage.value
             val view = StageView(size, s.box, yaw, pitch)
             frame.view = view
-            drawStage(view, marksOf(s, labels.value, levels, shown, s.enabled && isPlaying()), s.listener, selected, on)
+            drawStage(view, marksOf(s, labels.value, levels, shown, s.enabled && isPlaying()), s.listener, selected, on, colors)
         }
 
         Column(
@@ -201,10 +198,8 @@ internal fun StageRoom(
         }
         Text(
             stringResource(R.string.stage_room_hint),
-            fontFamily = InterFontFamily,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            color = LabColors.Faint,
+            style = CrescentTheme.type.label,
+            color = colors.labelTertiary,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp),
         )
@@ -214,15 +209,16 @@ internal fun StageRoom(
 // a round button in the room's corner
 @Composable
 private fun RoomButton(icon: Int, description: String, onClick: () -> Unit) {
+    val colors = CrescentTheme.colors
     Box(
         modifier = Modifier
             .size(34.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(colors.fillSubtle)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), description, tint = Color.White, modifier = Modifier.size(17.dp))
+        Icon(painterResource(icon), description, tint = colors.labelPrimary, modifier = Modifier.size(17.dp))
     }
 }
 
@@ -242,7 +238,7 @@ private fun rememberStageLabels(stage: State<StageSettings>): State<Map<Int, Tex
     val numbered = stringResource(R.string.stage_source_numbered)
     val measurer = rememberTextMeasurer()
     val keys by remember { derivedStateOf { stage.value.objects.map { it.id to it.source } } }
-    val style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+    val style = CrescentTheme.type.label.copy(fontWeight = FontWeight.SemiBold)
     return remember(keys, names, numbered) {
         derivedStateOf { labelsOf(keys, names, numbered).mapValues { (_, text) -> measurer.measure(text, style) } }
     }

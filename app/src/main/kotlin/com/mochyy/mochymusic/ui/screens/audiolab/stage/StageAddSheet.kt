@@ -32,7 +32,7 @@ import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetLabel
 import com.mochyy.mochymusic.ui.component.SheetOptionRow
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
@@ -82,7 +82,7 @@ private fun SourceDot(source: StageSource) {
         Box(
             Modifier
                 .size(14.dp)
-                .clip(if (source == StageSource.Sub) RoundedCornerShape(4.dp) else CircleShape)
+                .clip(if (source == StageSource.Sub) CrescentTheme.shapes.controlS else CircleShape)
                 .background(sourceColor(source)),
         )
     }

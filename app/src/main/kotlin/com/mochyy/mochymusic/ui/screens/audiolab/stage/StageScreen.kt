@@ -18,9 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerConnection
@@ -36,7 +34,6 @@ import com.mochyy.mochymusic.ui.screens.audiolab.AudioLabPage
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabPanel
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSectionLabel
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSegmented
@@ -44,7 +41,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTitle
 import com.mochyy.mochymusic.ui.screens.audiolab.pct
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlin.math.roundToInt
 
@@ -62,12 +59,13 @@ fun StageScreen(
         derivedStateOf { selected?.takeIf { it == ListenerKey || stage.value.objects.any { o -> o.id == it } } }
     }
 
+    val editorial = CrescentTheme.type.editorial
     AudioLabPage(
         title = LabTitle(
             stringResource(R.string.stage_title_first),
             stringResource(R.string.stage_title_second),
-            firstSize = 40.sp,
-            secondSize = 84.sp,
+            firstSize = editorial.fontSize,
+            secondSize = editorial.fontSize * 2.33f,
             firstDim = true,
         ),
         onBack = { navController.navigateUp() },
@@ -158,8 +156,8 @@ private fun OutputCard(viewModel: AudioLabViewModel, stage: State<StageSettings>
 
     LabCard(padding = 14.dp) {
         Column(Modifier.padding(horizontal = 6.dp)) {
-            Text(stringResource(R.string.stage_output), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary)
-            Text(outputName(output), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = LabColors.Primary)
+            Text(stringResource(R.string.stage_output), style = CrescentTheme.type.caption, color = CrescentTheme.colors.labelSecondary)
+            Text(outputName(output), style = CrescentTheme.type.headline, color = CrescentTheme.colors.labelPrimary)
         }
         Spacer(Modifier.height(10.dp))
         LabSegmented(
@@ -207,10 +205,8 @@ private fun outputName(output: StageOutput): String = output.name.ifBlank {
 private fun Footnote(text: String) {
     Text(
         text,
-        fontFamily = InterFontFamily,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        color = LabColors.Secondary,
+        style = CrescentTheme.type.footnote,
+        color = CrescentTheme.colors.labelSecondary,
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
     )
 }
