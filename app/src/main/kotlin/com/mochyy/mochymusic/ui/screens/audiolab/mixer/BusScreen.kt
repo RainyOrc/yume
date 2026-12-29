@@ -39,11 +39,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
@@ -67,8 +65,7 @@ import com.mochyy.mochymusic.ui.screens.audiolab.LabSlider
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -160,7 +157,8 @@ private fun ChannelEffectsChain(
     navController: NavController,
     showChannelHeader: Boolean,
 ) {
-    val accent = busColor(bus)
+    val colors = CrescentTheme.colors
+    val accent = busColor(bus, colors.labelPrimary)
     val label = busLabel(bus)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -203,10 +201,8 @@ private fun ChannelEffectsChain(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = LabColors.Primary,
+                    style = CrescentTheme.type.headline,
+                    color = colors.labelPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -232,15 +228,15 @@ private fun ChannelEffectsChain(
     }
 
     if (slotIds.isEmpty()) {
-        val emptyShape = RoundedCornerShape(22.dp)
+        val emptyShape = CrescentTheme.shapes.hero
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(emptyShape)
-                .background(LabColors.Card)
-                .border(1.dp, LabColors.StageLine, emptyShape)
+                .background(colors.surface1)
+                .border(1.dp, colors.separator, emptyShape)
                 .clickable(onClick = openAddSheet)
                 .padding(vertical = 22.dp, horizontal = 16.dp),
         ) {
@@ -248,10 +244,8 @@ private fun ChannelEffectsChain(
             Spacer(Modifier.width(8.dp))
             Text(
                 stringResource(R.string.mixer_add_effect),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                color = LabColors.Primary,
+                style = CrescentTheme.type.rowTitle,
+                color = colors.labelPrimary,
             )
         }
         Spacer(Modifier.height(14.dp))
@@ -280,6 +274,7 @@ private fun BusSettingsCard(
     bus: MixBus,
     collapsible: Boolean,
 ) {
+    val colors = CrescentTheme.colors
     var expanded by rememberSaveable(bus.id, collapsible) { mutableStateOf(!collapsible) }
     var renaming by rememberSaveable(bus.id) { mutableStateOf(false) }
     val focusOptions = BusFocus.entries
@@ -292,25 +287,22 @@ private fun BusSettingsCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(CrescentTheme.shapes.card)
                     .clickable { expanded = !expanded }
                     .padding(horizontal = 6.dp, vertical = 6.dp),
             ) {
-                Icon(painterResource(R.drawable.tune), null, tint = busColor(bus), modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.tune), null, tint = busColor(bus, colors.labelPrimary), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.mixer_bus_settings),
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    color = LabColors.Primary,
+                    style = CrescentTheme.type.rowTitle,
+                    color = colors.labelPrimary,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     focusText,
-                    fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
-                    color = LabColors.Secondary,
+                    style = CrescentTheme.type.caption,
+                    color = colors.labelSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -318,7 +310,7 @@ private fun BusSettingsCard(
                 Icon(
                     painterResource(if (expanded) R.drawable.expand_less else R.drawable.expand_more),
                     null,
-                    tint = LabColors.Secondary,
+                    tint = colors.labelSecondary,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -398,9 +390,7 @@ fun busLabel(bus: MixBus): String = when {
     else -> stringResource(R.string.mixer_bus_name, bus.id + 1)
 }
 
-fun busColor(bus: MixBus) = if (bus.isMaster) MasterColor else LabColors.node(bus.color)
-
-val MasterColor = Color(0xFFF2F2F7)
+fun busColor(bus: MixBus, master: Color) = if (bus.isMaster) master else LabColors.node(bus.color)
 
 fun focusLabel(focus: BusFocus): Int = when (focus) {
     BusFocus.All -> R.string.mixer_focus_all

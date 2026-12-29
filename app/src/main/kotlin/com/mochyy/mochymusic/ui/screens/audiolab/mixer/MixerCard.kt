@@ -55,7 +55,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
                         drawRoundRect(colors.separator, Offset(x, 0f), Size(bar, size.height), r)
                         // a quiet bus still shows a sliver of its colour, so the row reads as buses even in silence
                         val h = size.height * maxOf(fill, 0.04f)
-                        drawRoundRect(busColor(bus).copy(alpha = if (state.enabled) 0.9f else 0.35f), Offset(x, size.height - h), Size(bar, h), r)
+                        drawRoundRect(busColor(bus, colors.labelPrimary).copy(alpha = if (state.enabled) 0.9f else 0.35f), Offset(x, size.height - h), Size(bar, h), r)
                     }
                 }
             }

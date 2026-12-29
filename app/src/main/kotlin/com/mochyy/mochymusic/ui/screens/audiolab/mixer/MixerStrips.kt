@@ -50,16 +50,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.mixer.MixBus
 import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.eq.mixer.MixerState
 import com.mochyy.mochymusic.eq.mixer.MixerStore
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
@@ -71,10 +68,6 @@ private val DefaultStripWidth = 82.dp
 private val StripGap = 10.dp
 private val FaderHeight = 216.dp
 private val CableRoom = 48.dp
-
-private val MeterGreen = Color(0xFF8FD98B)
-private val MeterYellow = Color(0xFFF2D46B)
-private val MeterRed = Color(0xFFF26B6B)
 
 /** the fader's travel: the top quarter is 0 to +12 db, the rest falls off on a curve to -60, so the useful range gets most of the length */
 fun faderPosition(db: Float): Float = if (db >= 0f) 0.75f + (db / MixerStore.MaxGainDb).coerceAtMost(1f) * 0.25f
@@ -128,17 +121,19 @@ private fun BusStrip(
     stripWidth: Dp,
     onOpen: () -> Unit,
 ) {
-    val accent = busColor(bus)
+    val colors = CrescentTheme.colors
+    val shapes = CrescentTheme.shapes
+    val accent = busColor(bus, colors.labelPrimary)
     val label = busLabel(bus)
     val meterIndex = if (bus.isMaster) MixerNative.Master else bus.id
-    val shape = RoundedCornerShape(22.dp)
+    val shape = shapes.hero
     val fxCount = bus.slots.size
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(stripWidth)
             .clip(shape)
-            .background(if (selected) LabColors.RowSelected else LabColors.Row)
+            .background(if (selected) colors.surface3 else colors.surface2)
             .then(if (selected) Modifier.border(1.5.dp, accent.copy(alpha = 0.85f), shape) else Modifier)
             .padding(vertical = 10.dp),
     ) {
@@ -150,15 +145,13 @@ private fun BusStrip(
                 .clickable(onClick = onOpen),
             contentAlignment = Alignment.Center,
         ) {
-            Text(if (bus.isMaster) "M" else "${bus.id + 1}", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = LabColors.Primary)
+            Text(if (bus.isMaster) "M" else "${bus.id + 1}", style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = colors.labelPrimary)
         }
         Spacer(Modifier.height(6.dp))
         Text(
             label,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = LabColors.Primary,
+            style = CrescentTheme.type.subhead,
+            color = colors.labelPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 6.dp).clickable(onClick = onOpen),
@@ -167,18 +160,16 @@ private fun BusStrip(
         Box(
             Modifier
                 .height(24.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(if (fxCount > 0) accent.copy(alpha = 0.2f) else LabColors.Chip)
+                .clip(shapes.control)
+                .background(if (fxCount > 0) accent.copy(alpha = 0.2f) else colors.fillSubtle)
                 .clickable(onClick = onOpen)
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 if (fxCount > 0) stringResource(R.string.mixer_strip_fx_count, fxCount) else stringResource(R.string.mixer_strip_fx),
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp,
-                color = if (fxCount > 0) accent else LabColors.Secondary,
+                style = CrescentTheme.type.label,
+                color = if (fxCount > 0) accent else colors.labelSecondary,
                 maxLines = 1,
             )
         }
@@ -189,13 +180,13 @@ private fun BusStrip(
             StereoMeter(meters, meterIndex, Modifier.width(14.dp).height(FaderHeight))
         }
         Spacer(Modifier.height(8.dp))
-        Text(dbText(bus.gainDb), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
+        Text(dbText(bus.gainDb), style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.labelPrimary)
         Spacer(Modifier.height(8.dp))
         PanDial(bus.pan, accent, stringResource(R.string.mixer_pan_label, label)) { store.setPan(bus.id, it) }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            RoundToggle(stringResource(R.string.mixer_mute), stringResource(R.string.mixer_mute_label), bus.mute, MeterRed) { store.setMute(bus.id, !bus.mute) }
-            if (!bus.isMaster) RoundToggle(stringResource(R.string.mixer_solo), stringResource(R.string.mixer_solo_label), bus.solo, MeterYellow) { store.setSolo(bus.id, !bus.solo) }
+            RoundToggle(stringResource(R.string.mixer_mute), stringResource(R.string.mixer_mute_label), bus.mute, colors.danger) { store.setMute(bus.id, !bus.mute) }
+            if (!bus.isMaster) RoundToggle(stringResource(R.string.mixer_solo), stringResource(R.string.mixer_solo_label), bus.solo, colors.brandCream) { store.setSolo(bus.id, !bus.solo) }
         }
         Spacer(Modifier.height(8.dp))
         if (bus.isMaster) MasterLoudness(meters) else SongPill(bus.songIn, accent) { store.setSongIn(bus.id, !bus.songIn) }
@@ -205,6 +196,7 @@ private fun BusStrip(
 @Composable
 private fun Fader(db: Float, accent: Color, description: String, onChange: (Float) -> Unit) {
     val haptics = LocalHapticFeedback.current
+    val colors = CrescentTheme.colors
     val latest by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(db)
     val grab = remember { mutableFloatStateOf(0f) }
@@ -243,14 +235,14 @@ private fun Fader(db: Float, accent: Color, description: String, onChange: (Floa
         fun y(p: Float) = thumbH / 2 + (1f - p) * (h - thumbH)
         for (mark in listOf(12f, 6f, 0f, -6f, -12f, -24f, -48f)) {
             val my = y(faderPosition(mark))
-            drawLine(LabColors.Faint.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(0f, my), Offset(w * 0.22f, my), strokeWidth = 1.dp.toPx())
-            drawLine(LabColors.Faint.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(w * 0.78f, my), Offset(w, my), strokeWidth = 1.dp.toPx())
+            drawLine(colors.labelTertiary.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(0f, my), Offset(w * 0.22f, my), strokeWidth = 1.dp.toPx())
+            drawLine(colors.labelTertiary.copy(alpha = if (mark == 0f) 0.9f else 0.45f), Offset(w * 0.78f, my), Offset(w, my), strokeWidth = 1.dp.toPx())
         }
         val r = CornerRadius(track / 2, track / 2)
-        drawRoundRect(LabColors.Stage, Offset(x - track / 2, 0f), Size(track, h), r)
+        drawRoundRect(colors.bgBase, Offset(x - track / 2, 0f), Size(track, h), r)
         val ty = y(faderPosition(db))
         drawRoundRect(accent.copy(alpha = 0.85f), Offset(x - track / 2, ty), Size(track, h - ty), r)
-        drawRoundRect(Color(0xFF3A3A40), Offset(0f, ty - thumbH / 2), Size(w, thumbH), CornerRadius(5.dp.toPx(), 5.dp.toPx()))
+        drawRoundRect(colors.surface4, Offset(0f, ty - thumbH / 2), Size(w, thumbH), CornerRadius(5.dp.toPx(), 5.dp.toPx()))
         drawLine(accent, Offset(w * 0.2f, ty), Offset(w * 0.8f, ty), strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round)
     }
 }
@@ -258,6 +250,7 @@ private fun Fader(db: Float, accent: Color, description: String, onChange: (Floa
 /** two segmented bars, left and right, with a held peak line; drawn from the meter arrays, so a moving level never recomposes */
 @Composable
 fun StereoMeter(meters: MixerMeterState, index: Int, modifier: Modifier = Modifier) {
+    val colors = CrescentTheme.colors
     Canvas(modifier) {
         meters.tick.longValue
         val gap = 2.dp.toPx()
@@ -274,16 +267,16 @@ fun StereoMeter(meters: MixerMeterState, index: Int, modifier: Modifier = Modifi
             while (top > 0f) {
                 val db = MixerMeterState.Floor + (1f - top / size.height) * (MeterTopDb - MixerMeterState.Floor)
                 val color = when {
-                    db > 0f -> MeterRed
-                    db > -6f -> MeterYellow
-                    else -> MeterGreen
+                    db > 0f -> colors.danger
+                    db > -6f -> colors.brandCream
+                    else -> colors.success
                 }
-                drawRect(if (top >= litFrom) color else LabColors.Stage, Offset(x, top), Size(bar, segment))
+                drawRect(if (top >= litFrom) color else colors.bgBase, Offset(x, top), Size(bar, segment))
                 top -= pitch
             }
             if (hold > MixerMeterState.Floor + 1f) {
                 val hy = y(hold)
-                drawRect(if (hold > 0f) MeterRed else LabColors.Primary, Offset(x, hy), Size(bar, 1.5.dp.toPx()))
+                drawRect(if (hold > 0f) colors.danger else colors.labelPrimary, Offset(x, hy), Size(bar, 1.5.dp.toPx()))
             }
         }
     }
@@ -293,6 +286,7 @@ private const val MeterTopDb = 6f
 
 @Composable
 private fun PanDial(pan: Float, accent: Color, description: String, onChange: (Float) -> Unit) {
+    val colors = CrescentTheme.colors
     val latest by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(pan)
     Canvas(
@@ -315,22 +309,23 @@ private fun PanDial(pan: Float, accent: Color, description: String, onChange: (F
     ) {
         val stroke = 3.dp.toPx()
         val inset = stroke
-        drawArc(LabColors.StageLine, 135f, 270f, false, Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(stroke, cap = StrokeCap.Round))
+        drawArc(colors.separator, 135f, 270f, false, Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(stroke, cap = StrokeCap.Round))
         val sweep = 135f * pan
         if (abs(sweep) > 0.5f) drawArc(accent, 270f, sweep, false, Offset(inset, inset), Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(stroke, cap = StrokeCap.Round))
         val angle = Math.toRadians((270f + 135f * pan).toDouble())
         val r = size.minDimension / 2 - inset * 2.5f
-        drawCircle(Color.White, 2.5.dp.toPx(), Offset(center.x + cos(angle).toFloat() * r, center.y + sin(angle).toFloat() * r))
+        drawCircle(colors.labelPrimary, 2.5.dp.toPx(), Offset(center.x + cos(angle).toFloat() * r, center.y + sin(angle).toFloat() * r))
     }
 }
 
 @Composable
 private fun RoundToggle(text: String, description: String, on: Boolean, color: Color, onClick: () -> Unit) {
+    val colors = CrescentTheme.colors
     Box(
         Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(if (on) color else LabColors.Chip)
+            .background(if (on) color else colors.fillSubtle)
             .semantics {
                 contentDescription = description
                 stateDescription = if (on) "on" else "off"
@@ -338,22 +333,23 @@ private fun RoundToggle(text: String, description: String, on: Boolean, color: C
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (on) Color.Black else LabColors.Secondary)
+        Text(text, style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = if (on) colors.accentInk else colors.labelSecondary)
     }
 }
 
 @Composable
 private fun SongPill(on: Boolean, accent: Color, onClick: () -> Unit) {
+    val colors = CrescentTheme.colors
     Box(
         Modifier
             .height(26.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (on) accent.copy(alpha = 0.22f) else LabColors.Chip)
+            .clip(CrescentTheme.shapes.capsule)
+            .background(if (on) accent.copy(alpha = 0.22f) else colors.fillSubtle)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.mixer_takes_song), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = if (on) accent else LabColors.Faint)
+        Text(stringResource(R.string.mixer_takes_song), style = CrescentTheme.type.label, color = if (on) accent else colors.labelTertiary)
     }
 }
 
@@ -361,32 +357,35 @@ private fun SongPill(on: Boolean, accent: Color, onClick: () -> Unit) {
 private fun MasterLoudness(meters: MixerMeterState) {
     val shortTerm by remember { androidx.compose.runtime.derivedStateOf { (meters.tick.longValue / 8).let { meters.loudness[1] } } }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(lufsText(shortTerm), fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = LabColors.Primary)
-        Text("LUFS", fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary)
+        Text(lufsText(shortTerm), style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = CrescentTheme.colors.labelPrimary)
+        Text("LUFS", style = CrescentTheme.type.tabLabel, color = CrescentTheme.colors.labelSecondary)
     }
 }
 
 @Composable
 private fun AddBusTile(stripWidth: Dp, onAdd: () -> Unit) {
+    val colors = CrescentTheme.colors
+    val shape = CrescentTheme.shapes.hero
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .width(stripWidth)
             .height(FaderHeight + 210.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .border(1.dp, LabColors.StageLine, RoundedCornerShape(22.dp))
+            .clip(shape)
+            .border(1.dp, colors.separator, shape)
             .clickable(onClick = onAdd),
     ) {
-        Icon(painterResource(R.drawable.add), null, tint = LabColors.Primary, modifier = Modifier.size(26.dp))
+        Icon(painterResource(R.drawable.add), null, tint = colors.labelPrimary, modifier = Modifier.size(26.dp))
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.mixer_add_bus), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
+        Text(stringResource(R.string.mixer_add_bus), style = CrescentTheme.type.caption, color = colors.labelPrimary)
     }
 }
 
 /** each route as a cable hanging under the strips, from the bus that sends to the one that takes it, as thick as it's loud */
 @Composable
 private fun Cables(all: List<MixBus>, stripWidth: Dp, modifier: Modifier) {
+    val colors = CrescentTheme.colors
     val count = all.size
     Canvas(modifier.width(stripWidth * (count + 1) + StripGap * count)) {
         val pitch = (stripWidth + StripGap).toPx()
@@ -404,7 +403,7 @@ private fun Cables(all: List<MixBus>, stripWidth: Dp, modifier: Modifier) {
                     moveTo(from.x, from.y)
                     cubicTo(from.x, sag, dest.x, sag, dest.x, dest.y)
                 }
-                drawPath(path, busColor(bus).copy(alpha = 0.35f + 0.6f * level), style = Stroke((1.5f + 2.5f * level) * density, cap = StrokeCap.Round))
+                drawPath(path, busColor(bus, colors.labelPrimary).copy(alpha = 0.35f + 0.6f * level), style = Stroke((1.5f + 2.5f * level) * density, cap = StrokeCap.Round))
             }
         }
     }

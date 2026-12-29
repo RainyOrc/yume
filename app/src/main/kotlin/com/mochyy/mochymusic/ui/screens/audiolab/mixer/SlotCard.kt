@@ -43,7 +43,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.mixer.FxKind
 import com.mochyy.mochymusic.eq.mixer.KindOrigin
@@ -52,18 +51,16 @@ import com.mochyy.mochymusic.eq.mixer.MixerLabels
 import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.eq.mixer.MixerState
 import com.mochyy.mochymusic.eq.mixer.MixerStore
-import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.crescent.CrescentSwitch
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSegmented
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSelect
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.animatedDim
 import com.mochyy.mochymusic.ui.theme.CircleShape
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -149,25 +146,27 @@ private fun SlotHeader(
     onDown: (() -> Unit)?,
     onRemove: () -> Unit,
 ) {
+    val colors = CrescentTheme.colors
     Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(24.dp).clip(CircleShape).background(if (on) accent else LabColors.Row), contentAlignment = Alignment.Center) {
-            Text("${position + 1}", fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (on) Color.Black else LabColors.Secondary)
+        Box(Modifier.size(24.dp).clip(CircleShape).background(if (on) accent else colors.surface2), contentAlignment = Alignment.Center) {
+            Text("${position + 1}", style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.Bold), color = if (on) colors.accentInk else colors.labelSecondary)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = LabColors.Primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (origin != null) Text(origin, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary, maxLines = 1)
+            Text(name, style = CrescentTheme.type.headline, color = colors.labelPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (origin != null) Text(origin, style = CrescentTheme.type.label, color = colors.labelSecondary, maxLines = 1)
         }
         HeaderIcon(R.drawable.arrow_upward, stringResource(R.string.mixer_move_up), onUp)
         HeaderIcon(R.drawable.arrow_downward, stringResource(R.string.mixer_move_down), onDown)
         HeaderIcon(R.drawable.close, stringResource(R.string.mixer_remove_effect), onRemove)
         Spacer(Modifier.width(4.dp))
-        AppSwitch(checked = on, onCheckedChange = onToggle)
+        CrescentSwitch(checked = on, onCheckedChange = onToggle)
     }
 }
 
 @Composable
 private fun HeaderIcon(icon: Int, description: String, onClick: (() -> Unit)?) {
+    val colors = CrescentTheme.colors
     Box(
         Modifier
             .size(36.dp)
@@ -175,7 +174,7 @@ private fun HeaderIcon(icon: Int, description: String, onClick: (() -> Unit)?) {
             .clickable(enabled = onClick != null) { onClick?.invoke() },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), description, tint = if (onClick != null) LabColors.Secondary else LabColors.Faint.copy(alpha = 0.4f), modifier = Modifier.size(20.dp))
+        Icon(painterResource(icon), description, tint = if (onClick != null) colors.labelSecondary else colors.labelTertiary.copy(alpha = 0.4f), modifier = Modifier.size(20.dp))
     }
 }
 
@@ -189,12 +188,12 @@ private fun SlotKnobs(kind: FxKind, values: () -> List<Float>, accent: Color, on
         val value = values().getOrElse(i) { knob.default }
         if (knob.scale == KnobScale.Toggle) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = LabColors.Primary, modifier = Modifier.weight(1f))
-                AppSwitch(checked = value > 0.5f, onCheckedChange = { onChange(i, if (it) 1f else 0f) })
+                Text(fxText(knob.name), style = CrescentTheme.type.subhead, color = CrescentTheme.colors.labelPrimary, modifier = Modifier.weight(1f))
+                CrescentSwitch(checked = value > 0.5f, onCheckedChange = { onChange(i, if (it) 1f else 0f) })
             }
         } else {
             val labels = knob.choices.map { fxText(it) }
-            Text(fxText(knob.name), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 6.dp))
+            Text(fxText(knob.name), style = CrescentTheme.type.caption, color = CrescentTheme.colors.labelSecondary, modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 6.dp))
             // three or fewer fit side by side; longer lists unroll under a field
             if (labels.size in 2..3) {
                 LabSegmented(labels, value.toInt().coerceIn(0, labels.lastIndex), { onChange(i, it.toFloat()) }, height = 40.dp)
@@ -220,6 +219,7 @@ private fun SlotKnobs(kind: FxKind, values: () -> List<Float>, accent: Color, on
 /** the effect's own readings, like a compressor's gain reduction, as bars that move in the draw phase */
 @Composable
 private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
+    val colors = CrescentTheme.colors
     val readings = remember(uid) { FloatArray(1 + MixerNative.MaxMeters) }
     val tick = remember { mutableLongStateOf(0L) }
     LaunchedEffect(uid) {
@@ -237,7 +237,7 @@ private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         kind.meters.take(MixerNative.MaxMeters).forEachIndexed { i, meter ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(fxText(meter.name), fontFamily = InterFontFamily, fontSize = 12.sp, color = LabColors.Secondary, modifier = Modifier.width(84.dp))
+                Text(fxText(meter.name), style = CrescentTheme.type.caption, color = colors.labelSecondary, modifier = Modifier.width(84.dp))
                 Canvas(Modifier.weight(1f).height(8.dp)) {
                     tick.longValue
                     val v = readings[1 + i]
@@ -245,7 +245,7 @@ private fun SlotMeters(uid: Long, kind: FxKind, accent: Color) {
                     // a reduction meter fills from the right, the way a compressor's needle drops
                     val fraction = if (span == 0f) 0f else ((meter.max - v) / span).coerceIn(0f, 1f)
                     val r = CornerRadius(size.height / 2, size.height / 2)
-                    drawRoundRect(LabColors.StageLine, cornerRadius = r)
+                    drawRoundRect(colors.separator, cornerRadius = r)
                     drawRoundRect(accent, Offset(size.width * (1f - fraction), 0f), Size(size.width * fraction, size.height), cornerRadius = r)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -262,16 +262,16 @@ private fun MeterValue(tick: androidx.compose.runtime.MutableLongState, readings
     val text = remember(bucket, unit) { "%.1f %s".format(readings[index], unit).trim() }
     Text(
         text = text,
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 12.sp,
-        color = LabColors.Primary,
+        style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+        color = CrescentTheme.colors.labelPrimary,
         modifier = Modifier.width(58.dp),
     )
 }
 
 @Composable
 private fun ScriptFooter(uid: Long, onEdit: () -> Unit) {
+    val colors = CrescentTheme.colors
+    val label = CrescentTheme.type.label
     var showConsole by remember { mutableStateOf(false) }
     var console by remember { mutableStateOf("") }
     LaunchedEffect(uid, showConsole) {
@@ -290,14 +290,11 @@ private fun ScriptFooter(uid: Long, onEdit: () -> Unit) {
     if (showConsole) {
         Text(
             text = console.ifEmpty { stringResource(R.string.mixer_console_empty) },
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            color = LabColors.Secondary,
+            style = label.copy(fontFamily = FontFamily.Monospace, color = colors.labelSecondary),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(LabColors.Stage)
+                .clip(CrescentTheme.shapes.control)
+                .background(colors.bgBase)
                 .padding(10.dp),
         )
     }
@@ -305,11 +302,12 @@ private fun ScriptFooter(uid: Long, onEdit: () -> Unit) {
 
 @Composable
 private fun SlotNote(text: String) {
-    Text(text, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp, color = LabColors.Secondary, modifier = Modifier.padding(6.dp))
+    Text(text, style = CrescentTheme.type.footnote, color = CrescentTheme.colors.labelSecondary, modifier = Modifier.padding(6.dp))
 }
 
 @Composable
 private fun ProblemNote(code: String, onResume: () -> Unit) {
+    val colors = CrescentTheme.colors
     val text = when {
         code.startsWith("compile:") -> stringResource(R.string.mixer_problem_compile, code.removePrefix("compile:"))
         code == "too_slow" -> stringResource(R.string.mixer_problem_slow)
@@ -323,11 +321,11 @@ private fun ProblemNote(code: String, onResume: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color(0x33F26B6B))
+            .clip(CrescentTheme.shapes.card)
+            .background(colors.danger.copy(alpha = 0.2f))
             .padding(12.dp),
     ) {
-        Text(text, fontFamily = InterFontFamily, fontSize = 13.sp, lineHeight = 17.sp, color = LabColors.Primary)
+        Text(text, style = CrescentTheme.type.footnote, color = colors.labelPrimary)
         if (code == "too_slow") {
             Spacer(Modifier.height(6.dp))
             LabTextAction(stringResource(R.string.mixer_problem_resume), onClick = onResume)
