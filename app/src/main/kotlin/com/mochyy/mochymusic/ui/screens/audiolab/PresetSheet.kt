@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -33,7 +32,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
@@ -44,7 +42,7 @@ import com.mochyy.mochymusic.ui.component.SheetLabel
 import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.SheetTextField
 import com.mochyy.mochymusic.ui.screens.library.showConfirm
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 
 /** which page a preset belongs to: its name under the sheet's title, its icon on the tile and an example name for the field */
 internal class PresetPlace(@StringRes val name: Int, @DrawableRes val icon: Int, @StringRes val example: Int)
@@ -54,8 +52,6 @@ internal val FxPresetPlace = PresetPlace(R.string.fx_presets_place, R.drawable.t
 
 // long enough for a real name, short enough that its chip still fits on a phone
 private const val MaxNameLength = 32
-
-private val TakenColor = Color(0xFFFF8A80)
 
 /** names a new preset, onSave gets the name already trimmed */
 internal fun PopupSheetState.showNewPresetSheet(place: PresetPlace, takenNames: List<String>, onSave: (String) -> Unit) =
@@ -159,10 +155,8 @@ private fun PresetSheetContent(
         if (taken) {
             Text(
                 stringResource(R.string.preset_sheet_taken),
-                fontFamily = InterFontFamily,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                color = TakenColor,
+                style = CrescentTheme.type.footnote,
+                color = CrescentTheme.colors.danger,
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp),
             )
         }

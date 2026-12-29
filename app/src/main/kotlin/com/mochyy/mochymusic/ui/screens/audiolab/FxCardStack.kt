@@ -29,11 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.LoudnessSettings
@@ -44,6 +41,7 @@ import com.mochyy.mochymusic.eq.SpatialSettings
 import com.mochyy.mochymusic.eq.VolumeSettings
 import com.mochyy.mochymusic.eq.stage.StageSettings
 import com.mochyy.mochymusic.ui.component.damageBoundary
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import com.mochyy.mochymusic.ui.component.RemoteFocus
@@ -138,9 +136,8 @@ fun BoxScope.FxCardStack(effects: List<ActiveEffect>, hidden: State<Boolean>) {
         if (count > ShownCards) {
             Text(
                 stringResource(R.string.lab_fx_and_other, count - ShownCards),
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                color = LabCardInk,
+                style = CrescentTheme.type.label,
+                color = CrescentTheme.colors.labelSecondary,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = LabCardHeight + 46.dp),
             )
         }
@@ -212,9 +209,7 @@ private fun BoxScope.StackedCard(
         if (label != null) {
             Text(
                 label.uppercase(),
-                fontFamily = FontFamily.Monospace,
-                fontSize = 9.sp,
-                letterSpacing = 0.08.em,
+                style = CrescentTheme.type.label,
                 color = LabCardInk,
                 maxLines = 1,
                 softWrap = false,

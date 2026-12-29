@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.eq.audio.SpectrumAnalyzer
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.pow
@@ -59,7 +60,7 @@ fun LabBars(
     spectrum: LabSpectrum,
     hidden: State<Boolean>,
     modifier: Modifier = Modifier,
-    color: Color = Color(0xFF4C4C52),
+    color: Color = Color.Unspecified,
     resolution: Float = 1f,
     depth: Float = 0f,
     /** how much of each bar's slot it fills */
@@ -74,6 +75,7 @@ fun LabBars(
     // what's on screen: resampled less often at low resolution, so the motion itself is coarse
     val shown = remember { FloatArray(spectrum.count) }
     val lastSample = remember { floatArrayOf(-1f) }
+    val barColor = if (color == Color.Unspecified) CrescentTheme.colors.labelQuaternary else color
 
     Canvas(modifier.trackOnScreen(onScreen)) {
         val t = time.value
@@ -97,10 +99,10 @@ fun LabBars(
         if (depth > 0.01f) {
             for (layer in 2 downTo 1) {
                 val shift = layer * 8.dp.toPx() * depth
-                drawBars(shown, bars, levels, r, fill, detail, color.copy(alpha = color.alpha * 0.35f * depth / layer), shift, -shift)
+                drawBars(shown, bars, levels, r, fill, detail, barColor.copy(alpha = barColor.alpha * 0.35f * depth / layer), shift, -shift)
             }
         }
-        drawBars(shown, bars, levels, r, fill, detail, color, 0f, 0f)
+        drawBars(shown, bars, levels, r, fill, detail, barColor, 0f, 0f)
     }
 }
 
