@@ -30,10 +30,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
@@ -43,13 +41,12 @@ import com.mochyy.mochymusic.ui.component.TextFieldDialog
 import com.mochyy.mochymusic.ui.screens.audiolab.LabCard
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChip
 import com.mochyy.mochymusic.ui.screens.audiolab.LabChips
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabSectionLabel
 import com.mochyy.mochymusic.ui.screens.audiolab.LabStage
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
 import com.mochyy.mochymusic.ui.screens.audiolab.animatedDim
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 
 @Composable
@@ -209,6 +206,7 @@ fun MixerScreen(
 
 @Composable
 private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
+    val colors = CrescentTheme.colors
     val reading by remember { derivedStateOf { meters.tick.longValue / 8 } }
     LabCard(padding = 14.dp) {
         LabSectionLabel(stringResource(R.string.mixer_loudness), Modifier.padding(horizontal = 6.dp)) {
@@ -241,7 +239,7 @@ private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
                 meters.tick.longValue
                 val h = size.height
                 fun y(lufs: Float) = h * (1f - ((lufs + 36f) / 30f).coerceIn(0f, 1f))
-                drawLine(LabColors.StageLine, Offset(0f, y(-14f)), Offset(size.width, y(-14f)), strokeWidth = 1.dp.toPx())
+                drawLine(colors.separator, Offset(0f, y(-14f)), Offset(size.width, y(-14f)), strokeWidth = 1.dp.toPx())
                 val history = meters.history
                 val path = Path()
                 var started = false
@@ -252,7 +250,7 @@ private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
                     if (!started) path.moveTo(x, y(v)) else path.lineTo(x, y(v))
                     started = true
                 }
-                if (started) drawPath(path, MasterColor, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+                if (started) drawPath(path, colors.labelPrimary, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
             }
         }
     }
@@ -261,11 +259,11 @@ private fun LoudnessCard(meters: MixerMeterState, wide: Boolean) {
 @Composable
 private fun Reading(name: String, value: String, unit: String) {
     Column {
-        Text(name, fontFamily = InterFontFamily, fontSize = 11.sp, color = LabColors.Secondary)
+        Text(name, style = CrescentTheme.type.label, color = CrescentTheme.colors.labelSecondary)
         Row {
-            Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LabColors.Primary)
+            Text(value, style = CrescentTheme.type.headline, color = CrescentTheme.colors.labelPrimary)
             Spacer(Modifier.padding(start = 3.dp))
-            Text(unit, fontFamily = InterFontFamily, fontSize = 10.sp, color = LabColors.Secondary, modifier = Modifier.padding(top = 6.dp))
+            Text(unit, style = CrescentTheme.type.tabLabel, color = CrescentTheme.colors.labelSecondary, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

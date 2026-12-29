@@ -22,15 +22,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.mixer.MixerNative
 import com.mochyy.mochymusic.ui.screens.audiolab.EffectCard
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabTextAction
 import com.mochyy.mochymusic.ui.screens.audiolab.LabToggleRow
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.viewmodels.MixerViewModel
 
 @Composable
@@ -40,6 +38,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
     val effects = (state.buses + state.master).sumOf { it.slots.size }
     EffectCard(
         picture = {
+            val colors = CrescentTheme.colors
             Box(Modifier.fillMaxSize().clickable(onClick = onOpen)) {
                 val buses = state.buses + state.master
                 Canvas(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -53,7 +52,7 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
                         val level = maxOf(meters.levelL[index], meters.levelR[index])
                         val fill = ((level - MixerMeterState.Floor) / -MixerMeterState.Floor).coerceIn(0f, 1f)
                         val x = slot * i + (slot - bar) / 2
-                        drawRoundRect(LabColors.StageLine, Offset(x, 0f), Size(bar, size.height), r)
+                        drawRoundRect(colors.separator, Offset(x, 0f), Size(bar, size.height), r)
                         // a quiet bus still shows a sliver of its colour, so the row reads as buses even in silence
                         val h = size.height * maxOf(fill, 0.04f)
                         drawRoundRect(busColor(bus).copy(alpha = if (state.enabled) 0.9f else 0.35f), Offset(x, size.height - h), Size(bar, h), r)
@@ -75,9 +74,8 @@ internal fun MixerCard(onOpen: () -> Unit, viewModel: MixerViewModel = hiltViewM
             Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     pluralStringResource(R.plurals.mixer_effect_count, effects, effects),
-                    fontFamily = InterFontFamily,
-                    fontSize = 13.sp,
-                    color = LabColors.Secondary,
+                    style = CrescentTheme.type.footnote,
+                    color = CrescentTheme.colors.labelSecondary,
                 )
                 Spacer(Modifier.weight(1f))
                 LabTextAction(stringResource(R.string.mixer_open), R.drawable.arrow_forward, onClick = onOpen)

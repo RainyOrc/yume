@@ -34,11 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.eq.mixer.FxKnob
 import com.mochyy.mochymusic.eq.mixer.KnobScale
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
@@ -60,6 +58,7 @@ fun FxKnobControl(
     size: Dp = 58.dp,
 ) {
     val haptics = LocalHapticFeedback.current
+    val colors = CrescentTheme.colors
     val latest by rememberUpdatedState(onChange)
     val current by rememberUpdatedState(value)
     // the fraction under the finger, kept apart from the rounded value so a stepped knob still moves smoothly
@@ -76,10 +75,8 @@ fun FxKnobControl(
     ) {
         Text(
             text = label,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
-            color = LabColors.Secondary,
+            style = CrescentTheme.type.caption,
+            color = colors.labelSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -117,7 +114,7 @@ fun FxKnobControl(
             val inset = stroke / 2 + 2.dp.toPx()
             val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
             val topLeft = Offset(inset, inset)
-            drawArc(LabColors.StageLine, StartDegrees, SweepDegrees, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(colors.separator, StartDegrees, SweepDegrees, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             val fraction = knob.toFraction(value())
             // a knob centred on zero (pan, gain) fills out from the middle
             val zero = if (knob.min < 0f && knob.max > 0f) knob.toFraction(0f) else 0f
@@ -125,18 +122,16 @@ fun FxKnobControl(
             val sweep = SweepDegrees * abs(fraction - zero)
             if (sweep > 0.5f) drawArc(accent, from, sweep, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             val radius = this.size.minDimension / 2 - inset - stroke * 2.2f
-            drawCircle(Color(0xFF2A2A2F), radius)
+            drawCircle(colors.surface3, radius)
             val angle = Math.toRadians((StartDegrees + SweepDegrees * fraction).toDouble())
             val tip = Offset(center.x + cos(angle).toFloat() * radius * 0.78f, center.y + sin(angle).toFloat() * radius * 0.78f)
-            drawLine(Color.White, center + (tip - center) * 0.35f, tip, strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
+            drawLine(colors.labelPrimary, center + (tip - center) * 0.35f, tip, strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
         }
         Spacer(Modifier.height(6.dp))
         Text(
             text = formatKnob(knob, shown),
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
-            color = LabColors.Primary,
+            style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.labelPrimary,
             maxLines = 1,
         )
     }

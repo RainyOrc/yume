@@ -33,13 +33,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.eq.mixer.FxKind
 import com.mochyy.mochymusic.eq.mixer.MixerNative
-import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.audiolab.LabStage
-import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -57,9 +55,6 @@ private class Tail(val levels: FloatArray, val seconds: Float) {
     fun decay(band: Int) = levels[Points * 4 + band]
 }
 
-private val BassColor = Color(0xFFF2A46B)
-private val TrebleColor = Color(0xFF6BBAF2)
-
 @OptIn(FlowPreview::class)
 @Composable
 fun DecayGraph(
@@ -69,6 +64,9 @@ fun DecayGraph(
     onKnob: (Int, Float) -> Unit,
     accent: Color,
 ) {
+    val colors = CrescentTheme.colors
+    val bassColor = colors.brandCream
+    val trebleColor = colors.brandMint
     val decayKnob = kind.knobs.indexOfFirst { it.id == "decay" || it.id == "rt60" || it.id == "time" }
     val preKnob = kind.knobs.indexOfFirst { it.id == "preDelay" || (it.id == "delay" && it.unit == "ms") }
     var tail by remember(kind.key, source) { mutableStateOf<Tail?>(null) }
@@ -132,7 +130,7 @@ fun DecayGraph(
                 val h = size.height
                 fun y(db: Float) = (db / FloorDb).coerceIn(0f, 1f) * h
                 for (db in listOf(-24f, -48f)) {
-                    drawLine(LabColors.StageLine, Offset(0f, y(db)), Offset(w, y(db)), strokeWidth = 1.dp.toPx())
+                    drawLine(colors.separator, Offset(0f, y(db)), Offset(w, y(db)), strokeWidth = 1.dp.toPx())
                 }
                 val t = tail ?: return@Canvas
                 fun x(slice: Int) = slice / (Points - 1f) * w
@@ -148,20 +146,20 @@ fun DecayGraph(
                     close()
                 }
                 drawPath(fill, Brush.verticalGradient(listOf(accent.copy(alpha = 0.35f), accent.copy(alpha = 0.02f))))
-                drawPath(line(1), BassColor.copy(alpha = 0.85f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
-                drawPath(line(3), TrebleColor.copy(alpha = 0.85f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(line(1), bassColor.copy(alpha = 0.85f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(line(3), trebleColor.copy(alpha = 0.85f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
                 drawPath(whole, accent, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
                 val knobs = latestValues()
-                if (preKnob >= 0) handle(xOfSeconds(knobs[preKnob] / 1000f, t.seconds, w), h, accent, solid = false)
-                if (decayKnob >= 0) handle(xOfSeconds(decaySeconds(kind, knobs, decayKnob), t.seconds, w), h, accent, solid = true)
+                if (preKnob >= 0) handle(xOfSeconds(knobs[preKnob] / 1000f, t.seconds, w), h, accent, colors.bgBase, solid = false)
+                if (decayKnob >= 0) handle(xOfSeconds(decaySeconds(kind, knobs, decayKnob), t.seconds, w), h, accent, colors.bgBase, solid = true)
             }
         }
         Spacer(Modifier.height(8.dp))
         val measured = tail
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             DecayLabel(stringResource(R.string.mixer_decay_whole), measured?.decay(0), accent)
-            DecayLabel(stringResource(R.string.mixer_decay_bass), measured?.decay(1), BassColor)
-            DecayLabel(stringResource(R.string.mixer_decay_treble), measured?.decay(3), TrebleColor)
+            DecayLabel(stringResource(R.string.mixer_decay_bass), measured?.decay(1), bassColor)
+            DecayLabel(stringResource(R.string.mixer_decay_treble), measured?.decay(3), trebleColor)
         }
     }
 }
@@ -175,17 +173,17 @@ private fun DecayLabel(name: String, seconds: Float?, color: Color) {
         else -> String.format(Locale.ROOT, "%.1f s", seconds)
     }
     Row {
-        Text(name, fontFamily = InterFontFamily, fontSize = 12.sp, color = color)
+        Text(name, style = CrescentTheme.type.caption, color = color)
         Spacer(Modifier.padding(start = 5.dp))
-        Text(value, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = LabColors.Primary)
+        Text(value, style = CrescentTheme.type.caption.copy(fontWeight = FontWeight.SemiBold), color = CrescentTheme.colors.labelPrimary)
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.handle(x: Float, height: Float, color: Color, solid: Boolean) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.handle(x: Float, height: Float, color: Color, bg: Color, solid: Boolean) {
     drawLine(color.copy(alpha = 0.45f), Offset(x, 0f), Offset(x, height), strokeWidth = 1.dp.toPx())
     val r = 7.dp.toPx()
     val at = Offset(x.coerceIn(r, size.width - r), r + 2.dp.toPx())
-    drawCircle(Color(0xFF0E0E10), r, at)
+    drawCircle(bg, r, at)
     drawCircle(color, r, at, style = Stroke(2.dp.toPx()))
     if (solid) drawCircle(color, r * 0.45f, at)
 }
