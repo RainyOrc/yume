@@ -7,24 +7,21 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,36 +41,35 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.AudioNormalizationKey
 import com.mochyy.mochymusic.constants.CrossmixMode
-import com.mochyy.mochymusic.constants.AudioNormalizationKey
 import com.mochyy.mochymusic.constants.CrossmixModeKey
 import com.mochyy.mochymusic.constants.DefaultTransitionMode
 import com.mochyy.mochymusic.eq.EqPresets
 import com.mochyy.mochymusic.eq.EqSettings
 import com.mochyy.mochymusic.playback.audio.AudioOutputs
-import com.mochyy.mochymusic.ui.component.HubCardColor
 import com.mochyy.mochymusic.ui.component.hubCard
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentRadius
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.viewmodels.AudioLabViewModel
 import kotlin.math.sin
-
-private val Sketch = Color(0xFF6A6A70)
 
 @Composable
 fun AudioLabScreen(
@@ -202,12 +198,13 @@ private fun BigHubCard(
     sketch: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val colors = CrescentTheme.colors
     Box(
         modifier = modifier
             .fillMaxWidth()
             // at least the mock's height; a big system font makes it taller instead of cutting it
             .heightIn(min = 128.dp)
-            .hubCard(interaction, 26.dp, onClick),
+            .hubCard(interaction, CrescentRadius.card, onClick, color = colors.surface1),
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 18.dp)) {
@@ -215,8 +212,8 @@ private fun BigHubCard(
             Spacer(Modifier.height(30.dp))
             Text(
                 title,
-                fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp,
-                letterSpacing = (-0.03).em, color = Color.White,
+                style = CrescentTheme.type.title1,
+                color = colors.labelPrimary,
             )
         }
     }
@@ -232,20 +229,23 @@ private fun SmallHubCard(
     sketch: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val colors = CrescentTheme.colors
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
-            .hubCard(interaction, 20.dp, onClick),
+            .hubCard(interaction, CrescentRadius.card, onClick, color = colors.surface1),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.matchParentSize()) { sketch() }
         Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth(0.62f)) {
-            Text(title, fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+            Text(title, style = CrescentTheme.type.headline, color = colors.labelPrimary)
             Text(
                 status.uppercase(),
-                fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = Color(0xFF8A8A8E),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = CrescentTheme.type.label,
+                color = colors.labelSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -253,16 +253,19 @@ private fun SmallHubCard(
 
 @Composable
 private fun StatusLine(status: String, on: Boolean, modifier: Modifier = Modifier) {
+    val colors = CrescentTheme.colors
     val dot by androidx.compose.animation.animateColorAsState(
-        if (on) Color(0xFF8BE07A) else Color(0xFF5C5C63), tween(300), label = "dot",
+        if (on) colors.success else colors.labelQuaternary, tween(300), label = "dot",
     )
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
         Spacer(Modifier.width(8.dp))
         Text(
             status,
-            fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = Color(0xFF8A8A8E),
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = CrescentTheme.type.label,
+            color = colors.labelSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -295,20 +298,22 @@ private fun BoxScope.EqualizerSketch(eq: EqSettings) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val panelStroke = remember(density) { Stroke(with(density) { 3.5.dp.toPx() }) }
     val knobStroke = remember(density) { Stroke(with(density) { 4.dp.toPx() }) }
+    val colors = CrescentTheme.colors
+    val sketch = colors.labelQuaternary
     Canvas(Modifier.fillMaxSize().trackOnScreen(onScreen)) {
         val t = time.value
         if (t != last[0]) { level.update(0.016f); last[0] = t }
         val panel = size.height * 1.05f
         val origin = Offset(size.width - panel * 0.78f, size.height * 0.05f)
         rotate(-14f, Offset(origin.x + panel / 2, origin.y + panel / 2)) {
-            drawRoundRect(Sketch, origin, Size(panel, panel), CornerRadius(panel * 0.2f), style = panelStroke)
+            drawRoundRect(sketch, origin, Size(panel, panel), CornerRadius(panel * 0.2f), style = panelStroke)
             val top = origin.y + panel * 0.16f
             val bottom = origin.y + panel * 0.84f
             val midY = (top + bottom) / 2f
             val halfSpan = (bottom - top) / 2f
             val lineW = 4.dp.toPx()
             val knobR = 11.dp.toPx()
-            val knobColor = if (eq.enabled) Color(0xFF9A9AA0) else Sketch
+            val knobColor = if (eq.enabled) colors.labelSecondary else sketch
             for (i in 0..2) {
                 val gain = when (i) {
                     0 -> low.value
@@ -316,10 +321,10 @@ private fun BoxScope.EqualizerSketch(eq: EqSettings) {
                     else -> high.value
                 }
                 val x = origin.x + panel * (0.25f + i * 0.22f)
-                drawLine(Sketch, Offset(x, top), Offset(x, bottom), lineW, StrokeCap.Round)
+                drawLine(sketch, Offset(x, top), Offset(x, bottom), lineW, StrokeCap.Round)
                 val bob = level.punch * 4.dp.toPx() * sin(t * 9f + i * 2f)
                 val y = midY - (gain / 12f) * halfSpan + bob
-                drawCircle(HubCardColor, knobR, Offset(x, y))
+                drawCircle(colors.surface1, knobR, Offset(x, y))
                 drawCircle(knobColor, knobR, Offset(x, y), style = knobStroke)
             }
         }
@@ -332,6 +337,9 @@ private fun BoxScope.FxSketch(active: Boolean) {
     val glow = animateFloatAsState(if (active) 1f else 0f, tween(500), label = "fx")
     val onScreen = rememberOnScreen()
     val time = sketchTime(onScreen) { active }
+    val colors = CrescentTheme.colors
+    val sketch = colors.labelQuaternary
+    val sweepTint = colors.labelPrimary
     Box(
         Modifier
             .fillMaxSize()
@@ -346,7 +354,7 @@ private fun BoxScope.FxSketch(active: Boolean) {
                 val topLeft = Offset(size.width - layout.size.width * 0.86f, (size.height - layout.size.height) / 2f + size.height * 0.08f)
                 val halfBand = 60.dp.toPx()
                 onDrawBehind {
-                    drawText(layout, color = Sketch, topLeft = topLeft)
+                    drawText(layout, color = sketch, topLeft = topLeft)
                     val g = glow.value
                     if (g > 0.01f) {
                         val sweep = (time.value * 0.35f) % 1f
@@ -354,7 +362,7 @@ private fun BoxScope.FxSketch(active: Boolean) {
                         drawText(
                             layout,
                             brush = Brush.horizontalGradient(
-                                listOf(Color.Transparent, Color.White.copy(alpha = 0.85f * g), Color.Transparent),
+                                listOf(Color.Transparent, sweepTint.copy(alpha = 0.85f * g), Color.Transparent),
                                 startX = x - halfBand, endX = x + halfBand,
                             ),
                             topLeft = topLeft,
@@ -372,9 +380,10 @@ private fun BoxScope.PassSketch(plugged: Boolean) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val headStroke = remember(density) { Stroke(with(density) { 1.6.dp.toPx() }) }
     val bodyStroke = remember(density) { Stroke(with(density) { 2.dp.toPx() }) }
+    val sketch = CrescentTheme.colors.labelQuaternary
     Canvas(Modifier.fillMaxHeight().width(72.dp).align(Alignment.CenterEnd).padding(end = 14.dp, top = 20.dp, bottom = 20.dp)) {
         val mid = size.height / 2f
-        val color = Sketch.copy(alpha = on.value)
+        val color = sketch.copy(alpha = on.value)
         val head = Size(size.width * 0.18f, size.height * 0.36f)
         drawRoundRect(color, Offset(0f, mid - head.height / 2f), head, CornerRadius(1.5.dp.toPx()), style = headStroke)
         val body = Size(size.width * 0.42f, size.height * 0.62f)
@@ -387,12 +396,13 @@ private fun BoxScope.PassSketch(plugged: Boolean) {
 @Composable
 private fun BoxScope.TransitionSketch(active: Boolean) {
     val on by animateFloatAsState(if (active) 1f else 0.4f, tween(400), label = "t")
+    val sketch = CrescentTheme.colors.labelQuaternary
     Canvas(Modifier.fillMaxHeight().width(56.dp).align(Alignment.CenterEnd).padding(end = 14.dp, top = 18.dp, bottom = 18.dp)) {
         val w = size.width
         val h = size.height
         val out = Path().apply { moveTo(0f, 0f); cubicTo(w * 0.5f, 0f, w * 0.5f, h, w, h) }
         val inn = Path().apply { moveTo(0f, h); cubicTo(w * 0.5f, h, w * 0.5f, 0f, w, 0f) }
-        drawPath(out, Sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-        drawPath(inn, Sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(out, sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(inn, sketch.copy(alpha = on), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
     }
 }

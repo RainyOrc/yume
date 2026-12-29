@@ -53,7 +53,6 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -65,18 +64,14 @@ import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.BlurEffectCache
-import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
-import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
-import com.mochyy.mochymusic.ui.theme.squarable
+import com.mochyy.mochymusic.ui.theme.crescent.CrescentTheme
+import kotlin.math.roundToInt
 import com.mochyy.mochymusic.ui.utils.stableStatusBars
 
-/** the backdrop behind the sheet, and the sheet itself */
-private val PageBackdrop = Color(0xFF141416)
-private val SheetColor = Color.Black
+/** how far the sheet's rounded corners reach into the page's spacing */
 private val SheetCorner = 40.dp
-private val SheetShape by squarable { RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner) }
 
 /** past this the sheet's content stops widening, so a tablet reads like a wide phone */
 private val ContentMaxWidth = 680.dp
@@ -110,12 +105,14 @@ fun AudioLabPage(
     val scroll = rememberScrollState()
     val statusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
+    val colors = CrescentTheme.colors
+    val sheetShape = CrescentTheme.shapes.sheet
 
     // single subcompose pass without an outer box with constraints so opening audio lab skips a nested layout pass
     SubcomposeLayout(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(colors.bgBase),
     ) { constraints ->
         val maxWidth = constraints.maxWidth.toDp()
         val viewport = constraints.maxHeight.toDp()
@@ -158,10 +155,10 @@ fun AudioLabPage(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                // black to the bottom even when there's little on the page
+                                // solid to the bottom even when there's little on the page
                                 .heightIn(min = viewport - headerDp + SheetCorner)
                                 // drawn round, never clipped: a two-corner clip is a path, and compose drops every touch past 8192 px down a path
-                                .background(SheetColor, SheetShape),
+                                .background(colors.bgBase, sheetShape),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Column(
@@ -199,6 +196,7 @@ private val LabBackdropShapes = Array(LabBackdropMaxStep + 1) { step ->
 /** the dotted backdrop with title and picture as one layer, it shrinks, rounds, dims and blurs as the sheet slides over it, blur only on android 12+ */
 @Composable
 private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Composable BoxScope.() -> Unit) {
+    val colors = CrescentTheme.colors
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -218,28 +216,22 @@ private fun LabBackdrop(scroll: ScrollState, headerHeight: Int, content: @Compos
                     null
                 }
             }
-            .background(PageBackdrop)
-            .dotGrid(),
+            .background(colors.surface1)
+            .dotGrid(colors.separator),
         content = content,
     )
 }
 
-/** a section's name over its group, grey and bold, as in the mocks */
+/** a section's name over its group, in the Crescent title style */
 @Composable
 fun LabSheetTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        letterSpacing = (-0.02).em,
-        color = Color(0xFF8E8E93),
+        style = CrescentTheme.type.title2,
+        color = CrescentTheme.colors.labelSecondary,
         modifier = modifier.padding(start = 4.dp, top = 6.dp, bottom = 12.dp),
     )
 }
-
-private val LabGroupShape = RoundedCornerShape(30.dp)
-private val TopScrimBrush = Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.85f), Color.Transparent))
 
 /** the rounded group a section's rows sit in */
 @Composable
@@ -247,8 +239,8 @@ fun LabGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(LabGroupShape)
-            .background(Color(0xFF1A1A1C))
+            .clip(CrescentTheme.shapes.card)
+            .background(CrescentTheme.colors.surface1)
             .padding(12.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         content = content,
@@ -266,6 +258,7 @@ private fun LabHeader(
     // headline type grows a little with a big system font, then holds: at twice the size these words wouldn't fit a phone's width
     val fontScale = LocalDensity.current.fontScale
     val keep = fontScale.coerceAtMost(1.15f) / fontScale * scale
+    val colors = CrescentTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -278,7 +271,7 @@ private fun LabHeader(
             fontSize = title.firstSize * keep,
             lineHeight = title.firstSize * keep * 0.95f,
             letterSpacing = (-0.035).em,
-            color = if (title.firstDim) Color(0xFF8A8A8E) else Color.White,
+            color = if (title.firstDim) colors.labelTertiary else colors.labelPrimary,
             maxLines = 1,
             overflow = TextOverflow.Clip,
             softWrap = false,
@@ -293,7 +286,7 @@ private fun LabHeader(
                     fontSize = title.secondSize * keep,
                     lineHeight = title.secondSize * keep * 0.92f,
                     letterSpacing = (-0.04).em,
-                    color = if (title.secondDim) Color(0xFF8A8A8E) else Color.White,
+                    color = if (title.secondDim) colors.labelTertiary else colors.labelPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
                     softWrap = false,
@@ -309,10 +302,8 @@ private fun LabHeader(
             Spacer(Modifier.height(8.dp))
             Text(
                 subtitle.uppercase(),
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                letterSpacing = 0.06.em,
-                color = Color(0xFF8A8A8E),
+                style = CrescentTheme.type.label,
+                color = colors.labelSecondary,
                 maxLines = 2,
                 modifier = Modifier.widthIn(max = 220.dp),
             )
@@ -320,23 +311,22 @@ private fun LabHeader(
     }
 }
 
-/** the yellow outlined pill that marks a page as still being worked on */
+/** the outlined pill that marks a page as still being worked on */
 @Composable
 private fun LabBadge(text: String) {
+    val colors = CrescentTheme.colors
+    val shape = CrescentTheme.shapes.capsule
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color(0xFF2C2C2E))
-            .border(1.5.dp, Color(0xFFFFF59D), RoundedCornerShape(50))
+            .clip(shape)
+            .background(colors.accentSoft)
+            .border(1.5.dp, colors.accent, shape)
             .padding(horizontal = 12.dp, vertical = 3.dp),
     ) {
         Text(
             text,
-            fontFamily = InterFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            letterSpacing = 0.08.em,
-            color = Color(0xFFFFD866),
+            style = CrescentTheme.type.label,
+            color = colors.accent,
             maxLines = 1,
         )
     }
@@ -345,6 +335,8 @@ private fun LabBadge(text: String) {
 /** keeps what scrolls up under the status bar and the back button readable */
 @Composable
 private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
+    val base = CrescentTheme.colors.bgBase
+    val scrimBrush = Brush.verticalGradient(listOf(base, base.copy(alpha = 0.85f), Color.Transparent))
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -354,36 +346,37 @@ private fun TopScrim(scroll: ScrollState, headerHeight: Int, statusTop: Dp) {
                 val reach = headerHeight - (statusTop + 64.dp).toPx()
                 alpha = ((scroll.value - reach) / 48.dp.toPx()).coerceIn(0f, 1f)
             }
-            .background(TopScrimBrush),
+            .background(scrimBrush),
     )
 }
 
-// the round grey back button, shared with the customize page
+// the round back button, shared with the customize page
 @Composable
 internal fun LabBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = CrescentTheme.colors
     Box(
         modifier = modifier
             .size(BackSize)
-            .clip(CircleShape)
-            .background(Color(0xFF5E5E62))
+            .clip(CrescentTheme.shapes.capsule)
+            .background(colors.surface3)
             .clickable(onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.arrow_back_ios),
             contentDescription = stringResource(R.string.lab_back),
-            tint = Color.White,
+            tint = colors.labelPrimary,
             modifier = Modifier.size(15.dp),
         )
     }
 }
 
 /** the faint dot grid of the backdrop: one dot drawn into a tile once and repeated by the gpu, drawing every dot was thousands of circles per paint */
-private fun Modifier.dotGrid(): Modifier = drawWithCache {
+private fun Modifier.dotGrid(dot: Color): Modifier = drawWithCache {
     val step = 12.dp.toPx().roundToInt().coerceAtLeast(2)
     val tile = ImageBitmap(step, step)
     val paint = Paint().apply {
-        color = Color.White.copy(alpha = 0.06f)
+        color = dot
         isAntiAlias = true
     }
     androidx.compose.ui.graphics.Canvas(tile).drawCircle(Offset(step / 2f, step / 2f), 0.9.dp.toPx(), paint)
